@@ -1167,7 +1167,12 @@ void Player_PerformCollisions(struct GameData* gameDataStruct,
 
 					doorIndex = pickUp->doorUnlockIndex;
 
-					playerData->doorStateData[doorIndex] |= playerData->playerMask;
+					// a door number with the top bit set means the key opens no door (chamber 8's
+					// second key has 255); the original skips the door then (BMI after LDB 0x4,Y)
+					if (!(doorIndex & 0x80))
+					{
+						playerData->doorStateData[doorIndex] |= playerData->playerMask;
+					}
 
 #ifndef DISABLE_DOOR_DRAWING
 					// check if we need to activate a door in the room

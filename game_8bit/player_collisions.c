@@ -120,7 +120,12 @@ void Player_PerformCollisions(void)
 
 						doorIndex = pickUp->doorUnlockIndex;
 
-						gameData_doorStateData[doorIndex] |= playerData->playerMask;
+						// a door number with the top bit set means the key opens no door (chamber 8's
+						// second key has 255); the original skips the door then (BMI after LDB 0x4,Y)
+						if (!(doorIndex & 0x80))
+						{
+							gameData_doorStateData[doorIndex] |= playerData->playerMask;
+						}
 
 						break;
 					}

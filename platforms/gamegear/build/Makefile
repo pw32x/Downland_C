@@ -2,10 +2,17 @@
 #pass the PROGNAME name as a parameter to set a new rom name. "make PROGNAME=my_new_name"
 PROGNAME?=Downland
 
-#change to your devkitSMS folder
-DEVKITSMS_BASE=../../../../../SMSDev/devkitSMS-master
+ifeq ($(DEVKITSMS_PATH),)
+$(error Environment variable DEVKITSMS_PATH is not set)
+endif
 
-CC=sdcc
+ifeq ($(SDCC_PATH),)
+$(error Environment variable SDCC_PATH is not set)
+endif
+
+DEVKITSMS_BASE=$(DEVKITSMS_PATH)
+
+CC=$(SDCC_PATH)/bin/sdcc
 IHX2SMS=$(DEVKITSMS_BASE)/ihx2sms/Linux/ihx2sms
 SMSLIB_BASE=$(DEVKITSMS_BASE)/SMSlib
 PSGLIB_BASE=$(DEVKITSMS_BASE)/PSGlib

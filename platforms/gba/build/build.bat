@@ -1,3 +1,5 @@
 pushd ..
-C:\devkitPro\msys2\usr\bin\make.exe -f build\makefile
+"%DEVKITPRO_GBA%\msys2\usr\bin\make.exe" -f build\makefile
+set "RESULT=%ERRORLEVEL%"
 popd
+exit /b %RESULT%

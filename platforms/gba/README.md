@@ -14,7 +14,17 @@ You will need:
 
 Instructions:
     
-- Install the devkitPro. 
+- Install the devkitPro.
+- Set two environment variables
+
+    DEVKITPRO_GBA           the windows path to the devkitPro folder
+    GBA_EMULATOR_PATH       the path to the mGBA emulator executable (used by run.bat)
+
+    examples:
+
+        DEVKITPRO_GBA = C:\devkitPro
+        GBA_EMULATOR_PATH = C:\devkitPro\emulators\mGBA-0.10.5-win64\mGBA.exe
+
 - Run the build.bat in the build folder or use the provided Visual Studio solution.
 - The built downland.gba rom will be in the out folder.
 

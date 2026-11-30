@@ -62,6 +62,7 @@ clean: rm-elf
 	-rm -f $(SCRAMBLED)
 	-rm -f $(IP_BIN)
 	-rm -f $(CDI)
+	-rm -f $(OUT_DIR)/romdisk.img
 	-rm -f $(SRC_ROOT)/screenshot*.ppm
 
 rm-elf:

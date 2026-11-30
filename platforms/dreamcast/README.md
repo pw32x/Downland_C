@@ -13,7 +13,8 @@ You will need:
 
 Instructions:
 
-- Install the DreamSDK as usual. No extra libraries should be needed. 
+- Install the DreamSDK as usual. No extra libraries should be needed.
+- set the DREAMCAST_EMULATOR_PATH environment variable to a Dreamcast emulator (I used Redream)
 - Run the build.bat in the build folder or use the provided Visual Studio solution.
 - The built downland.cdi image will be found in the out folder.
 

@@ -1,3 +1,4 @@
 @echo off
-call clean.bat
+call clean.bat || exit /b 1
 call build.bat
+exit /b %ERRORLEVEL%

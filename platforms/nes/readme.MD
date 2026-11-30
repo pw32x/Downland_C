@@ -18,7 +18,7 @@ Instructions:
 Building
 
 - download and install llvm-mos sdk
-- update LLVM_MOS_SDK in the Makefile to your devkitSMS installation
+- set the LLVM_MOS_PATH environment variable to the llvm-mos sdk folder (ie C:\development\nes\llvm-mos-windows\llvm-mos)
 - build and run the DLExporter solution which will generate assets in the \generated folder
 - run build.bat in the build folder or use the provided Visual Studio solution.
 - the Downland.nes file will be in the out folder 

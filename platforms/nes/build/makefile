@@ -7,7 +7,12 @@ PROJECT := Downland
 # ---------------------------
 # LLVM-MOS SDK / NES Platform
 # ---------------------------
-LLVM_MOS_SDK    := ../../../../../NesDev/llvm-mos-windows/llvm-mos
+ifeq ($(LLVM_MOS_PATH),)
+$(error Environment variable LLVM_MOS_PATH is not set)
+endif
+
+# convert slashes from Windows-only to universal
+LLVM_MOS_SDK    := $(subst \,/,$(LLVM_MOS_PATH))
 LLVM_MOS_BIN    := $(LLVM_MOS_SDK)/bin
 LLVM_MOS_LIBDIR := $(LLVM_MOS_SDK)/mos-platform/nes/lib
 LLVM_MOS_INCDIR := $(LLVM_MOS_SDK)/mos-platform/nes/include

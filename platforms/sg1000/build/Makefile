@@ -3,10 +3,17 @@
 #the file extension is .sms to enable banking support for SG-1000 roms in emulators like Emulicious
 PROGNAME?=Downland_sg
 
-#change to your devkitSMS folder
-DEVKITSMS_BASE=../../../../../SMSDev/devkitSMS-master
+ifeq ($(DEVKITSMS_PATH),)
+$(error Environment variable DEVKITSMS_PATH is not set)
+endif
 
-CC=sdcc
+ifeq ($(SDCC_PATH),)
+$(error Environment variable SDCC_PATH is not set)
+endif
+
+DEVKITSMS_BASE=$(DEVKITSMS_PATH)
+
+CC=$(SDCC_PATH)/bin/sdcc
 IHX2SMS=$(DEVKITSMS_BASE)/ihx2sms/Linux/ihx2sms
 SGLIB_BASE=$(DEVKITSMS_BASE)/SGlib
 SMSLIB_BASE=$(DEVKITSMS_BASE)/SMSlib

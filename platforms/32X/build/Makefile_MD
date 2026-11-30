@@ -1,10 +1,10 @@
 # 68K Makefile - outputs to out/md
 
-ifeq ($(GENDEV),)
-ROOTDIR = /opt/toolchains/sega
-else
-ROOTDIR = $(GENDEV)
+ifeq ($(DEV32X),)
+$(error Environment variable DEV32X is not set)
 endif
+
+ROOTDIR = $(DEV32X)
 
 LDSCRIPTSDIR = $(ROOTDIR)/ldscripts
 

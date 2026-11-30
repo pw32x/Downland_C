@@ -18,6 +18,16 @@ Instructions:
 Building
 
 - download Chilly Willy 32X Devdit
+- Set two environment variables
+
+    DEV32X      the WSL path to the 32X toolchain folder
+    WSLENV      must include DEV32X so the build, which runs in WSL, receives it
+
+    examples:
+
+        DEV32X = /opt/toolchains/sega
+        WSLENV = DEV32X
+
 - run build.bat in the build folder or use the provided Visual Studio solution.
 - the Downland.32x file will be in the out folder 
    

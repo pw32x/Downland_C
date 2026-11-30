@@ -17,7 +17,16 @@ Instructions:
    
     
 - Get the 3DO Devkit from GitHub.
-- Ensure that TDO_DEVKIT_PATH is set to the root of the 3DO devkit folder (ie c:\3do-devkit)
+- Set two environment variables
+
+    TDO_DEVKIT_PATH         the path to the root of the 3DO devkit folder
+    TDO_EMULATOR_PATH       the path to the 4DO emulator executable (used by run.bat)
+
+    examples:
+
+        TDO_DEVKIT_PATH = C:\3do-devkit
+        TDO_EMULATOR_PATH = C:\development\3do\4DO_1.3.2.4\4DO.exe
+
 - Run the build.bat in the build folder or use the provided Visual Studio solution.
 - The built downland.iso will be in the out/iso folder.
 

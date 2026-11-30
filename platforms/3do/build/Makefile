@@ -6,12 +6,12 @@ BANNER     = banner.png
 OUTDIR     = out
 ISONAME    = $(OUTDIR)/iso/$(NAME).iso
 
-CC = ${TDO_DEVKIT_PATH}/bin/compiler/win/armcc.exe
-CCPP = ${TDO_DEVKIT_PATH}/bin/compiler/win/armcpp.exe
-ARMLINK = ${TDO_DEVKIT_PATH}/bin/compiler/win/armlink.exe
-MODBIN = ${TDO_DEVKIT_PATH}/bin/tools/win/modbin.exe
-_3DOISO = ${TDO_DEVKIT_PATH}/bin/tools/win/3doiso.exe
-_3DOENCRYPT = ${TDO_DEVKIT_PATH}/bin/tools/win/3doencrypt.exe
+CC = ${TDO_DEVKIT_DIR}/bin/compiler/win/armcc.exe
+CCPP = ${TDO_DEVKIT_DIR}/bin/compiler/win/armcpp.exe
+ARMLINK = ${TDO_DEVKIT_DIR}/bin/compiler/win/armlink.exe
+MODBIN = ${TDO_DEVKIT_DIR}/bin/tools/win/modbin.exe
+_3DOISO = ${TDO_DEVKIT_DIR}/bin/tools/win/3doiso.exe
+_3DOENCRYPT = ${TDO_DEVKIT_DIR}/bin/tools/win/3doencrypt.exe
 
 
 
@@ -28,15 +28,20 @@ endif
 
 DEFFLAGS += -DDL_PLATFORM_3DO
 
-TDO_DEVKIT_PATH = C:/3do-devkit
+ifndef TDO_DEVKIT_PATH
+$(error Environment variable TDO_DEVKIT_PATH is not set)
+endif
 
-INCPATH  = ${TDO_DEVKIT_PATH}/include
+# convert slashes from Windows-only to universal
+TDO_DEVKIT_DIR := $(subst \,/,$(TDO_DEVKIT_PATH))
+
+INCPATH  = ${TDO_DEVKIT_DIR}/include
 INCFLAGS = -I$(INCPATH)/3do -I$(INCPATH)/community -I$(INCPATH)/ttl \
            -I../../game -I../../game/rooms
 CFLAGS   = $(OPT) -bigend -za1 -zi4 -fa -fh -fx -fpu none -arch 3 -apcs "3/32/fp/swst/wide/softfp"
 CXXFLAGS = $(CFLAGS)
 ASFLAGS  = -bigend -fpu none -arch 3 -apcs "3/32/fp/swst"
-LIBPATH  = ${TDO_DEVKIT_PATH}/lib
+LIBPATH  = ${TDO_DEVKIT_DIR}/lib
 LDFLAGS  = -match 0x1 -nodebug -noscanlib -nozeropad -verbose -remove -aif -reloc -dupok -ro-base 0
 STARTUP  = $(LIBPATH)/3do/cstartup.o
 

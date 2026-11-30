@@ -421,6 +421,8 @@ platforms/playdate/Source/downland.rom
 platforms/playdate/Source/pdex.dll
 platforms/playdate/Source/pdex.elf
 /platforms/playdate/Downland.pdx
+/platforms/playdate/out
+/platforms/playdate/build_arm
 /platforms/3do/out
 
 !platforms/3do/cd_contents/System/Audio/dsp/*.dsp

@@ -31,6 +31,13 @@ Instructions:
 - The disc image is mastered with vcdmastr.exe, a 16-bit DOS app, so the build runs it through DOSBox.
 - The built DOWNLAND.CDI image will be in the out\disk folder.
 
+Sound effects:
+
+- gamedata\SFX.BIN and src\sfx_clips.h are built from the WAV files in the repository's sounds folder. Rebuild them only if those WAV files change.
+- You will need Python and psxavenc (https://github.com/WonderfulToolchain/psxavenc)
+- set the PSXAVENC_PATH environment variable to the psxavenc executable (ie C:\development\tools\psxavenc-windows\bin\psxavenc.exe)
+- run build_sfx.bat in the tools\sfx folder, then build the game.
+
 ## RUNNING THE GAME
 
 You will need: 

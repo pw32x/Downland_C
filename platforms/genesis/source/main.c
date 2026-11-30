@@ -165,7 +165,7 @@ void updateControls(dl_u16 controllerIndex, JoystickState* joystickState)
     joystickState->startDown = startDown;
 
 #ifdef DEV_MODE
-    bool debugStateDown = keys & BUTTON_B;
+    bool debugStateDown = (state & BUTTON_B) != 0;
 
     joystickState->debugStatePressed = !joystickState->debugStateDown & debugStateDown;
     joystickState->debugStateReleased = joystickState->debugStatePressed & !debugStateDown;

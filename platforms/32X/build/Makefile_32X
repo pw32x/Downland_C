@@ -1,8 +1,8 @@
-ifdef $(GENDEV)
-ROOTDIR = $(GENDEV)
-else
-ROOTDIR = /opt/toolchains/sega
+ifeq ($(DEV32X),)
+$(error Environment variable DEV32X is not set)
 endif
+
+ROOTDIR = $(DEV32X)
 
 MARSDEV  = $(WINHOME)/mars
 TOOLSBIN = $(MARSDEV)/bin

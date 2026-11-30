@@ -15,12 +15,21 @@ You will need:
 Instructions:
     
 - Install the Playdate SDK. 
-- To build the game to run in the Simulator, run create_vs_project.bat to create the Visual Studio solution. 
-- Open, build, and run the solution to run on Simulator.
-- To build the game to run on the Playdate device, run the create_build_***_arm_project.bat file for debug or release.
-- The Downland.pdx folder will contain the game's built files.
+- Install the Arm GNU Toolchain (arm-none-eabi), used to build for the Playdate device (https://developer.arm.com/downloads/-/arm-gnu-toolchain-downloads)
+- Set two environment variables
 
-Note: the Simulator and Device versions of the game both build into the same folder. Take care not to mix them.
+    PLAYDATE_SDK_PATH       the path to the Playdate SDK
+    PLAYDATE_ARM_GCC_PATH   the path to the Arm GNU Toolchain's bin folder, which holds arm-none-eabi-gcc.exe
+
+    examples:
+
+        PLAYDATE_SDK_PATH = C:\Users\yourname\Documents\PlaydateSDK
+        PLAYDATE_ARM_GCC_PATH = C:\Program Files (x86)\Arm GNU Toolchain arm-none-eabi\14.3 rel1\bin
+
+- run build.bat in the build folder to build both device and simulator versions of the game.
+- or build_device.bat or build_simulator.bat to build only one or the other.
+- the build .bat files also create the projects if they don't exist
+- run "build_device.bat debug" for the debug build
 
 ## RUNNING THE GAME
 

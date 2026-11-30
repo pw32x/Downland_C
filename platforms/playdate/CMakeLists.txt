@@ -81,5 +81,58 @@ target_include_directories(${CURRENT_TARGET} PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/../../game/rooms"
 )
 
-# Playdate SDK integration
-include(${SDK}/C_API/buildsupport/playdate_game.cmake)
+# Playdate SDK compiler and linker settings
+include(${SDK}/C_API/buildsupport/playdate.cmake)
+
+# The device and the simulator builds each get their own .pdx folder, out/device and out/simulator.
+# pdc packs a copy of the Source assets that holds only that build's binary, so the two never mix.
+# This replaces the SDK's playdate_game.cmake, which puts both builds in Source and Downland.pdx.
+if (TOOLCHAIN STREQUAL "armgcc")
+    set(PDX_KIND device)
+else()
+    set(PDX_KIND simulator)
+endif()
+set(PDX_OUTPUT_FOLDER ${CMAKE_CURRENT_SOURCE_DIR}/out/${PDX_KIND})
+set(PDX_FOLDER ${PDX_OUTPUT_FOLDER}/${PLAYDATE_GAME_NAME}.pdx)
+set(PDX_SOURCE_FOLDER ${CMAKE_CURRENT_BINARY_DIR}/pdx_source)
+
+file(GLOB GAME_ASSET_FILES ${CMAKE_CURRENT_SOURCE_DIR}/Source/*)
+list(FILTER GAME_ASSET_FILES EXCLUDE REGEX "/pdex\\.[^/]*$")
+
+add_custom_command(
+    TARGET ${CURRENT_TARGET} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E rm -rf ${PDX_SOURCE_FOLDER}
+    COMMAND ${CMAKE_COMMAND} -E make_directory ${PDX_SOURCE_FOLDER} ${PDX_OUTPUT_FOLDER}
+    COMMAND ${CMAKE_COMMAND} -E copy ${GAME_ASSET_FILES} ${PDX_SOURCE_FOLDER}
+    VERBATIM
+)
+
+if (TOOLCHAIN STREQUAL "armgcc")
+    set_property(TARGET ${CURRENT_TARGET} PROPERTY OUTPUT_NAME "${PLAYDATE_GAME_DEVICE}.elf")
+
+    add_custom_command(
+        TARGET ${CURRENT_TARGET} POST_BUILD
+        COMMAND ${CMAKE_STRIP} --strip-unneeded -R .comment -g ${PLAYDATE_GAME_DEVICE}.elf -o ${PDX_SOURCE_FOLDER}/pdex.elf
+        VERBATIM
+    )
+else()
+    add_custom_command(
+        TARGET ${CURRENT_TARGET} POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:${CURRENT_TARGET}> ${PDX_SOURCE_FOLDER}/pdex.dll
+        VERBATIM
+    )
+
+    # running the project from Visual Studio starts the simulator with this build
+    file(TO_NATIVE_PATH ${SDK}/bin/PlaydateSimulator.exe SIMULATOR_PATH)
+    file(TO_NATIVE_PATH ${PDX_FOLDER} SIMULATOR_GAME_PATH)
+    set_property(TARGET ${CURRENT_TARGET} PROPERTY VS_DEBUGGER_COMMAND ${SIMULATOR_PATH})
+    set_property(TARGET ${CURRENT_TARGET} PROPERTY VS_DEBUGGER_COMMAND_ARGUMENTS "\"${SIMULATOR_GAME_PATH}\"")
+endif()
+
+add_custom_command(
+    TARGET ${CURRENT_TARGET} POST_BUILD
+    COMMAND ${PDC} ${PDX_SOURCE_FOLDER} ${PDX_FOLDER}
+    VERBATIM
+)
+
+set_property(TARGET ${CURRENT_TARGET} APPEND PROPERTY ADDITIONAL_CLEAN_FILES ${PDX_FOLDER})

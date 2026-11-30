@@ -1,1 +1,1 @@
-"C:\Shawn\development\SaturnDev\SaturnRingLib\emulators\mednafen\mednafen.exe" ..\out\Downland.cue
+"%SATURN_EMULATOR_PATH%" ..\out\Downland.cue

@@ -5,4 +5,6 @@ pushd ..
 
 
 "%SRL_SDK_ROOT_WIN32%\..\Compiler\msys2\usr\bin\make.exe"  -f build\makefile clean
+set "RESULT=%ERRORLEVEL%"
 popd
+exit /b %RESULT%

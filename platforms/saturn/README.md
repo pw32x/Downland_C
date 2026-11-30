@@ -14,15 +14,17 @@ You will need:
 
 Instructions:
 
-- Set two environment variables for the path to the SaturnRingLib
+- Set three environment variables
 
     SRL_SDK_ROOT            the msys compatible path to saturnringlib
     SRL_SDK_ROOT_WIN32      the windows path to saturnringlib
+    SATURN_EMULATOR_PATH    the path to the Mednafen emulator executable (used by run.bat)
 
     examples: 
 
         SRL_SDK_ROOT = /cygdrive/c/development/SaturnDev/SaturnRingLib/saturnringlib
         SRL_SDK_ROOT_WIN32 = c:\development\SaturnDev\SaturnRingLib\saturnringlib
+        SATURN_EMULATOR_PATH = C:\development\SaturnDev\SaturnRingLib\emulators\mednafen\mednafen.exe
     
 - Install the SaturnRingLib as usual. No extra libraries should be needed. 
 - Also requires modifying srl_sound.hpp to configure the sound channels. 

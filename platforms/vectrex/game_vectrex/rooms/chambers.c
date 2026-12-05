@@ -128,6 +128,20 @@ void chamber_update(Room* room)
 	if (playerData->lives < playerLives ||
 		playerData->gameOver)
 	{
+		// on every death, before any player switch, the original shuts
+		// the bird down and gives the dying player's room half its time back
+		if (birdData_state == BIRD_ACTIVE)
+		{
+			birdData_state = BIRD_SHUTDOWN;
+		}
+
+		if (!currentTimer)
+		{
+			currentTimer = ROOM_TIMER_HALF_TIME;
+			*currentRoomTimer = currentTimer;
+			convertTimerToString(currentTimer, gameData_string_timer);
+		}
+
 		// if there's another player and they
 		// have lives left, then switch.
 		if (gameData_otherPlayerData != NULL &&
@@ -154,18 +168,6 @@ void chamber_update(Room* room)
 			}
 			else
 			{
-				if (birdData_state == BIRD_ACTIVE)
-				{
-					birdData_state = BIRD_SHUTDOWN;
-				}
-
-				if (!currentTimer)
-				{
-					currentTimer = ROOM_TIMER_HALF_TIME;
-					*currentRoomTimer = currentTimer;
-					convertTimerToString(currentTimer, gameData_string_timer);
-				}
-
 				Player_StartRegen(playerData);
 			}
 		}

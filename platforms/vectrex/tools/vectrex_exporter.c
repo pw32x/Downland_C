@@ -288,7 +288,8 @@ static void writeCleanBackgrounds(const Resources* resources, const char* folder
 // A drop's life, as game_8bit's drops_manager.c runs it (initDrop, wiggleDrop and the falling
 // part of DropsManager_Update): it spawns at a point, moves a pixel to the left if a rope is under
 // it, wiggles, then falls two rows an update, testing the background 6 and 7 rows below it
-// (through the collision mask for its x) before each move, until it touches something.
+// (through the collision mask for its x) before each move, until it touches terrain. Ropes don't
+// stop it.
 #define DROP_WIGGLE_START_TIME      0xa8
 #define DROP_WIGGLE_UP_SPEED        0xff80
 #define DROP_WIGGLE_DOWN_SPEED      0x80
@@ -298,6 +299,8 @@ static void writeCleanBackgrounds(const Resources* resources, const char* folder
 #define DROP_ROPE_TEST_Y            6
 #define DROP_LANDING_TEST_OFFSET    0xc0        // 6 rows down
 #define DROP_FALL_UPDATES_LIMIT     255         // a fall must fit in a byte
+#define PIXEL_LOW_BITS              0x55        // 01010101b, the low bit of each 2-bit pixel
+#define PIXEL_HIGH_BITS             0xaa        // 10101010b, the high bit of each 2-bit pixel
 
 static const dl_u8 dropCollisionMasks[4] = { 0xf0, 0x3c, 0x0f, 0x03 };
 static const dl_u8 dropPixelMasks[4] = { 0xc0, 0x30, 0x0c, 0x03 };
@@ -309,6 +312,15 @@ static dl_u8 readBackground(const dl_u8* background, int location)
         fail("a drop reads outside the clean background");
     }
     return background[location];
+}
+
+// Whether the pixels hold terrain (pixel value 01), as TerrainCollisionTest in the disassembly
+// tests it. Rope pixels hold other values.
+static int touchesTerrain(dl_u8 pixelData)
+{
+    dl_u8 pixelBitsSwapped = (dl_u8)(((pixelData & PIXEL_LOW_BITS) << 1) | ((pixelData & PIXEL_HIGH_BITS) >> 1));
+
+    return ((pixelBitsSwapped ^ pixelData) & pixelData & PIXEL_LOW_BITS) != 0;
 }
 
 static dl_u16 wiggleSpeed(dl_u8 wiggleTimer)
@@ -349,8 +361,8 @@ static int dropFallUpdates(const dl_u8* background, const DropSpawnArea* area, i
     {
         int location = GET_FRAMEBUFFER_LOCATION(dropX, y >> 8) + DROP_LANDING_TEST_OFFSET;
 
-        if ((readBackground(background, location) & collisionMask) ||
-            (readBackground(background, location + FRAMEBUFFER_PITCH) & collisionMask))
+        if (touchesTerrain(readBackground(background, location) & collisionMask) ||
+            touchesTerrain(readBackground(background, location + FRAMEBUFFER_PITCH) & collisionMask))
         {
             return fallUpdates;
         }

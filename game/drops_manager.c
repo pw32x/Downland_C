@@ -4,6 +4,7 @@
 #include "draw_utils.h"
 #include "debug_utils.h"
 #include "dl_rand.h"
+#include "physics_utils.h"
 
 #define DROP_FALL_SPEED 0x200
 #define DROP_WIGGLE_START_TIME 0xa8 // wiggle timer starts at 168 which signed is -40. The value is decremented
@@ -156,8 +157,9 @@ void DropsManager_Update(DropData* dropData,
 
 			dl_u16 cleanBackgroundLocation = GET_FRAMEBUFFER_LOCATION(drop->x, GET_HIGH_BYTE(drop->y));
 
-			if ((cleanBackground[cleanBackgroundLocation + 0xc0] & drop->collisionMask) || // 6 pixels down
-				(cleanBackground[cleanBackgroundLocation + 0xe0] & drop->collisionMask) || // 7 pixels down
+			// only terrain pixels stop a drop, so drops fall through ropes
+			if (TOUCHES_TERRAIN(terrainTest(cleanBackground[cleanBackgroundLocation + 0xc0] & drop->collisionMask)) || // 6 pixels down
+				TOUCHES_TERRAIN(terrainTest(cleanBackground[cleanBackgroundLocation + 0xe0] & drop->collisionMask)) || // 7 pixels down
 				(GET_HIGH_BYTE(drop->y) > FRAMEBUFFER_HEIGHT - 16)) // bottom of the screen bounds checking. not in the original game.
 			{
 #ifndef DISABLE_INTERNAL_DRAWING

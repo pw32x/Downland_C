@@ -4,6 +4,7 @@
 #include "dl_rand.h"
 #include "game_data.h"
 #include "draw_utils.h"
+#include "physics_utils.h"
 
 #define DROP_FALL_SPEED 0x200
 #define DROP_WIGGLE_START_TIME 0xa8 // wiggle timer starts at 168 which signed is -40. The value is decremented
@@ -177,8 +178,9 @@ void DropsManager_Update(dl_u8 gameCompletionCount)
 			dl_u16 cleanBackgroundLocation = GET_FRAMEBUFFER_LOCATION(dropsRunner->x, y);
 			dl_u8 collisionMask = dropsRunner->collisionMask;
 
-			if ((gameData_cleanBackground[cleanBackgroundLocation + 0xc0] & collisionMask) || // 6 pixels down
-				(gameData_cleanBackground[cleanBackgroundLocation + 0xe0] & collisionMask))   // 7 pixels down
+			// only terrain pixels stop a drop, so drops fall through ropes
+			if (TOUCHES_TERRAIN(terrainTest(gameData_cleanBackground[cleanBackgroundLocation + 0xc0] & collisionMask)) || // 6 pixels down
+				TOUCHES_TERRAIN(terrainTest(gameData_cleanBackground[cleanBackgroundLocation + 0xe0] & collisionMask)))   // 7 pixels down
 			{
 				//initDrop(dropsRunner, 
 				//		 gameCompletionCount);

@@ -379,6 +379,7 @@ void Player_Update(PlayerData* playerData,
 		if (playerData->cantMoveCounter)
 			playerData->cantMoveCounter--;
 
+		if (!playerData->cantMoveCounter)
 		{
 			if (playerData->lives)
 			{

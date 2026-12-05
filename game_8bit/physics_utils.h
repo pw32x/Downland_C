@@ -6,6 +6,8 @@
 #define TOUCHES_VINE(v) (v & 0x10)
 #define TOUCHES_TERRAIN(v) (v & 0x1)
 
+dl_u8 terrainTest(dl_u8 pixelData);
+
 dl_u8 testTerrainCollision(dl_u16 x, 
 						dl_u16 y, 
 						dl_u16 yOffset, 

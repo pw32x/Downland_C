@@ -209,6 +209,7 @@ void playerStartGameLoop(PlayerData* playerData)
 void Player_CompleteGameLoop(PlayerData* playerData)
 {
 	playerData->gameCompletionCount++;
+	playerData->score += GAME_LOOP_FINISHED_BONUS_POINTS;
 	playerStartGameLoop(playerData);
 }
 

@@ -30,6 +30,7 @@ The project is based on the original Downland, version 1.1. This version was a l
 - ESP32 Cheap Yellow Display (Experimental and slooooow)
 - CD-i
 - NABU Network computer (and TCP network prototype)
+- Vectrex
   
 
 ## RUNNING THE GAME

@@ -498,3 +498,7 @@ platforms/nabu/downland.rom
 platforms/nabu_tcp/downland.rom
 /platforms/nabu_tcp/generated
 /platforms/nabu_tcp/out
+/platforms/vectrex/out
+platforms/vectrex/gamedata/*.rom
+platforms/vectrex/gamedata/*.bin
+/platforms/vectrex/build/mame

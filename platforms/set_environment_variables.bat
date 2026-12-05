@@ -1,0 +1,48 @@
+@echo off
+rem Sets the user environment variables the platform build and run scripts need.
+rem Edit the paths below to match your installs, then run this once.
+rem Open a new command prompt (and restart Visual Studio) afterwards so the new values are picked up.
+
+rem 3DO: the 3DO devkit folder, and the 4DO emulator
+setx TDO_DEVKIT_PATH "C:\3do-devkit"
+setx TDO_EMULATOR_PATH "C:\development\3do\4DO_1.3.2.4\4DO.exe"
+
+rem 32X: the Chilly Willy 32X toolchain folder, as a path inside WSL
+setx DEV32X "/opt/toolchains/sega"
+
+rem ColecoVision, Game Gear, Master System, SG-1000: the devkitSMS folder
+setx DEVKITSMS_PATH "C:\development\sms\devkitSMS-custom"
+
+rem ColecoVision, Game Gear, Master System, SG-1000: the SDCC 4.3.0 install folder, as a path inside WSL
+setx SDCC_PATH "/usr/local"
+
+rem Hands DEV32X, DEVKITSMS_PATH and SDCC_PATH to WSL. /p converts the Windows path to a WSL path.
+setx WSLENV "DEV32X:DEVKITSMS_PATH/p:SDCC_PATH"
+
+rem NES: the llvm-mos SDK folder
+setx LLVM_MOS_PATH "C:\development\nes\llvm-mos-windows\llvm-mos"
+
+rem Genesis: the SGDK folder
+setx GDK_WIN "C:\development\genesis\SGDK"
+
+rem GBA: the devkitPro folder, and the mGBA emulator
+setx DEVKITPRO_GBA "C:\devkitPro"
+setx GBA_EMULATOR_PATH "C:\devkitPro\emulators\mGBA-0.10.5-win64\mGBA.exe"
+
+rem Saturn: the Mednafen emulator
+setx SATURN_EMULATOR_PATH "C:\development\SaturnDev\SaturnRingLib\emulators\mednafen\mednafen.exe"
+
+rem CD-i: the psxavenc executable, used by tools\sfx\build_sfx.bat to rebuild the sound effects
+setx PSXAVENC_PATH "C:\development\tools\psxavenc-windows\bin\psxavenc.exe"
+
+rem Playdate: the ARM compiler's bin folder, used by the device build
+setx PLAYDATE_ARM_GCC_PATH "C:\Program Files (x86)\Arm GNU Toolchain arm-none-eabi\14.3 rel1\bin"
+
+rem Dreamcast: the Redream emulator
+setx DREAMCAST_EMULATOR_PATH "C:\Dropbox\DreamcastDev\Emulators\redream.x86_64-windows-v1.5.0\redream.exe"
+
+rem Vectrex: the VIDE folder (for its gcc6809 compiler and its emulator), and MAME
+setx VECTREX_VIDE_FOLDER "C:\development\vectrex\vide\Vide.java"
+setx MAME_EXE "C:\development\emulators\mame\mame.exe"
+
+pause

@@ -239,6 +239,7 @@ void playerStartGameLoop(PlayerData* playerData, const Resources* resources)
 void Player_CompleteGameLoop(PlayerData* playerData, const Resources* resources)
 {
 	playerData->gameCompletionCount++;
+	playerData->score += GAME_LOOP_FINISHED_BONUS_POINTS;
 	playerStartGameLoop(playerData, resources);
 }
 

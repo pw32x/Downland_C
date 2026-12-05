@@ -19,6 +19,7 @@
 
 #define ROOM_TIMER_DEFAULT 4096
 #define ROOM_TIMER_HALF_TIME 2048
+#define GAME_LOOP_FINISHED_BONUS_POINTS 0x2710 // 10000 points for completing a game loop
 
 typedef struct
 {

@@ -6,6 +6,7 @@
 #include "../drops_manager.h"
 #include "../dl_sound.h"
 #include "../dl_platform.h"
+#include "../dl_rand.h"
 #include "../joystick_data.h"
 #include "resources.h"
 
@@ -28,6 +29,10 @@ void titleScreen_update(Room* room)
 	UNUSED(room);
 
 	int loop;
+
+	// advance the random number generator every frame 
+	// to increase the randomness
+	dl_rand();
 
 	// run the drops manager three times to simulate
 	// the lack of checking for vsync in the original 

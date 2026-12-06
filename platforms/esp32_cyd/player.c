@@ -605,6 +605,10 @@ void Player_Update(PlayerData* playerData,
 	}
 	else if (playerData->state == PLAYER_STATE_FALL)
 	{
+		// the original decides whether a landing kills from the speed it fell at on the frame
+		// before, without this frame's gravity (downland.asm:1164-1170)
+		dl_u16 speedYBeforeGravity = playerData->speedy;
+
 		playerData->currentFrameNumber = PLAYER_RUN_FRAME_2_JUMP;
 		playerData->speedy += 6; // apply more gravity
 
@@ -640,7 +644,7 @@ void Player_Update(PlayerData* playerData,
 												 playerGroundCollisionMasks,
 												 cleanBackground)))
 		{
-			dl_u8 killPlayer = (playerData->speedy == PLAYER_MAX_FALL_SPEED || playerData->isDead);
+			dl_u8 killPlayer = (speedYBeforeGravity == PLAYER_MAX_FALL_SPEED || playerData->isDead);
 
 			playerData->state = PLAYER_STATE_STAND;
 			playerData->preserveAirMomentum = FALSE;

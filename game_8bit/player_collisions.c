@@ -145,6 +145,9 @@ void Player_PerformCollisions(void)
 				playerData->score += (dl_rand() & 0x7f);
 
 				updateScore();
+
+				// the original skips the enemy checks on the frame the player touches a pickup
+				return;
 			}
 		}
 	}

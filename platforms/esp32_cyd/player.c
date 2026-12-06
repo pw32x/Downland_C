@@ -1241,6 +1241,9 @@ void Player_PerformCollisions(struct GameData* gameDataStruct,
 					 resources->characterFont, 
 					 gameData->framebuffer, 
 					 SCORE_DRAW_LOCATION);
+
+			// the original skips the enemy checks on the frame the player touches a pickup
+			return;
 		}
 	}
 

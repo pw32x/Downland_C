@@ -842,6 +842,8 @@ void Player_Update(PlayerData* playerData,
 		else if (playerData->state == PLAYER_STATE_FALL)
 		{
 			Sound_Stop(SOUND_JUMP);
+			// the original shows the standing frame while falling against a wall
+			playerData->currentFrameNumber = PLAYER_RUN_FRAME_0_STAND;
 		}
 	}
 

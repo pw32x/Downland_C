@@ -61,5 +61,8 @@ extern dl_u8 gameData_paused;
 
 extern RoomPickups gameData_pickups;
 extern dl_u8 gameData_doorStateData[DOOR_TOTAL_COUNT];
+// shared by both players, like the pickups and doors: finishing a game loop
+// switches both players to the hard mode keys and drops
+extern dl_u8 gameData_gameCompletionCount;
 
 #endif

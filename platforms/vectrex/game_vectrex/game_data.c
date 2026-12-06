@@ -27,3 +27,4 @@ dl_u8 gameData_paused;
 
 RoomPickups gameData_pickups;
 dl_u8 gameData_doorStateData[DOOR_TOTAL_COUNT];
+dl_u8 gameData_gameCompletionCount;

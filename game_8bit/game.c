@@ -46,6 +46,7 @@ void Game_Init(void)
 #else
 	gameData_currentPlayerData = &gameData_playerData[PLAYER_ONE];
 	gameData_otherPlayerData = NULL;
+	gameData_gameCompletionCount = 0;
 	Player_GameInit(gameData_currentPlayerData);
 	Game_TransitionToRoom(0);
 #endif
@@ -58,6 +59,9 @@ void Game_InitPlayers(void)
 	gameData_currentPlayerData = &gameData_playerData[PLAYER_ONE];
 
 	gameData_otherPlayerData = gameData_numPlayers > 1 ? &gameData_playerData[PLAYER_TWO] : NULL;
+
+	// before the players' init, which sets up the pickups from it
+	gameData_gameCompletionCount = 0;
 
 	for (loop = 0; loop < gameData_numPlayers; loop++)
 	{

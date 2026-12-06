@@ -47,7 +47,7 @@ void titleScreen_draw(dl_u8 roomNumber, GameData* gameData, const Resources* res
 
 	if (gameData->playerData[PLAYER_ONE].score > gameData->highScore)
 		gameData->highScore = gameData->playerData[PLAYER_ONE].score;
-	else if (gameData->playerData[PLAYER_TWO].score > gameData->highScore)
+	if (gameData->playerData[PLAYER_TWO].score > gameData->highScore)
 		gameData->highScore = gameData->playerData[PLAYER_TWO].score;
 
 	convertScoreToString(gameData->highScore, gameData->string_highScore);

@@ -904,7 +904,7 @@ void drawTitleScreen(struct GameData* gameData, const Resources* resources)
 
 	if (gameData->playerData[PLAYER_ONE].score > gameData->highScore)
 		gameData->highScore = gameData->playerData[PLAYER_ONE].score;
-	else if (gameData->playerData[PLAYER_TWO].score > gameData->highScore)
+	if (gameData->playerData[PLAYER_TWO].score > gameData->highScore)
 		gameData->highScore = gameData->playerData[PLAYER_TWO].score;
 
 	convertScoreToString(gameData->highScore, gameData->string_highScore);

@@ -284,7 +284,7 @@ void titleScreen_draw(dl_u8 roomNumber)
 
 	if (gameData_playerData[PLAYER_ONE].score > gameData_highScore)
 		gameData_highScore = gameData_playerData[PLAYER_ONE].score;
-	else if (gameData_playerData[PLAYER_TWO].score > gameData_highScore)
+	if (gameData_playerData[PLAYER_TWO].score > gameData_highScore)
 		gameData_highScore = gameData_playerData[PLAYER_TWO].score;
 
 	convertScoreToString(gameData_highScore, gameData_string_highScore);

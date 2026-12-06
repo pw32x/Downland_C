@@ -144,6 +144,17 @@ void playerKill(PlayerData* playerData, dl_u8* framebuffer, dl_u8* cleanBackgrou
 		
 #endif
 	}
+	else if (playerData->state == PLAYER_STATE_CLIMB ||
+			 playerData->state == PLAYER_STATE_HANG_LEFT ||
+			 playerData->state == PLAYER_STATE_HANG_RIGHT)
+	{
+		// the original doesn't count a player on a rope as in the air, so there's no mid-air
+		// pause: the player drops straight away and splats on landing (downland.asm:1172-1207)
+		playerData->state = PLAYER_STATE_FALL;
+		playerData->currentFrameNumber = PLAYER_RUN_FRAME_2_JUMP;
+		playerData->jumpAirCounter = 0;
+		playerData->preserveAirMomentum = FALSE;
+	}
 	else
 	{
 		playerData->state = PLAYER_MIDAIR_DEATH;

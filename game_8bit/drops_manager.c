@@ -88,8 +88,9 @@ void initDrop(Drop* drop,
 
 	const DropSpawnArea* dropSpawnArea = &dropData_dropSpawnPositions->dropSpawnAreas[dropSpawnAreaIndex];
 
-	// randomly pick a position in the drop spawn area
-	dl_u8 dropSpawnPointX = randValue;
+	// randomly pick a position in the drop spawn area, with a random number of its own as the
+	// original does: reusing the area's number leaves some positions never picked
+	dl_u8 dropSpawnPointX = dl_rand();
 
 	dl_u8 dropSpawnsPointCount = (dropSpawnArea->dropSpawnPointsCount + 1); // spawn points count is inclusive in the original
 	while (dropSpawnPointX >= dropSpawnsPointCount)

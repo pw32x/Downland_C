@@ -126,7 +126,9 @@ void initDrop(Drop* drop,
 
 	// randomly pick a position in the drop spawn area
 	dl_u8 dropSpawnsPointCount = (dropSpawnArea->dropSpawnPointsCount + 1); // spawn points count is inclusive in the original
-	dl_u8 dropSpawnPointX = modulo(randValue, dropSpawnsPointCount);
+	// a random number of its own, as the original does: reusing the area's number leaves some
+	// positions never picked
+	dl_u8 dropSpawnPointX = modulo(dl_rand(), dropSpawnsPointCount);
 
 	// the fall table has the area's points with their x as it is, then with x made even
 	dl_u8 fallTablePoint = gameCompletionCount >= 3 ? (dl_u8)(dropSpawnPointX + dropSpawnsPointCount) : dropSpawnPointX;

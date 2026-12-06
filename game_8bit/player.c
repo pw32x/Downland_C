@@ -297,6 +297,8 @@ void Player_Update(PlayerData* playerData,
 	dl_u8 testResult;
 	dl_u8 processLeftRight;
 	dl_u8 loop;
+	// the run sound starts after the wall test, so running into a wall stays silent
+	dl_u8 requestRunSound = FALSE;
 
 	playerData->globalAnimationCounter++;
 
@@ -412,6 +414,16 @@ void Player_Update(PlayerData* playerData,
 		}
 	}
 
+	// a direction held while standing starts the run on this frame, so the
+	// player moves at once, as in the original
+	if (playerData->state == PLAYER_STATE_STAND &&
+		!joystickState_jumpPressed &&
+		(joystickState_leftDown || joystickState_rightDown))
+	{
+		playerData->state = PLAYER_STATE_RUN;
+		playerData->speedx = 0;
+	}
+
 	if (playerData->state == PLAYER_STATE_STAND)
 	{
 		playerData->speedx = 0;
@@ -437,11 +449,6 @@ void Player_Update(PlayerData* playerData,
 				playerData->facingDirection = PLAYER_FACING_RIGHT;
 			}
 		}
-		else if (joystickState_leftDown ||
-				 joystickState_rightDown)
-		{
-			playerData->state = PLAYER_STATE_RUN;
-		}		
 	}
 
 	else if (playerData->state == PLAYER_STATE_RUN)
@@ -472,7 +479,7 @@ void Player_Update(PlayerData* playerData,
 			{
 				if (!playerData->speedx)
 				{
-					Sound_Play(SOUND_RUN, TRUE);
+					requestRunSound = TRUE;
 				}
 
 				playerData->speedx = PLAYER_RUN_SPEED_LEFT;
@@ -482,7 +489,7 @@ void Player_Update(PlayerData* playerData,
 			{
 				if (!playerData->speedx)
 				{
-					Sound_Play(SOUND_RUN, TRUE);
+					requestRunSound = TRUE;
 				}
 
 				playerData->speedx = PLAYER_RUN_SPEED_RIGHT;
@@ -822,6 +829,7 @@ void Player_Update(PlayerData* playerData,
 			playerData->speedx = 0;
 			playerData->state = PLAYER_STATE_STAND;
 			Sound_Stop(SOUND_RUN);
+			requestRunSound = FALSE;
 			playerData->currentFrameNumber = PLAYER_RUN_FRAME_0_STAND;
 		}
 		else if (playerData->state == PLAYER_STATE_JUMP)
@@ -835,6 +843,11 @@ void Player_Update(PlayerData* playerData,
 		{
 			Sound_Stop(SOUND_JUMP);
 		}
+	}
+
+	if (requestRunSound)
+	{
+		Sound_Play(SOUND_RUN, TRUE);
 	}
 
 	// from the frame number, get the actual sprite to use

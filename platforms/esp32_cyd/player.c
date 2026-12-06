@@ -504,6 +504,16 @@ void Player_Update(PlayerData* playerData,
 		}
 	}
 
+	// a direction held while standing starts the run on this frame, so the
+	// player moves at once, as in the original
+	if (playerData->state == PLAYER_STATE_STAND &&
+		!joystickState->jumpPressed &&
+		(joystickState->leftDown || joystickState->rightDown))
+	{
+		playerData->state = PLAYER_STATE_RUN;
+		playerData->speedx = 0;
+	}
+
 	if (playerData->state == PLAYER_STATE_STAND)
 	{
 		playerData->speedx = 0;
@@ -529,11 +539,6 @@ void Player_Update(PlayerData* playerData,
 				playerData->facingDirection = PLAYER_FACING_RIGHT;
 			}
 		}
-		else if (joystickState->leftDown ||
-				 joystickState->rightDown)
-		{
-			playerData->state = PLAYER_STATE_RUN;
-		}		
 	}
 
 	else if (playerData->state == PLAYER_STATE_RUN)

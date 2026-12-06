@@ -673,6 +673,10 @@ void Player_Update(PlayerData* playerData,
 	}
 	else if (playerData->state == PLAYER_STATE_CLIMB)
 	{
+		// the original's joystick reading lets left or right override up or down, so a
+		// diagonal on a rope goes one-handed instead of climbing (downland.asm:6502-6532)
+		BOOL horizontalDirectionHeld = joystickState->leftDown || joystickState->rightDown;
+
 		playerData->speedy = 0;
 		testResult = testTerrainCollision(playerData->x, 
 										  playerData->y, 
@@ -716,7 +720,7 @@ void Player_Update(PlayerData* playerData,
 
 			processLeftRight = FALSE;
 		}
-		else if (joystickState->upDown)
+		else if (joystickState->upDown && !horizontalDirectionHeld)
 		{
 			if (!playerData->speedy)
 			{
@@ -736,7 +740,7 @@ void Player_Update(PlayerData* playerData,
 
 			processLeftRight = FALSE;
 		}	
-		else if (joystickState->downDown)
+		else if (joystickState->downDown && !horizontalDirectionHeld)
 		{
 			if (!playerData->speedy)
 			{

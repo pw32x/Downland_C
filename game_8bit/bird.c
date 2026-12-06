@@ -52,8 +52,8 @@ void Bird_Update(dl_u16 currentRoomTimer)
 
 	if (!birdData_state)
 	{
+		// the original moves and draws the bird on the frame it activates
 		initBirdPhysics();
-		return;
 	}
 
 	birdData_animationCounter++;

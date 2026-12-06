@@ -60,8 +60,8 @@ void Bird_Update(BirdData* birdData, dl_u16 currentRoomTimer, dl_u8* framebuffer
 
 	if (!birdData->state)
 	{
+		// the original moves and draws the bird on the frame it activates
 		initBirdPhysics(birdData);
-		return;
 	}
 
 	eraseSprite_24PixelsWide(birdData->currentSprite,

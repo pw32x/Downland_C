@@ -73,7 +73,10 @@ void drawPlayerLives(dl_u8 playerLives,
 	}
 }
 
-void updateTimers(dl_u8 roomNumber, dl_u16* roomTimers)
+// The other rooms' timers always refill. The current room's counts down unless
+// countDownCurrentRoom is FALSE: the original holds it while the player regenerates
+// but keeps refilling the others (downland.asm:2346-2375).
+void updateTimers(dl_u8 roomNumber, dl_u16* roomTimers, BOOL countDownCurrentRoom)
 {
 	int loop;
 
@@ -81,7 +84,7 @@ void updateTimers(dl_u8 roomNumber, dl_u16* roomTimers)
 	{
 		if (loop == roomNumber)
 		{
-			if (*roomTimers)
+			if (countDownCurrentRoom && *roomTimers)
 				(*roomTimers)--;
 		}
 		else 
@@ -186,10 +189,9 @@ void chamber_update(Room* room, GameData* gameData, const Resources* resources)
 				gameData->framebuffer);
 	
 #endif
-	if (playerData->state != PLAYER_STATE_REGENERATION)
-	{
-		updateTimers(playerData->currentRoom->roomNumber, playerData->roomTimers);
-	}
+	updateTimers(playerData->currentRoom->roomNumber,
+				 playerData->roomTimers,
+				 playerData->state != PLAYER_STATE_REGENERATION);
 
 	currentTimer = playerData->roomTimers[playerData->currentRoom->roomNumber];
 

@@ -728,6 +728,9 @@ void Player_Update(PlayerData* playerData,
 		}
 		else if (joystickState->upDown && !horizontalDirectionHeld)
 		{
+			playerData->holdLeftCounter = 0;
+			playerData->holdRightCounter = 0;
+
 			if (!playerData->speedy)
 			{
 				Sound_Play(SOUND_CLIMB_UP, TRUE);
@@ -748,6 +751,9 @@ void Player_Update(PlayerData* playerData,
 		}	
 		else if (joystickState->downDown && !horizontalDirectionHeld)
 		{
+			playerData->holdLeftCounter = 0;
+			playerData->holdRightCounter = 0;
+
 			if (!playerData->speedy)
 			{
 				Sound_Play(SOUND_CLIMB_DOWN, TRUE);
@@ -778,6 +784,7 @@ void Player_Update(PlayerData* playerData,
 				Sound_Stop(SOUND_CLIMB_UP);
 				Sound_Stop(SOUND_CLIMB_DOWN);
 
+				playerData->holdRightCounter = 0;
 				playerData->holdLeftCounter++;
 				if (playerData->holdLeftCounter > PLAYER_ROPE_HOLD_COUNT)
 				{
@@ -791,6 +798,7 @@ void Player_Update(PlayerData* playerData,
 				Sound_Stop(SOUND_CLIMB_UP);
 				Sound_Stop(SOUND_CLIMB_DOWN);
 
+				playerData->holdLeftCounter = 0;
 				playerData->holdRightCounter++;
 
 				if (playerData->holdRightCounter > PLAYER_ROPE_HOLD_COUNT)
@@ -814,6 +822,7 @@ void Player_Update(PlayerData* playerData,
 
 		if (joystickState->leftDown)
 		{
+			playerData->holdRightCounter = 0;
 			playerData->holdLeftCounter++;
 			playerData->facingDirection = PLAYER_FACING_LEFT;
 
@@ -826,6 +835,7 @@ void Player_Update(PlayerData* playerData,
 		}
 		else if (joystickState->rightDown)
 		{
+			playerData->holdLeftCounter = 0;
 			playerData->holdRightCounter++;
 			playerData->facingDirection = PLAYER_FACING_RIGHT;
 
@@ -850,6 +860,7 @@ void Player_Update(PlayerData* playerData,
 
 		if (joystickState->leftDown)
 		{
+			playerData->holdRightCounter = 0;
 			playerData->holdLeftCounter++;
 			playerData->facingDirection = PLAYER_FACING_LEFT;
 
@@ -863,6 +874,7 @@ void Player_Update(PlayerData* playerData,
 		}
 		else if (joystickState->rightDown)
 		{
+			playerData->holdLeftCounter = 0;
 			playerData->holdRightCounter++;
 			playerData->facingDirection = PLAYER_FACING_RIGHT;
 			if (playerData->holdRightCounter > PLAYER_ROPE_HOLD_COUNT)

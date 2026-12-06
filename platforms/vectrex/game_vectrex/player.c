@@ -203,7 +203,7 @@ void initDoors(dl_u8* doorStateData, const dl_u8* offsetsToDoorsAlreadyActivated
 
 void playerStartGameLoop(PlayerData* playerData)
 {
-	const dl_u8* keyPickUpDoorIndexes = playerData->gameCompletionCount == 0 ? res_keyPickUpDoorIndexes : res_keyPickUpDoorIndexesHardMode;
+	const dl_u8* keyPickUpDoorIndexes = gameData_gameCompletionCount == 0 ? res_keyPickUpDoorIndexes : res_keyPickUpDoorIndexesHardMode;
 
 	playerData->facingDirection = PLAYER_FACING_LEFT;
 
@@ -219,7 +219,7 @@ void playerStartGameLoop(PlayerData* playerData)
 
 void Player_CompleteGameLoop(PlayerData* playerData)
 {
-	playerData->gameCompletionCount++;
+	gameData_gameCompletionCount++;
 	playerData->score += GAME_LOOP_FINISHED_BONUS_POINTS;
 	playerStartGameLoop(playerData);
 }
@@ -235,7 +235,6 @@ void Player_GameInit(PlayerData* playerData)
 	playerData->isDead = 0;
 	playerData->gameOver = FALSE;
 	playerData->score = 0;
-	playerData->gameCompletionCount = 0;
 
 	// init timers
 	for (loop = 0; loop < NUM_ROOMS; loop++)

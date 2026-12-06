@@ -56,7 +56,6 @@ typedef struct
 	dl_u8 globalAnimationCounter; // drives running, climbing animation
 
 	
-	dl_u8 gameCompletionCount;
 	const Room* currentRoom;
 
 	dl_u16 roomTimers[NUM_ROOMS];

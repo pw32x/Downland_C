@@ -72,7 +72,7 @@ void chamber_init(const Room* room)
 	// init drops
 	DropsManager_Init(&res_roomResources[roomNumber].dropSpawnPositions,
 					  roomNumber, 
-					  playerData->gameCompletionCount);
+					  gameData_gameCompletionCount);
 
 	Ball_Init(roomNumber);
 	Bird_Init();
@@ -109,7 +109,7 @@ void chamber_update(Room* room)
 	currentTimer = playerData->roomTimers[playerData->currentRoom->roomNumber];
 
 #ifndef DISABLE_ENEMIES
-	DropsManager_Update(playerData->gameCompletionCount);	
+	DropsManager_Update(gameData_gameCompletionCount);	
 #endif
 
 	lastDoor = playerData->lastDoor;

@@ -60,21 +60,8 @@ void chamber_draw(dl_u8 roomNumber)
 
 void titleScreen_draw(dl_u8 roomNumber)
 {
-    dl_u8 loop;
-
     UNUSED(roomNumber);
     collision_setScreen(TITLESCREEN_ROOM_INDEX);
-
-    // the title screen's scores, turned into text once here rather than every frame
-    for (loop = 0; loop < NUM_PLAYERS; loop++)
-    {
-        if (gameData_playerData[loop].score > gameData_highScore)
-        {
-            gameData_highScore = gameData_playerData[loop].score;
-        }
-        convertScoreToString(gameData_playerData[loop].score, gameData_playerData[loop].scoreString);
-    }
-    convertScoreToString(gameData_highScore, gameData_string_highScore);
 }
 
 void get_ready_room_draw(dl_u8 roomNumber)

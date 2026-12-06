@@ -158,6 +158,8 @@ void chamber_update(Room* room)
 
 			if (playerData->gameOver)
 			{
+				Game_UpdateHighScores();
+
 				Game_TransitionToRoom(TITLESCREEN_ROOM_INDEX);
 				return;
 			}

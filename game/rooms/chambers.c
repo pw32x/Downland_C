@@ -254,6 +254,8 @@ void chamber_update(Room* room, GameData* gameData, const Resources* resources)
 
 			if (playerData->gameOver)
 			{
+				Game_UpdateHighScores(gameData);
+
 				Game_TransitionToRoom(gameData, 
 									  TITLESCREEN_ROOM_INDEX, 
 									  resources);

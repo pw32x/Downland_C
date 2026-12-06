@@ -31,26 +31,15 @@ void titleScreen_draw(dl_u8 roomNumber, GameData* gameData, const Resources* res
 	drawText(resources->text_playerOne, resources->characterFont, framebuffer, 0x1406); // 0x1806 original coco mem location
 	drawText(resources->text_playerTwo, resources->characterFont, framebuffer, 0x1546); // 0x1946 original coco mem location
 
-	convertScoreToString(gameData->playerData[PLAYER_ONE].score, gameData->playerData[PLAYER_ONE].scoreString);
-
 	drawText(gameData->playerData[PLAYER_ONE].scoreString, 
 			 resources->characterFont, 
 			 framebuffer, 
 			 TITLESCREEN_PLAYERONE_SCORE_LOCATION);
 
-	convertScoreToString(gameData->playerData[PLAYER_TWO].score, gameData->playerData[PLAYER_TWO].scoreString);
-
 	drawText(gameData->playerData[PLAYER_TWO].scoreString, 
 			 resources->characterFont, 
 			 framebuffer, 
 			 TITLESCREEN_PLAYERTWO_SCORE_LOCATION);
-
-	if (gameData->playerData[PLAYER_ONE].score > gameData->highScore)
-		gameData->highScore = gameData->playerData[PLAYER_ONE].score;
-	if (gameData->playerData[PLAYER_TWO].score > gameData->highScore)
-		gameData->highScore = gameData->playerData[PLAYER_TWO].score;
-
-	convertScoreToString(gameData->highScore, gameData->string_highScore);
 
 	drawText(gameData->string_highScore, 
 			 resources->characterFont, 

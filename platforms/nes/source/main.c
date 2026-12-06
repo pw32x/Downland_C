@@ -241,18 +241,10 @@ void titleScreen_draw(dl_u8 roomNumber)
 {
 	(void)roomNumber;
 
-	convertScoreToString(gameData_playerData[PLAYER_ONE].score, gameData_playerData[PLAYER_ONE].scoreString);
 	drawTileText(gameData_playerData[PLAYER_ONE].scoreString, TITLESCREEN_PLAYERONE_SCORE_LOCATION);
 
-	convertScoreToString(gameData_playerData[PLAYER_TWO].score, gameData_playerData[PLAYER_TWO].scoreString);
 	drawTileText(gameData_playerData[PLAYER_TWO].scoreString, TITLESCREEN_PLAYERTWO_SCORE_LOCATION);
 
-	if (gameData_playerData[PLAYER_ONE].score > gameData_highScore)
-		gameData_highScore = gameData_playerData[PLAYER_ONE].score;
-	if (gameData_playerData[PLAYER_TWO].score > gameData_highScore)
-		gameData_highScore = gameData_playerData[PLAYER_TWO].score;
-
-	convertScoreToString(gameData_highScore, gameData_string_highScore);
 	drawTileText(gameData_string_highScore, TITLESCREEN_HIGHSCORE_LOCATION);
 }
 

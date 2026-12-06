@@ -1,4 +1,5 @@
 #include "game.h"
+#include "string_utils.h"
 
 #include "dl_platform.h"
 #include "rooms/rooms.h"
@@ -31,6 +32,7 @@ void Game_Init(void)
 	gameData_string_highScore[SCORE_STRING_SIZE - 1] = 0xff;
 
 	gameData_highScore = 0;
+	Game_UpdateHighScores();
 
 	gameData_playerData[PLAYER_ONE].playerNumber = PLAYER_ONE;
 	gameData_playerData[PLAYER_ONE].playerMask = PLAYERONE_BITMASK;
@@ -61,6 +63,23 @@ void Game_InitPlayers(void)
 	{
 		Player_GameInit(&gameData_playerData[loop]);
 	}
+}
+
+void Game_UpdateHighScores(void)
+{
+	dl_u8 loop;
+
+	for (loop = 0; loop < NUM_PLAYERS; loop++)
+	{
+		if (gameData_playerData[loop].score > gameData_highScore)
+		{
+			gameData_highScore = gameData_playerData[loop].score;
+		}
+
+		convertScoreToString(gameData_playerData[loop].score, gameData_playerData[loop].scoreString);
+	}
+
+	convertScoreToString(gameData_highScore, gameData_string_highScore);
 }
 
 void Game_Update(void)

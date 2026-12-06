@@ -277,7 +277,7 @@ void Player_RoomInit(PlayerData* playerData)
 	playerData->speedy = 0;
 
 	playerData->preserveAirMomentum = FALSE;
-	playerData->ignoreRopesCounter = 0;
+	playerData->isIgnoringRopes = FALSE;
 
 	playerData->currentSpriteNumber = computeSpriteNumber(playerData->facingDirection, playerData->currentFrameNumber);
 }
@@ -526,6 +526,7 @@ void Player_Update(PlayerData* playerData,
 		{
 			playerData->state = PLAYER_STATE_FALL;
 			playerData->speedy = 0;
+			playerData->isIgnoringRopes = FALSE;
 		}
 	}
 	else if (playerData->state == PLAYER_STATE_FALL)
@@ -613,7 +614,7 @@ void Player_Update(PlayerData* playerData,
 				Sound_Stop(SOUND_CLIMB_UP);
 				Sound_Stop(SOUND_CLIMB_DOWN);
 				Sound_Play(SOUND_JUMP, FALSE);
-				playerData->ignoreRopesCounter = 20;
+				playerData->isIgnoringRopes = TRUE;
 			}
 			else if (joystickState_rightDown)
 			{
@@ -627,7 +628,7 @@ void Player_Update(PlayerData* playerData,
 				Sound_Stop(SOUND_CLIMB_UP);
 				Sound_Stop(SOUND_CLIMB_DOWN);
 				Sound_Play(SOUND_JUMP, FALSE);
-				playerData->ignoreRopesCounter = 20;
+				playerData->isIgnoringRopes = TRUE;
 			}
 
 			processLeftRight = FALSE;
@@ -789,30 +790,35 @@ void Player_Update(PlayerData* playerData,
 	playerData->x += playerData->speedx;
 	playerData->y += playerData->speedy;
 
-	if (playerData->ignoreRopesCounter)
-		playerData->ignoreRopesCounter--;
-
 	// if in the air, check for ropes
 	if ((playerData->state == PLAYER_STATE_JUMP ||
 		playerData->state == PLAYER_STATE_FALL) &&
-		!playerData->ignoreRopesCounter &&
 		!playerData->isDead)
 	{
 		dl_u8 testResult = testTerrainCollision(playerData->x, 
 											 playerData->y, 
 											 PLAYER_ROPE_SENSOR_YOFFSET, 
 											 ropeCollisionMasks);
+		// like the original, the rope jumped from is ignored until the rope sensor has
+		// left it; after that, any rope the sensor touches is grabbed
 		if (TOUCHES_VINE(testResult))
 		{
-			Sound_Stop(SOUND_JUMP);
-			playerData->state = PLAYER_STATE_CLIMB;
-			playerData->speedx = 0;
-			playerData->speedy = 0;
-			playerData->preserveAirMomentum = FALSE;
-			playerData->holdLeftCounter = 0;
-			playerData->holdRightCounter = 0;
-			playerData->currentFrameNumber = PLAYER_CLIMB_FRAME_0;
-			playerData->jumpAirCounter = 0;
+			if (!playerData->isIgnoringRopes)
+			{
+				Sound_Stop(SOUND_JUMP);
+				playerData->state = PLAYER_STATE_CLIMB;
+				playerData->speedx = 0;
+				playerData->speedy = 0;
+				playerData->preserveAirMomentum = FALSE;
+				playerData->holdLeftCounter = 0;
+				playerData->holdRightCounter = 0;
+				playerData->currentFrameNumber = PLAYER_CLIMB_FRAME_0;
+				playerData->jumpAirCounter = 0;
+			}
+		}
+		else
+		{
+			playerData->isIgnoringRopes = FALSE;
 		}
 	}
 

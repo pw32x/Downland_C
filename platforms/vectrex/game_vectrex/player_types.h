@@ -38,7 +38,7 @@ typedef struct
 	dl_u8 facingDirection;
 
 	dl_u8 jumpAirCounter;
-	dl_u8 ignoreRopesCounter;
+	dl_u8 isIgnoringRopes;
 
 	dl_u8 holdLeftCounter;
 	dl_u8 holdRightCounter;

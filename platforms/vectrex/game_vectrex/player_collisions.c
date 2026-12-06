@@ -146,6 +146,9 @@ void Player_PerformCollisions(void)
 				touchesPlayer((dl_u8)(pickUp->x + 2), pickUp->y, PICKUP_WIDTH, PICKUP_HEIGHT))
 			{
 				collidePickup(pickUp, playerData);
+
+				// the original skips the enemy checks on the frame the player touches a pickup
+				return;
 			}
 
 			pickUp++;

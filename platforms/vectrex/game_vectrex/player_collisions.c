@@ -103,8 +103,8 @@ static __attribute__((noinline)) void collidePickup(Pickup* pickUp, PlayerData* 
 		}
 	}
 
-	// add a random value between 0 and 0x7f, as per the original game
-	playerData->score += dl_rand() % 0x7f;
+	// add a random value from 0 to 0x7f (the low 7 bits), as per the original game
+	playerData->score += (dl_rand() & 0x7f);
 
 	updateScore();
 }

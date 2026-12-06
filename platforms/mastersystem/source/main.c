@@ -260,18 +260,9 @@ void titleScreen_draw(dl_u8 roomNumber)
 	drawTileText(res_string_playerOne, 0x1406); // 0x1806 original coco mem location
 	drawTileText(res_string_playerTwo, 0x1546); // 0x1946 original coco mem location
 
-	convertScoreToString(gameData_playerData[PLAYER_ONE].score, gameData_playerData[PLAYER_ONE].scoreString);
 	drawTileText(gameData_playerData[PLAYER_ONE].scoreString, TITLESCREEN_PLAYERONE_SCORE_LOCATION);
 
-	convertScoreToString(gameData_playerData[PLAYER_TWO].score, gameData_playerData[PLAYER_TWO].scoreString);
 	drawTileText(gameData_playerData[PLAYER_TWO].scoreString, TITLESCREEN_PLAYERTWO_SCORE_LOCATION);
-
-	if (gameData_playerData[PLAYER_ONE].score > gameData_highScore)
-		gameData_highScore = gameData_playerData[PLAYER_ONE].score;
-	if (gameData_playerData[PLAYER_TWO].score > gameData_highScore)
-		gameData_highScore = gameData_playerData[PLAYER_TWO].score;
-
-	convertScoreToString(gameData_highScore, gameData_string_highScore);
 
 	drawTileText(gameData_string_highScore, TITLESCREEN_HIGHSCORE_LOCATION);
 }

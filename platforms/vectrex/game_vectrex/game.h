@@ -5,6 +5,7 @@
 
 void Game_Init(void);
 void Game_InitPlayers(void);
+void Game_UpdateHighScores(void);
 void Game_Update(void);
 void Game_EnterRoom(dl_u8 roomNumber);
 

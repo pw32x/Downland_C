@@ -1,4 +1,5 @@
 #include "game.h"
+#include "string_utils.h"
 
 #include "draw_utils.h"
 #include "rooms.h"
@@ -28,6 +29,7 @@ void Game_Init(struct GameData* gameData, const Resources* resources)
 	gameData->string_highScore[SCORE_STRING_SIZE - 1] = 0xff;
 
 	gameData->highScore = 0;
+	Game_UpdateHighScores(gameData);
 
 	gameData->playerData[PLAYER_ONE].playerNumber = PLAYER_ONE;
 	gameData->playerData[PLAYER_ONE].playerMask = PLAYERONE_BITMASK;
@@ -58,6 +60,23 @@ void Game_InitPlayers(struct GameData* gameData, const Resources* resources)
 	{
 		Player_GameInit(&gameData->playerData[loop], resources);
 	}
+}
+
+void Game_UpdateHighScores(struct GameData* gameData)
+{
+	dl_u8 loop;
+
+	for (loop = 0; loop < NUM_PLAYERS; loop++)
+	{
+		if (gameData->playerData[loop].score > gameData->highScore)
+		{
+			gameData->highScore = gameData->playerData[loop].score;
+		}
+
+		convertScoreToString(gameData->playerData[loop].score, gameData->playerData[loop].scoreString);
+	}
+
+	convertScoreToString(gameData->highScore, gameData->string_highScore);
 }
 
 void Game_Update(struct GameData* gameData, const Resources* resources)

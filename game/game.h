@@ -6,6 +6,7 @@
 
 void Game_Init(struct GameData* gameData, const Resources* resources);
 void Game_InitPlayers(struct GameData* gameData, const Resources* resources);
+void Game_UpdateHighScores(struct GameData* gameData);
 void Game_Update(struct GameData* gameData, const Resources* resources);
 void Game_EnterRoom(struct GameData* gameData, dl_u8 roomNumber, const Resources* resources);
 

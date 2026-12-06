@@ -899,16 +899,6 @@ void drawTitleScreen(struct GameData* gameData, const Resources* resources)
 			   0,
 			   &cursorSprite);
 
-	convertScoreToString(gameData->playerData[PLAYER_ONE].score, gameData->playerData[PLAYER_ONE].scoreString);
-	convertScoreToString(gameData->playerData[PLAYER_TWO].score, gameData->playerData[PLAYER_TWO].scoreString);
-
-	if (gameData->playerData[PLAYER_ONE].score > gameData->highScore)
-		gameData->highScore = gameData->playerData[PLAYER_ONE].score;
-	if (gameData->playerData[PLAYER_TWO].score > gameData->highScore)
-		gameData->highScore = gameData->playerData[PLAYER_TWO].score;
-
-	convertScoreToString(gameData->highScore, gameData->string_highScore);
-
 	drawUIText(gameData->string_highScore, 136, 118, &characterFont);
 	drawUIText(gameData->playerData[PLAYER_ONE].scoreString, 136, 129, &characterFont);
 	drawUIText(gameData->playerData[PLAYER_TWO].scoreString, 136, 140, &characterFont);

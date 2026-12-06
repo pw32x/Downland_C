@@ -6,6 +6,7 @@
 #include "../drops_manager.h"
 #include "../dl_sound.h"
 #include "../dl_platform.h"
+#include "../dl_rand.h"
 
 void titleScreen_draw(dl_u8 roomNumber, GameData* gameData, const Resources* resources)
 {
@@ -61,6 +62,10 @@ void titleScreen_update(Room* room, GameData* gameData, const Resources* resourc
 	int loop;
 	dl_u16 drawLocation;
 	dl_u16 eraseLocation;
+
+	// advance the random number generator every frame 
+	// to increase the randomness
+	dl_rand();
 
 	// run the drops manager three times to simulate
 	// the lack of checking for vsync in the original 

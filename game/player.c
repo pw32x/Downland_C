@@ -797,6 +797,7 @@ void Player_Update(PlayerData* playerData,
 
 				playerData->holdRightCounter = 0;
 				playerData->holdLeftCounter++;
+				playerData->facingDirection = PLAYER_FACING_LEFT;
 				if (playerData->holdLeftCounter > PLAYER_ROPE_HOLD_COUNT)
 				{
 					playerData->state = PLAYER_STATE_HANG_LEFT;
@@ -811,6 +812,7 @@ void Player_Update(PlayerData* playerData,
 
 				playerData->holdLeftCounter = 0;
 				playerData->holdRightCounter++;
+				playerData->facingDirection = PLAYER_FACING_RIGHT;
 
 				if (playerData->holdRightCounter > PLAYER_ROPE_HOLD_COUNT)
 				{
@@ -829,7 +831,6 @@ void Player_Update(PlayerData* playerData,
 	else if (playerData->state == PLAYER_STATE_HANG_LEFT)
 	{
 		playerData->currentFrameNumber = PLAYER_RUN_FRAME_2_JUMP;
-		playerData->facingDirection = PLAYER_FACING_LEFT;
 
 		if (joystickState->leftDown)
 		{
@@ -867,7 +868,6 @@ void Player_Update(PlayerData* playerData,
 	else if (playerData->state == PLAYER_STATE_HANG_RIGHT)
 	{
 		playerData->currentFrameNumber = PLAYER_RUN_FRAME_2_JUMP;
-		playerData->facingDirection = PLAYER_FACING_RIGHT;
 
 		if (joystickState->leftDown)
 		{

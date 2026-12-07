@@ -44,6 +44,8 @@ typedef struct
 
 	dl_u8 jumpAirCounter;
 	dl_u8 isIgnoringRopes;
+	dl_u8 cantJumpAfterLandingCounter;
+	dl_u8 isJumpPressWaiting;
 
 	dl_u8 holdLeftCounter;
 	dl_u8 holdRightCounter;

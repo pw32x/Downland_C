@@ -37,6 +37,7 @@
 #define PLAYER_FACING_RIGHT		0xff
 
 #define PLAYER_ROPE_HOLD_COUNT	20
+#define PLAYER_CANT_JUMP_AFTER_LANDING_TIME	4 // frames after landing before the player can jump
 
 #define PLAYER_WALL_SENSOR_YOFFSET		15
 #define PLAYER_GROUND_SENSOR_YOFFSET	16
@@ -313,6 +314,8 @@ void Player_RoomInit(PlayerData* playerData, const Resources* resources)
 
 	playerData->preserveAirMomentum = FALSE;
 	playerData->isIgnoringRopes = FALSE;
+	playerData->cantJumpAfterLandingCounter = 0;
+	playerData->isJumpPressWaiting = FALSE;
 
 	playerData->currentSpriteNumber = computeSpriteNumber(playerData->facingDirection, playerData->currentFrameNumber);
 
@@ -342,6 +345,7 @@ void Player_Update(PlayerData* playerData,
 	dl_u8 testResult;
 	dl_u8 processLeftRight;
 	dl_u8 loop;
+	dl_u8 jumpFromGround = FALSE;
 	dl_u8 ropeX;
 	dl_u16 location;
 	const DoorInfo* doorInfoRunner;
@@ -504,10 +508,37 @@ void Player_Update(PlayerData* playerData,
 		}
 	}
 
+	// the original blocks jumping for a few frames after landing; a press made meanwhile
+	// still jumps when the block ends, if the button is held until then
+	if (playerData->state == PLAYER_STATE_STAND ||
+		playerData->state == PLAYER_STATE_RUN)
+	{
+		if (joystickState->jumpPressed)
+		{
+			playerData->isJumpPressWaiting = TRUE;
+		}
+
+		if (!joystickState->jumpDown)
+		{
+			playerData->isJumpPressWaiting = FALSE;
+		}
+
+		if (playerData->isJumpPressWaiting && !playerData->cantJumpAfterLandingCounter)
+		{
+			jumpFromGround = TRUE;
+			playerData->isJumpPressWaiting = FALSE;
+		}
+
+		if (playerData->cantJumpAfterLandingCounter)
+		{
+			playerData->cantJumpAfterLandingCounter--;
+		}
+	}
+
 	// a direction held while standing starts the run on this frame, so the
 	// player moves at once, as in the original
 	if (playerData->state == PLAYER_STATE_STAND &&
-		!joystickState->jumpPressed &&
+		!jumpFromGround &&
 		(joystickState->leftDown || joystickState->rightDown))
 	{
 		playerData->state = PLAYER_STATE_RUN;
@@ -519,7 +550,7 @@ void Player_Update(PlayerData* playerData,
 		playerData->speedx = 0;
 		playerData->currentFrameNumber = PLAYER_RUN_FRAME_0_STAND;
 
-		if (joystickState->jumpPressed)
+		if (jumpFromGround)
 		{
 			playerData->speedy = 0xff61;
 			playerData->jumpAirCounter = PLAYER_JUMP_AIR_COUNT;
@@ -543,7 +574,7 @@ void Player_Update(PlayerData* playerData,
 
 	else if (playerData->state == PLAYER_STATE_RUN)
 	{
-		if (joystickState->jumpPressed)
+		if (jumpFromGround)
 		{
 			playerData->speedy = 0xff61;
 			playerData->jumpAirCounter = PLAYER_JUMP_AIR_COUNT;
@@ -666,6 +697,8 @@ void Player_Update(PlayerData* playerData,
 			playerData->state = PLAYER_STATE_STAND;
 			playerData->preserveAirMomentum = FALSE;
 			playerData->speedy = 0;
+			playerData->cantJumpAfterLandingCounter = PLAYER_CANT_JUMP_AFTER_LANDING_TIME;
+			playerData->isJumpPressWaiting = FALSE;
 
 			if (killPlayer)
 			{

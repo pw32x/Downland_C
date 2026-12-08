@@ -47,6 +47,7 @@ Completing the game once will:
 - Change the order in which doors are opened by keys.
 
 Completing the game three times will:
+- Give you 10,000 points! (omg!)
 - Tweak the drops' horizontal position such that those that fall to the right of the vine will touch the player while climbing.
 
 

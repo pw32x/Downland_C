@@ -502,3 +502,9 @@ platforms/nabu_tcp/downland.rom
 platforms/vectrex/gamedata/*.rom
 platforms/vectrex/gamedata/*.bin
 /platforms/vectrex/build/mame
+/platforms/ti99/out
+/platforms/ti99/generated
+platforms/ti99/downland.rom
+/platforms/ti99/build/classic99
+/platforms/ti99/tools/DLExporter/x64
+/platforms/ti99/tools/DLExporter/DLExporter/x64

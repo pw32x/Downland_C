@@ -45,4 +45,7 @@ rem Vectrex: the VIDE folder (for its gcc6809 compiler and its emulator), and MA
 setx VECTREX_VIDE_FOLDER "C:\development\vectrex\vide\Vide.java"
 setx MAME_EXE "C:\development\emulators\mame\mame.exe"
 
+rem TI-99/4A: the folder holding the tms9900-gcc compiler (tms9900-gcc\) and the Classic99 emulator (classic99\)
+setx TI99_TOOLS "C:\development\ti99"
+
 pause

@@ -508,3 +508,6 @@ platforms/ti99/downland.rom
 /platforms/ti99/build/classic99
 /platforms/ti99/tools/DLExporter/x64
 /platforms/ti99/tools/DLExporter/DLExporter/x64
+/platforms/msx/out
+/platforms/msx/generated
+platforms/msx/downland.rom

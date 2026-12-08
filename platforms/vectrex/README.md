@@ -39,3 +39,7 @@ Otherwise,
                 Any button for Jump
 
 On the title screen, left and right choose one or two players and a button starts the game.
+
+## THANKS
+
+Thanks to tursilion on the Vectrex Discord for testing it on hardware!

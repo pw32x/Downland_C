@@ -36,3 +36,7 @@ Otherwise,
 
     Joystick    Joystick 1 or 2 for Movement
                 Fire for Jump
+
+## THANKS
+
+Thanks to nabu guy (aka henryr.) for testing on hardware!

@@ -32,6 +32,7 @@ The project is based on the original Downland, version 1.1. This version was a l
 - NABU Network computer (and TCP network prototype)
 - Vectrex
 - TI-99/4A
+- MSX
   
 
 ## RUNNING THE GAME

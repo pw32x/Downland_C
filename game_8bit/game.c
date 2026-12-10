@@ -40,7 +40,7 @@ void Game_Init(void)
 	gameData_playerData[PLAYER_TWO].playerNumber = PLAYER_TWO;
 	gameData_playerData[PLAYER_TWO].playerMask = PLAYERTWO_BITMASK;
 
-#ifdef START_AT_TITLESCREEN
+#if START_AT_TITLESCREEN
 	// init title screen
 	Game_TransitionToRoom(TITLESCREEN_ROOM_INDEX);
 #else
@@ -48,7 +48,7 @@ void Game_Init(void)
 	gameData_otherPlayerData = NULL;
 	gameData_gameCompletionCount = 0;
 	Player_GameInit(gameData_currentPlayerData);
-	Game_TransitionToRoom(0);
+	Game_TransitionToRoom(STARTING_ROOM_NUMBER);
 #endif
 }
 

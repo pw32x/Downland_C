@@ -3,7 +3,12 @@
 
 //#define DEV_MODE
 //#define SHOW_DEBUG_TEXT
-#define START_AT_TITLESCREEN
+#ifndef START_AT_TITLESCREEN
+#define START_AT_TITLESCREEN 1
+#endif
+#ifndef STARTING_ROOM_NUMBER
+#define STARTING_ROOM_NUMBER 0
+#endif
 //#define DISABLE_ENEMIES
 
 #define TARGET_FPS 60

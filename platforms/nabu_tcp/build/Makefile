@@ -27,7 +27,7 @@ GENERATED_DIRS = $(GENERATED_DIR) $(GENERATED_DIR)/bank2 $(GENERATED_DIR)/bank3 
 
 # c flags. Include ENABLE_CLEAN_BACKGROUND_DRAW because the NABU has enough ram to have
 # a clean background buffer to draw directy into. 
-CFLAGS=$(TARGET) -vn -SO3 -I$(SOURCE_DIR) -I$(GENERATED_DIR) -I$(GAME_DIR) -DENABLE_CLEAN_BACKGROUND_DRAW
+CFLAGS=$(TARGET) -vn -SO3 -Cs--opt-code-speed -I$(SOURCE_DIR) -I$(GENERATED_DIR) -I$(GAME_DIR) -DENABLE_CLEAN_BACKGROUND_DRAW
 
 # apparently variables in ram are included to the rom as a bss section.
 # add the pragma to move them to a separate file, reducing the final rom size.

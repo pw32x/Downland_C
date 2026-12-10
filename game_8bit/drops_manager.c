@@ -69,7 +69,42 @@ void wiggleDrop(Drop* drop)
 	drop->speedY = (drop->wiggleTimer & 2) == 0 ? DROP_WIGGLE_UP_SPEED : DROP_WIGGLE_DOWN_SPEED;
 }
 
-void initDrop(Drop* drop, 
+// The same as value % divisor, using long division in binary, as the Vectrex version does.
+// Double the divisor as far as it'll go without passing the value, then work back down,
+// subtracting each doubled amount that still fits. What's left is the remainder.
+// Also known as shift-and-subtract division:
+// https://en.wikipedia.org/wiki/Division_algorithm#Long_division
+// It takes at most eight doublings and eight subtractions. Subtracting the divisor over and
+// over takes up to 255 subtractions for a divisor of 1 (a drop spawn area with one position),
+// and SDCC's % for the Z80 is slower on average.
+static dl_u8 modulo(dl_u8 value, dl_u8 divisor)
+{
+	dl_u8 multiple = divisor;
+
+	// double up until one more doubling would pass the value.
+	// comparing against half the value keeps us from overflowing 8 bits.
+	while (multiple <= (dl_u8)(value >> 1))
+	{
+		multiple <<= 1;
+	}
+
+	// now work back down to the divisor, taking away whatever fits.
+	// what's left at the end is the remainder.
+	for (;;)
+	{
+		if (value >= multiple)
+		{
+			value -= multiple;
+		}
+		if (multiple == divisor)
+		{
+			return value;
+		}
+		multiple >>= 1;
+	}
+}
+
+void initDrop(Drop* drop,
 			  dl_u8 gameCompletionCount)
 {
 	dl_u8 value;
@@ -79,12 +114,7 @@ void initDrop(Drop* drop,
 	// randomly pick a drop spawn area
 	dl_u8 randValue = dl_rand();
 
-	dl_u8 dropSpawnAreaIndex = randValue;
-	dl_u8 spawnAreasCount = dropData_dropSpawnPositions->spawnAreasCount;
-	while (dropSpawnAreaIndex >= spawnAreasCount)
-    {
-        dropSpawnAreaIndex -= spawnAreasCount;
-    }
+	dl_u8 dropSpawnAreaIndex = modulo(randValue, dropData_dropSpawnPositions->spawnAreasCount);
 
 	const DropSpawnArea* dropSpawnArea = &dropData_dropSpawnPositions->dropSpawnAreas[dropSpawnAreaIndex];
 
@@ -93,10 +123,7 @@ void initDrop(Drop* drop,
 	dl_u8 dropSpawnPointX = dl_rand();
 
 	dl_u8 dropSpawnsPointCount = (dropSpawnArea->dropSpawnPointsCount + 1); // spawn points count is inclusive in the original
-	while (dropSpawnPointX >= dropSpawnsPointCount)
-    {
-        dropSpawnPointX -= dropSpawnsPointCount;
-    }
+	dropSpawnPointX = modulo(dropSpawnPointX, dropSpawnsPointCount);
 
 	dropSpawnPointX <<= 3; // spacing between drops. 8 pixels, not 8 bytes.
 

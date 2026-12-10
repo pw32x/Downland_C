@@ -4,7 +4,6 @@
 #include "dl_rand.h"
 #include "game_data.h"
 #include "draw_utils.h"
-#include "physics_utils.h"
 
 #define DROP_FALL_SPEED 0x200
 #define DROP_WIGGLE_START_TIME 0xa8 // wiggle timer starts at 168 which signed is -40. The value is decremented
@@ -13,6 +12,21 @@
 #define DROP_WIGGLE_UP_SPEED 0xff80
 #define DROP_WIGGLE_DOWN_SPEED 0x80
 #define DROP_SPRITE_FRAME_SIZE_IN_BYTES 0xc
+#define DROPS_PER_UPDATE 5 // only half the drops move in each update
+
+// what a drop's wiggle timer says it's doing. Any other value means it's falling.
+#define DROP_INACTIVE 0
+#define DROP_READY_TO_START 1
+#define DROP_IS_WIGGLING(wiggleTimer) ((wiggleTimer) & 0x80) // negative, as a signed number
+
+// the two rows of the background that stop a falling drop, measured from the drop's top row
+#define DROP_FIRST_TERRAIN_ROW (FRAMEBUFFER_PITCH * DROP_HEIGHT)
+#define DROP_SECOND_TERRAIN_ROW (FRAMEBUFFER_PITCH * (DROP_HEIGHT + 1))
+
+// Each background byte is four pixels of two bits: 01 is terrain and 11 is rope. These find
+// the terrain. A pixel's low bit is kept if its high bit, shifted down onto it, is clear.
+#define FIND_TERRAIN_PIXELS(pixels) ((pixels) & (dl_u8)~((pixels) >> 1))
+#define LOW_BIT_OF_EACH_PIXEL 0x55 // 01010101b
 
 Drop dropData_drops[NUM_DROPS];
 const DropSpawnPositions* dropData_dropSpawnPositions;
@@ -163,65 +177,67 @@ void initDrop(Drop* drop,
 
 void DropsManager_Update(dl_u8 gameCompletionCount)
 {
-	Drop* dropsRunner = dropData_drops;
-
-	if (g_dropTickTockTimer)
-		dropsRunner++; // move to the second drop every other frame
-
-	g_dropTickTockTimer = !g_dropTickTockTimer;
-
-	// only process a max five drops per frame. 
-	// alternating which five.
-
+	Drop* drop = dropData_drops;
 	dl_u8 createdDrop = FALSE;
+	dl_u8 dropsLeft = DROPS_PER_UPDATE;
+	dl_u8 wiggleTimer;
+	dl_u8 pixels;
+	dl_u8 terrainPixels;
+	const dl_u8* background;
 
-	dl_u8 count = 5;
-	while (count--)
+	// alternate which half of the drops to update
+	if (g_dropTickTockTimer)
 	{
-		if (!dropsRunner->wiggleTimer) // we've hit an inactive drop, we've hit the end of
-			return;					   // the active drops.
+		drop++;
+	}
 
-		if (dropsRunner->wiggleTimer == 1) // drop initialization
+	g_dropTickTockTimer ^= 1;
+
+	while (dropsLeft--)
+	{
+		wiggleTimer = drop->wiggleTimer;
+
+		// an inactive drop marks the end of the active ones
+		if (wiggleTimer == DROP_INACTIVE)
 		{
+			return;
+		}
+
+		if (DROP_IS_WIGGLING(wiggleTimer))
+		{
+			wiggleDrop(drop);
+			drop->y += drop->speedY;
+		}
+		else if (wiggleTimer == DROP_READY_TO_START)
+		{
+			// only start one drop per update
 			if (!createdDrop)
 			{
-				initDrop(dropsRunner, gameCompletionCount);
+				initDrop(drop, gameCompletionCount);
+				drop->y += drop->speedY;
 				createdDrop = TRUE;
 			}
-			else
-			{
-				dropsRunner->speedY = 0;
-			}
-		}
-		else if ((dl_s8)dropsRunner->wiggleTimer < 0)
-		{
-			// wiggling
-			wiggleDrop(dropsRunner);
 		}
 		else
 		{
-			// falling
+			// falling. Only terrain stops a drop, so drops fall through ropes.
+			background = &gameData_cleanBackground[GET_FRAMEBUFFER_LOCATION(drop->x, (dl_u16)GET_HIGH_BYTE(drop->y))];
 
-			dl_u8 y = GET_HIGH_BYTE(dropsRunner->y);
-			dl_u16 cleanBackgroundLocation = GET_FRAMEBUFFER_LOCATION(dropsRunner->x, y);
-			dl_u8 collisionMask = dropsRunner->collisionMask;
+			pixels = background[DROP_FIRST_TERRAIN_ROW];
+			terrainPixels = FIND_TERRAIN_PIXELS(pixels);
+			pixels = background[DROP_SECOND_TERRAIN_ROW];
+			terrainPixels |= FIND_TERRAIN_PIXELS(pixels);
 
-			// only terrain pixels stop a drop, so drops fall through ropes
-			if (TOUCHES_TERRAIN(terrainTest(gameData_cleanBackground[cleanBackgroundLocation + 0xc0] & collisionMask)) || // 6 pixels down
-				TOUCHES_TERRAIN(terrainTest(gameData_cleanBackground[cleanBackgroundLocation + 0xe0] & collisionMask)))   // 7 pixels down
+			if (terrainPixels & drop->collisionMask & LOW_BIT_OF_EACH_PIXEL)
 			{
-				//initDrop(dropsRunner, 
-				//		 gameCompletionCount);
-				dropsRunner->wiggleTimer = 1;
-				dropsRunner->speedY = 0;
+				drop->wiggleTimer = DROP_READY_TO_START;
+			}
+			else
+			{
+				drop->y += DROP_FALL_SPEED;
 			}
 		}
 
-		// update y
-		dropsRunner->y += dropsRunner->speedY;
-		dropsRunner->speedY = DROP_FALL_SPEED;
-
-		dropsRunner += 2; // skip to the second drop
+		drop += 2; // every other drop
 	}
 }
-

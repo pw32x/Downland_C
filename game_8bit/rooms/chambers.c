@@ -9,33 +9,46 @@
 #include "../player.h"
 #include "resources.h"
 
-// The other rooms' timers always refill. The current room's counts down unless
-// countDownCurrentRoom is FALSE: the original holds it while the player regenerates
-// but keeps refilling the others (downland.asm:2346-2375).
-void updateTimers(dl_u8 roomNumber, dl_u16* roomTimers, BOOL countDownCurrentRoom)
+// frames spent in the current room. the other rooms' timers refill by one every
+// frame, so they're caught up all at once when the player leaves the room.
+static dl_u16 framesInRoom = 0;
+
+static void refillOtherRoomTimers(PlayerData* playerData)
 {
-#define ROOM_TIMER_MAX_MASK 4095
+	dl_u8 loop;
+	dl_u8 roomNumber = playerData->currentRoom->roomNumber;
+	dl_u16 timer;
 
-	dl_u16 currentRoomTimer = roomTimers[roomNumber];
-
-	if (roomTimers[0] < ROOM_TIMER_DEFAULT) roomTimers[0]++;
-	if (roomTimers[1] < ROOM_TIMER_DEFAULT) roomTimers[1]++;
-	if (roomTimers[2] < ROOM_TIMER_DEFAULT) roomTimers[2]++;
-	if (roomTimers[3] < ROOM_TIMER_DEFAULT) roomTimers[3]++;
-	if (roomTimers[4] < ROOM_TIMER_DEFAULT) roomTimers[4]++;
-	if (roomTimers[5] < ROOM_TIMER_DEFAULT) roomTimers[5]++;
-	if (roomTimers[6] < ROOM_TIMER_DEFAULT) roomTimers[6]++;
-	if (roomTimers[7] < ROOM_TIMER_DEFAULT) roomTimers[7]++;
-	if (roomTimers[8] < ROOM_TIMER_DEFAULT) roomTimers[8]++;
-	if (roomTimers[9] < ROOM_TIMER_DEFAULT) roomTimers[9]++;
-
-	if (countDownCurrentRoom && currentRoomTimer)
+	for (loop = 0; loop < NUM_ROOMS; loop++)
 	{
-		currentRoomTimer--;
+		if (loop != roomNumber)
+		{
+			timer = playerData->roomTimers[loop] + framesInRoom;
+
+			if (timer > ROOM_TIMER_DEFAULT)
+			{
+				timer = ROOM_TIMER_DEFAULT;
+			}
+
+			playerData->roomTimers[loop] = timer;
+		}
 	}
 
-	// replace the current room's refill above with its held or counted-down value
-	roomTimers[roomNumber] = currentRoomTimer;
+	framesInRoom = 0;
+}
+
+// the current room's timer holds while the player regenerates (downland.asm:2346-2375)
+void updateTimers(dl_u8 roomNumber, dl_u16* roomTimers, BOOL countDownCurrentRoom)
+{
+	if (framesInRoom < ROOM_TIMER_DEFAULT)
+	{
+		framesInRoom++;
+	}
+
+	if (countDownCurrentRoom && roomTimers[roomNumber])
+	{
+		roomTimers[roomNumber]--;
+	}
 }
 
 void updateTimerText(void)
@@ -143,6 +156,7 @@ void chamber_update(Room* room)
 			!gameData_otherPlayerData->gameOver)
 		{
 			// switch players
+			refillOtherRoomTimers(playerData);
 			temp = gameData_otherPlayerData;
 			gameData_otherPlayerData = gameData_currentPlayerData;
 			gameData_currentPlayerData = temp;
@@ -158,6 +172,7 @@ void chamber_update(Room* room)
 
 			if (playerData->gameOver)
 			{
+				refillOtherRoomTimers(playerData);
 				Game_UpdateHighScores();
 
 				Game_TransitionToRoom(TITLESCREEN_ROOM_INDEX);
@@ -172,6 +187,8 @@ void chamber_update(Room* room)
 
 	if (lastDoor != playerData->lastDoor)
 	{
+		refillOtherRoomTimers(playerData);
+
 		if (playerData->lastDoor->globalDoorIndex == LAST_DOOR_INDEX)
 		{
 			Player_CompleteGameLoop(playerData);

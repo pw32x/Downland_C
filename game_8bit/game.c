@@ -69,9 +69,39 @@ void Game_InitPlayers(void)
 	}
 }
 
+#ifdef FIXED_PLAYER_SLOT
+// passes the turn to the other player by swapping the two players' data
+void Game_SwapPlayers(void)
+{
+	dl_u8* currentRunner = (dl_u8*)&gameData_playerData[0];
+	dl_u8* otherRunner = (dl_u8*)&gameData_playerData[1];
+	dl_u8 swappedByte;
+	dl_u8 loop;
+
+	for (loop = 0; loop < sizeof(PlayerData); loop++)
+	{
+		swappedByte = *currentRunner;
+		*currentRunner = *otherRunner;
+		*otherRunner = swappedByte;
+		currentRunner++;
+		otherRunner++;
+	}
+}
+#endif
+
 void Game_UpdateHighScores(void)
 {
 	dl_u8 loop;
+
+#ifdef FIXED_PLAYER_SLOT
+	// put player one back in the first slot for the title screen. the last player to play
+	// stays current, so the title screen reads their joystick, as without the fixed slot.
+	if (gameData_playerData[0].playerNumber != PLAYER_ONE)
+	{
+		Game_SwapPlayers();
+		gameData_currentPlayerData = &gameData_playerData[1];
+	}
+#endif
 
 	for (loop = 0; loop < NUM_PLAYERS; loop++)
 	{

@@ -90,8 +90,10 @@ const dl_u16 ropeCollisionMasks[4] =
     0x0c00, // 0000110000000000b
 };
 
-void playerKill(PlayerData* playerData)
+void playerKill(void)
 {
+	PlayerData* playerData = CURRENT_PLAYER_DATA;
+
 	playerData->speedx = 0;
 	playerData->speedy = 0;
 	playerData->regenerationCounter = 0;
@@ -218,8 +220,10 @@ void playerStartGameLoop(PlayerData* playerData)
 
 
 
-void Player_CompleteGameLoop(PlayerData* playerData)
+void Player_CompleteGameLoop(void)
 {
+	PlayerData* playerData = CURRENT_PLAYER_DATA;
+
 	gameData_gameCompletionCount++;
 	playerData->score += GAME_LOOP_FINISHED_BONUS_POINTS;
 	playerStartGameLoop(playerData);
@@ -242,14 +246,16 @@ void Player_GameInit(PlayerData* playerData)
 		playerData->roomTimers[loop] = ROOM_TIMER_DEFAULT;
 }
 
-void Player_RoomInit(PlayerData* playerData)
+void Player_RoomInit(void)
 {
+	PlayerData* playerData = CURRENT_PLAYER_DATA;
+
 	// setup initial state for room
 
 	if (playerData->isDead)
 	{
 		// we've died in a room and need to regenerate
-		Player_StartRegen(playerData);
+		Player_StartRegen();
 		playerData->isDead = FALSE;
 	}
 	else if (playerData->lastDoor)
@@ -267,7 +273,7 @@ void Player_RoomInit(PlayerData* playerData)
 	{
 		// we're starting the game
 		playerData->state = PLAYER_STATE_STAND;
-		Player_StartRegen(playerData);
+		Player_StartRegen();
 		playerData->x = SET_HIGH_BYTE(PLAYER_START_X);
 		playerData->y = SET_HIGH_BYTE(PLAYER_START_Y);
 	}
@@ -285,17 +291,19 @@ void Player_RoomInit(PlayerData* playerData)
 	playerData->currentSpriteNumber = computeSpriteNumber(playerData->facingDirection, playerData->currentFrameNumber);
 }
 
-void Player_StartRegen(PlayerData* playerData)
+void Player_StartRegen(void)
 {
+	PlayerData* playerData = CURRENT_PLAYER_DATA;
+
 	playerData->state = PLAYER_STATE_REGENERATION;
 	playerData->currentFrameNumber = PLAYER_RUN_FRAME_0_STAND;
 	playerData->regenerationCounter = PLAYER_REGENERATION_TIME;
 	playerData->cantMoveCounter = PLAYER_REGENERATION_IMMOBILE_TIME;
 }
 
-void Player_Update(PlayerData* playerData, 
-				   const DoorInfoData* doorInfoData)
+void Player_Update(const DoorInfoData* doorInfoData)
 {
+	PlayerData* playerData = CURRENT_PLAYER_DATA;
 	const DoorInfo* doorInfoRunner;
 	dl_u8 testResult;
 	dl_u8 processLeftRight;
@@ -608,7 +616,7 @@ void Player_Update(PlayerData* playerData,
 
 			if (killPlayer)
 			{
-				playerKill(playerData);
+				playerKill();
 				return;
 			}
 

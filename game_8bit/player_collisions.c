@@ -12,7 +12,7 @@
 #include "drops_manager.h"
 #include "resources.h"
 
-void playerKill(PlayerData* playerData);
+void playerKill(void);
 
 static dl_u8 playerLeft;
 static dl_u8 playerTop;
@@ -55,8 +55,9 @@ BOOL dropsManagerCollisionTest(void)
 // Implement this on the platform side.
 void updateScore(void);
 
-static void collidePickup(Pickup* pickUp, PlayerData* playerData)
+static void collidePickup(Pickup* pickUp)
 {
+	PlayerData* playerData = CURRENT_PLAYER_DATA;
 	dl_u8 doorIndex;
 
 	pickUp->state = pickUp->state & ~playerData->playerMask;
@@ -103,7 +104,7 @@ static void collidePickup(Pickup* pickUp, PlayerData* playerData)
 
 void Player_PerformCollisions(void)
 {
-	PlayerData* playerData = gameData_currentPlayerData;
+	PlayerData* playerData = CURRENT_PLAYER_DATA;
 	Pickup* pickUp;
 	dl_u8 playerMask;
 	dl_u8 loop;
@@ -138,7 +139,7 @@ void Player_PerformCollisions(void)
 			if ((pickUp->state & playerMask) &&
 				touchesPlayer((dl_u8)(pickUp->x + 2), pickUp->y, PICKUP_WIDTH, PICKUP_HEIGHT))
 			{
-				collidePickup(pickUp, playerData);
+				collidePickup(pickUp);
 
 				// the original skips the enemy checks on the frame the player touches a pickup
 				return;
@@ -159,7 +160,7 @@ void Player_PerformCollisions(void)
 		// collide with drops
 		if (dropsManagerCollisionTest())
 		{
-			playerKill(playerData);
+			playerKill();
 		}
 		return;
 	}
@@ -169,7 +170,7 @@ void Player_PerformCollisions(void)
 		touchesPlayer((dl_u8)(GET_HIGH_BYTE(ballData_x) + 1), GET_HIGH_BYTE(ballData_y),
 					  BALL_COLLISION_WIDTH, BALL_SPRITE_ROWS))
 	{
-		playerKill(playerData);
+		playerKill();
 		return;
 	}
 
@@ -178,6 +179,6 @@ void Player_PerformCollisions(void)
 		touchesPlayer((dl_u8)(GET_HIGH_BYTE(birdData_x) + 1), GET_HIGH_BYTE(birdData_y),
 					  BIRD_COLLISION_WIDTH, BIRD_SPRITE_ROWS))
 	{
-		playerKill(playerData);
+		playerKill();
 	}
 }

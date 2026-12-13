@@ -13,8 +13,9 @@
 // frame, so they're caught up all at once when the player leaves the room.
 static dl_u16 framesInRoom = 0;
 
-static void refillOtherRoomTimers(PlayerData* playerData)
+static void refillOtherRoomTimers(void)
 {
+	PlayerData* playerData = CURRENT_PLAYER_DATA;
 	dl_u8 loop;
 	dl_u8 roomNumber = playerData->currentRoom->roomNumber;
 	dl_u16 timer;
@@ -79,7 +80,7 @@ __attribute__((section(".prg_rom_5")))
 void chamber_init(const Room* room)
 {
 	dl_u8 roomNumber = room->roomNumber;
-	PlayerData* playerData = gameData_currentPlayerData;
+	PlayerData* playerData = CURRENT_PLAYER_DATA;
 
 	// init drops
 	DropsManager_Init(&res_roomResources[roomNumber].dropSpawnPositions,
@@ -88,7 +89,7 @@ void chamber_init(const Room* room)
 
 	Ball_Init(roomNumber);
 	Bird_Init();
-	Player_RoomInit(playerData);
+	Player_RoomInit();
 
 	convertScoreToString(playerData->score, playerData->scoreString);
 
@@ -103,11 +104,13 @@ void chamber_init(const Room* room)
 
 void chamber_update(Room* room)
 {
-	PlayerData* playerData = gameData_currentPlayerData;
+	PlayerData* playerData = CURRENT_PLAYER_DATA;
 	dl_u16 currentTimer;
 	const DoorInfo* lastDoor;
 	dl_u8 playerLives;
+#ifndef FIXED_PLAYER_SLOT
 	PlayerData* temp;
+#endif
 
 	updateTimers(playerData->currentRoom->roomNumber,
 				 playerData->roomTimers,
@@ -128,8 +131,7 @@ void chamber_update(Room* room)
 
 	playerLives = playerData->lives;
 
-	Player_Update(playerData, 
-				  &res_roomResources[room->roomNumber].doorInfoData);
+	Player_Update(&res_roomResources[room->roomNumber].doorInfoData);
 
 	// player lost a life check
 	if (playerData->lives < playerLives ||
@@ -155,10 +157,14 @@ void chamber_update(Room* room)
 			!gameData_otherPlayerData->gameOver)
 		{
 			// switch players
-			refillOtherRoomTimers(playerData);
+			refillOtherRoomTimers();
+#ifdef FIXED_PLAYER_SLOT
+			Game_SwapPlayers();
+#else
 			temp = gameData_otherPlayerData;
 			gameData_otherPlayerData = gameData_currentPlayerData;
 			gameData_currentPlayerData = temp;
+#endif
 
 			Game_TransitionToRoom(GET_READY_ROOM_INDEX);
 			return;
@@ -171,7 +177,7 @@ void chamber_update(Room* room)
 
 			if (playerData->gameOver)
 			{
-				refillOtherRoomTimers(playerData);
+				refillOtherRoomTimers();
 				Game_UpdateHighScores();
 
 				Game_TransitionToRoom(TITLESCREEN_ROOM_INDEX);
@@ -179,18 +185,18 @@ void chamber_update(Room* room)
 			}
 			else
 			{
-				Player_StartRegen(playerData);
+				Player_StartRegen();
 			}
 		}
 	}
 
 	if (lastDoor != playerData->lastDoor)
 	{
-		refillOtherRoomTimers(playerData);
+		refillOtherRoomTimers();
 
 		if (playerData->lastDoor->globalDoorIndex == LAST_DOOR_INDEX)
 		{
-			Player_CompleteGameLoop(playerData);
+			Player_CompleteGameLoop();
 		}
 
 		Game_WipeTransitionToRoom(playerData->lastDoor->nextRoomNumber);

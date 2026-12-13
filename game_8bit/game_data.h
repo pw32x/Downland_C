@@ -34,6 +34,15 @@ extern PlayerData gameData_playerData[NUM_PLAYERS];
 // the pointers swap every time a player dies.
 extern PlayerData* gameData_currentPlayerData;
 extern PlayerData* gameData_otherPlayerData;
+
+// With FIXED_PLAYER_SLOT, the current player is always in gameData_playerData[0] and
+// the players' data swap slots instead of the pointers. The player code then works on
+// a fixed address, which is much faster on the Z80 and 6502.
+#ifdef FIXED_PLAYER_SLOT
+#define CURRENT_PLAYER_DATA (&gameData_playerData[0])
+#else
+#define CURRENT_PLAYER_DATA gameData_currentPlayerData
+#endif
 extern dl_u8 gameData_numPlayers;
 
 extern const Room* gameData_currentRoom;

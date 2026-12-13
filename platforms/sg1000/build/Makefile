@@ -25,7 +25,7 @@ CRT0=$(DEVKITSMS_BASE)/crt0/crt0_sg.rel
 SGLIB_LIB=$(SGLIB_BASE)/SGLib.lib          # Use distributed lib
 PSGLIB_LIB=$(PSGLIB_BASE)/PSGlib.lib          # Use distributed lib
 
-CFLAGS=-mz80 -I$(SGLIB_INCDIR) -I$(PSGLIB_INCDIR) -I$(GENERATED_DIR) -I$(SOURCE_DIR) -I$(GAME_SRC_DIR) -I$(GAME_ROOMS_SRC_DIR) --peep-file $(PEEP_RULES) --opt-code-size --peep-asm
+CFLAGS=-mz80 -DFIXED_PLAYER_SLOT -I$(SGLIB_INCDIR) -I$(PSGLIB_INCDIR) -I$(GENERATED_DIR) -I$(SOURCE_DIR) -I$(GAME_SRC_DIR) -I$(GAME_ROOMS_SRC_DIR) --peep-file $(PEEP_RULES) --opt-code-size --peep-asm
 
 #--opt-code-speed --peep-asm --fomit-frame-pointer --max-allocs-per-node 200000
 

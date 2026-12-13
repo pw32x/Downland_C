@@ -21,7 +21,7 @@ OUT           := out
 # $8000 one at a time (ASCII16 mapper).
 BANKS := 2 3 4 5 6 7 8
 
-CFLAGS  := -mz80 --opt-code-size --peep-file build/peep-rules.txt \
+CFLAGS  := -mz80 -DFIXED_PLAYER_SLOT --opt-code-size --peep-file build/peep-rules.txt \
            -I$(GENERATED_DIR) -I$(SOURCE_DIR) -I$(HARDWARE_DIR) -I$(GAME_SRC_DIR) -I$(ROOMS_SRC_DIR)
 LDFLAGS := -mz80 --no-std-crt0 --code-loc 0x4010 --data-loc 0xC000 \
            $(foreach b,$(BANKS),-Wl-b_BANK$(b)=0x8000)

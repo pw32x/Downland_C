@@ -23,14 +23,13 @@
 #define PLAYER_START_Y 0xa5 // 165
 
 void Player_GameInit(PlayerData* playerData);
-void Player_RoomInit(PlayerData* playerData);
+void Player_RoomInit(void);
 
-void Player_Update(PlayerData* playerData, 
-				   const DoorInfoData* doorInfoData);
+void Player_Update(const DoorInfoData* doorInfoData);
 
-void Player_StartRegen(PlayerData* playerData);
+void Player_StartRegen(void);
 
 void Player_PerformCollisions(void);
 
-void Player_CompleteGameLoop(PlayerData* playerData);
+void Player_CompleteGameLoop(void);
 #endif

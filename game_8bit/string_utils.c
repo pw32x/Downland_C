@@ -10,7 +10,7 @@ static const dl_u32 powersOfTen[LARGEST_DIGIT_COUNT] = { 1000000, 100000, 10000,
 
 void convertNumberToString(dl_u32 value, dl_u8* string, dl_u8 length)
 {
-	int loop;
+	dl_u8 loop;
 	dl_u8 index = 0;
 	dl_u8 powerIndex = (dl_u8)(LARGEST_DIGIT_COUNT - (length - 1)); // length counts the end marker
 

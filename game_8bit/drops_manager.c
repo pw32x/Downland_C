@@ -44,7 +44,7 @@ void DropsManager_Init(const DropSpawnPositions* dropSpawnPositions, dl_u8 roomN
 {
 	dropData_dropSpawnPositions = dropSpawnPositions;
 
-	int loop;
+	dl_u8 loop;
 	dl_u8 dropsToInitCount = 10; // always 10 drops after finishing a cycle
 
 	g_dropTickTockTimer = 0;
@@ -76,7 +76,15 @@ void DropsManager_Init(const DropSpawnPositions* dropSpawnPositions, dl_u8 roomN
 void wiggleDrop(Drop* drop)
 {
 	drop->wiggleTimer--;
-	drop->speedY = (drop->wiggleTimer & 2) == 0 ? DROP_WIGGLE_UP_SPEED : DROP_WIGGLE_DOWN_SPEED;
+
+	if (drop->wiggleTimer & 2)
+	{
+		drop->speedY = DROP_WIGGLE_DOWN_SPEED;
+	}
+	else
+	{
+		drop->speedY = DROP_WIGGLE_UP_SPEED;
+	}
 }
 
 // The same as value % divisor, using long division in binary, as the Vectrex version does.

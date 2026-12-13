@@ -51,14 +51,13 @@ void updateTimers(dl_u8 roomNumber, dl_u16* roomTimers, BOOL countDownCurrentRoo
 	}
 }
 
-void updateTimerText(void)
+void updateTimerText(dl_u16 currentTimer)
 {
 #define ZEROS		 4
 #define TENS		 3
 #define HUNDREDS	 2
 #define THOUSANDS	 1
 
-	dl_u16 currentTimer = gameData_currentPlayerData->roomTimers[gameData_currentPlayerData->currentRoom->roomNumber];
 	if (!currentTimer)
 	{
 		gameData_string_timer[ZEROS] = 0;
@@ -114,12 +113,12 @@ void chamber_update(Room* room)
 				 playerData->roomTimers,
 				 playerData->state != PLAYER_STATE_REGENERATION);
 
+	currentTimer = playerData->roomTimers[playerData->currentRoom->roomNumber];
+
 	if (playerData->state != PLAYER_STATE_REGENERATION)
 	{
-		updateTimerText();
+		updateTimerText(currentTimer);
 	}
-
-	currentTimer = playerData->roomTimers[playerData->currentRoom->roomNumber];
 
 #ifndef DISABLE_ENEMIES
 	DropsManager_Update(gameData_gameCompletionCount);	

@@ -26,8 +26,8 @@ void initBirdPhysics(void)
 	birdData_state = BIRD_ACTIVE;
 	birdData_x = SET_HIGH_BYTE(BIRD_START_X);
 	birdData_y = SET_HIGH_BYTE(BIRD_START_Y);
-	birdData_speedx = 0x0100 + (dl_rand() % 256);
-	birdData_speedy = 0x0100 + (dl_rand() % 256);
+	birdData_speedx = 0x0100 + dl_rand();
+	birdData_speedy = 0x0100 + dl_rand();
 }
 
 void Bird_Init(void)

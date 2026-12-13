@@ -147,7 +147,7 @@ void initPickups(RoomPickups roomPickups,
 				 const PickupPosition* roomPickupPositions,
 				 const dl_u8* keyPickUpDoorIndexes)
 {
-	int loop;
+	dl_u8 loop;
 	int innerLoop;
 
 	// init all the keys for all the rooms for both players
@@ -161,9 +161,9 @@ void initPickups(RoomPickups roomPickups,
 		Pickup* pickups = roomPickups[loop];
 
 		// the last three pickups are random between diamonds and money bags
-		pickUpTypes[2] = dl_rand() % 2;
-		pickUpTypes[3] = dl_rand() % 2;
-		pickUpTypes[4] = dl_rand() % 2;
+		pickUpTypes[2] = dl_rand() & 1;
+		pickUpTypes[3] = dl_rand() & 1;
+		pickUpTypes[4] = dl_rand() & 1;
 
 		for (innerLoop = 0; innerLoop < NUM_PICKUPS_PER_ROOM; innerLoop++)
 		{
@@ -227,7 +227,7 @@ void Player_CompleteGameLoop(PlayerData* playerData)
 
 void Player_GameInit(PlayerData* playerData)
 {
-	int loop;
+	dl_u8 loop;
 
 	playerStartGameLoop(playerData);
 

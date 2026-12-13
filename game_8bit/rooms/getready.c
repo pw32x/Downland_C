@@ -27,7 +27,7 @@ void get_ready_room_update(Room* room)
 {
 	UNUSED(room);
 
-	int loop;
+	dl_u8 loop;
 	dl_u8 roomNumber;
 
 	// run the drops manager three times to simulate

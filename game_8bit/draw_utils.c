@@ -21,7 +21,7 @@ const dl_u8 pixelMasks[4] =
 void drawText(const dl_u8* text, const dl_u8* characterFont, dl_u8* framebuffer, dl_u16 framebufferPosition)
 {
 	const dl_u8* character;
-	int loop;
+	dl_u8 loop;
 
     dl_u8 rowsPerCharacter = 7;
     framebuffer += framebufferPosition;

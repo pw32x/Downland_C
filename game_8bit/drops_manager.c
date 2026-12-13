@@ -4,6 +4,7 @@
 #include "dl_rand.h"
 #include "game_data.h"
 #include "draw_utils.h"
+#include "physics_utils.h"
 
 #define DROP_FALL_SPEED 0x200
 #define DROP_WIGGLE_START_TIME 0xa8 // wiggle timer starts at 168 which signed is -40. The value is decremented
@@ -22,11 +23,6 @@
 // the two rows of the background that stop a falling drop, measured from the drop's top row
 #define DROP_FIRST_TERRAIN_ROW (FRAMEBUFFER_PITCH * DROP_HEIGHT)
 #define DROP_SECOND_TERRAIN_ROW (FRAMEBUFFER_PITCH * (DROP_HEIGHT + 1))
-
-// Each background byte is four pixels of two bits: 01 is terrain and 11 is rope. These find
-// the terrain. A pixel's low bit is kept if its high bit, shifted down onto it, is clear.
-#define FIND_TERRAIN_PIXELS(pixels) ((pixels) & (dl_u8)~((pixels) >> 1))
-#define LOW_BIT_OF_EACH_PIXEL 0x55 // 01010101b
 
 Drop dropData_drops[NUM_DROPS];
 const DropSpawnPositions* dropData_dropSpawnPositions;

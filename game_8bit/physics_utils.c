@@ -4,38 +4,26 @@
 
 const dl_u8 collisionCheckXOffsets[4] = { 0, 0, 0, 1 };
 
+// like FIND_TERRAIN_PIXELS, but for vines
+#define FIND_VINE_PIXELS(pixels) ((pixels) & ((pixels) >> 1))
+
+// Says whether any of a background byte's four pixels are terrain or vine.
 // converted from TerrainCollisionTest in the disassembly
-// no idea exactly how it works, so just mimick it.
-dl_u8 terrainTest(dl_u8 pixelData) 
+dl_u8 terrainTest(dl_u8 pixelData)
 {
-    dl_u8 floorMask = 0x55;		 // 01010101b
-    dl_u8 invertedFloorMask = 0xAA; // 10101010b
-
-    // test against the floor mask, then shift left.
-    dl_u8 floorTestValue = (pixelData & floorMask) << 1;
-
-    // test against the inverted floor, then shift right
-    dl_u8 invertedFloorTestValue = (pixelData & invertedFloorMask) >> 1;
-
-    // do the vine check?
-    dl_u8 vineTestValueMaybe = (invertedFloorTestValue | floorTestValue) ^ pixelData;
-
-	// Nonzero means touching floor, zero means not touching
-	// A nonzero vineTestValueMaybe means touching vine
-	// bit 0: terrain test result
-	// bit 1: vine test result
-
 	dl_u8 result = 0;
 
-	if (~vineTestValueMaybe & pixelData)
+	if (FIND_VINE_PIXELS(pixelData) & LOW_BIT_OF_EACH_PIXEL)
 	{
-		result |= 0x10;
+		result = VINE_FOUND;
 	}
 
-	if ((vineTestValueMaybe & pixelData) & floorMask)
-		result |= 0x1;
+	if (FIND_TERRAIN_PIXELS(pixelData) & LOW_BIT_OF_EACH_PIXEL)
+	{
+		result |= TERRAIN_FOUND;
+	}
 
-    return result;
+	return result;
 }
 
 dl_u8 testTerrainCollision(dl_u16 x, 

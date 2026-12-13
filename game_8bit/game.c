@@ -117,43 +117,48 @@ void Game_EnterRoom(dl_u8 roomNumber)
 		Game_ChangedRoomCallback(roomNumber, -1);
 }
 
-void Game_TransitionToRoom(dl_u8 roomNumber)
+// starts the plain or the wipe transition on its way to roomNumber
+static void transitionToRoom(dl_u8 roomNumber, dl_u8 transitionRoomIndex)
 {
+	const Room* targetRoom = g_rooms[roomNumber];
+
 	gameData_transitionRoomNumber = roomNumber;
 
-	gameData_currentRoom = g_rooms[roomNumber];
-
 	if (gameData_currentPlayerData != NULL)
-		gameData_currentPlayerData->currentRoom = gameData_currentRoom;
+	{
+		gameData_currentPlayerData->currentRoom = targetRoom;
+	}
 
-	gameData_currentRoom = g_rooms[TRANSITION_ROOM_INDEX];
-	gameData_currentRoom->init(g_rooms[roomNumber]);
+	gameData_currentRoom = g_rooms[transitionRoomIndex];
+
+#ifdef NES
+	if (transitionRoomIndex == WIPE_TRANSITION_ROOM_INDEX)
+	{
+		set_prg_bank(5);
+	}
+#endif
+
+	gameData_currentRoom->init(targetRoom);
+
+#ifdef NES
+	if (transitionRoomIndex == WIPE_TRANSITION_ROOM_INDEX)
+	{
+		set_prg_bank(roomToBankIndex[roomNumber]);
+	}
+#endif
 
 	if (Game_ChangedRoomCallback != NULL)
-		Game_ChangedRoomCallback(roomNumber, TRANSITION_ROOM_INDEX);
+	{
+		Game_ChangedRoomCallback(roomNumber, transitionRoomIndex);
+	}
+}
+
+void Game_TransitionToRoom(dl_u8 roomNumber)
+{
+	transitionToRoom(roomNumber, TRANSITION_ROOM_INDEX);
 }
 
 void Game_WipeTransitionToRoom(dl_u8 roomNumber)
 {
-	gameData_transitionRoomNumber = roomNumber;
-
-	gameData_currentRoom = g_rooms[roomNumber];
-
-	if (gameData_currentPlayerData != NULL)
-		gameData_currentPlayerData->currentRoom = gameData_currentRoom;
-
-	gameData_currentRoom = g_rooms[WIPE_TRANSITION_ROOM_INDEX];
-
-#ifdef NES
-	set_prg_bank(5);
-#endif
-
-	gameData_currentRoom->init(g_rooms[roomNumber]);
-
-#ifdef NES
-	set_prg_bank(roomToBankIndex[roomNumber]);
-#endif
-
-	if (Game_ChangedRoomCallback != NULL)
-		Game_ChangedRoomCallback(roomNumber, WIPE_TRANSITION_ROOM_INDEX);
+	transitionToRoom(roomNumber, WIPE_TRANSITION_ROOM_INDEX);
 }

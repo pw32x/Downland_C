@@ -212,7 +212,7 @@ void chamber_draw(dl_u8 roomNumber)
 	gameData_string_roomNumber[0] = roomNumber;
 	drawTileText(gameData_string_roomNumber, CHAMBER_NUMBER_TEXT_DRAW_LOCATION);
 	
-	PlayerData* playerData = gameData_playerData;
+	PlayerData* playerData = gameData_currentPlayerData;
 	convertScoreToString(playerData->score, playerData->scoreString);
 	drawTileText(playerData->scoreString, SCORE_DRAW_LOCATION);
 	drawTileText(gameData_string_timer, TIMER_DRAW_LOCATION);

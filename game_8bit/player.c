@@ -536,9 +536,8 @@ void Player_Update(PlayerData* playerData,
 			playerData->currentFrameNumber = (playerData->globalAnimationCounter >> 2) & 0x3;
 
 			// if still in run, check for falling
-			if (!TOUCHES_TERRAIN(testTerrainCollision(playerData->x, 
-													  playerData->y, 
-													  PLAYER_GROUND_SENSOR_YOFFSET, 
+			if (!TOUCHES_TERRAIN(testTerrainCollision(GET_HIGH_BYTE(playerData->x), 
+													  GET_HIGH_BYTE(playerData->y) + PLAYER_GROUND_SENSOR_YOFFSET, 
 													  playerGroundCollisionMasks)))
 			{
 				Sound_Stop(SOUND_RUN);
@@ -595,9 +594,8 @@ void Player_Update(PlayerData* playerData,
 		//if (playerData->speedx)
 		//	playerData->facingDirection == PLAYER_FACING_LEFT ? playerData->speedx++ : playerData->speedx--;
 
-		if (TOUCHES_TERRAIN(testTerrainCollision(playerData->x, 
-												 playerData->y, 
-												 PLAYER_GROUND_SENSOR_YOFFSET, 
+		if (TOUCHES_TERRAIN(testTerrainCollision(GET_HIGH_BYTE(playerData->x), 
+												 GET_HIGH_BYTE(playerData->y) + PLAYER_GROUND_SENSOR_YOFFSET, 
 												 playerGroundCollisionMasks)))
 		{
 			dl_u8 killPlayer = (speedYBeforeGravity == PLAYER_MAX_FALL_SPEED || playerData->isDead);
@@ -625,9 +623,8 @@ void Player_Update(PlayerData* playerData,
 		BOOL horizontalDirectionHeld = joystickState_leftDown || joystickState_rightDown;
 
 		playerData->speedy = 0;
-		testResult = testTerrainCollision(playerData->x, 
-										  playerData->y, 
-										  PLAYER_OFF_ROPE_SENSOR_YOFFSET, 
+		testResult = testTerrainCollision(GET_HIGH_BYTE(playerData->x), 
+										  GET_HIGH_BYTE(playerData->y) + PLAYER_OFF_ROPE_SENSOR_YOFFSET, 
 										  ropeCollisionMasks);
 
 		processLeftRight = TRUE;
@@ -840,9 +837,8 @@ void Player_Update(PlayerData* playerData,
 		playerData->state == PLAYER_STATE_FALL) &&
 		!playerData->isDead)
 	{
-		dl_u8 testResult = testTerrainCollision(playerData->x, 
-											 playerData->y, 
-											 PLAYER_ROPE_SENSOR_YOFFSET, 
+		dl_u8 testResult = testTerrainCollision(GET_HIGH_BYTE(playerData->x), 
+											 GET_HIGH_BYTE(playerData->y) + PLAYER_ROPE_SENSOR_YOFFSET, 
 											 ropeCollisionMasks);
 		// like the original, the rope jumped from is ignored until the rope sensor has
 		// left it; after that, any rope the sensor touches is grabbed
@@ -868,9 +864,8 @@ void Player_Update(PlayerData* playerData,
 	}
 
 	// wall detection when moving
-	if (TOUCHES_TERRAIN(testTerrainCollision(playerData->x, 
-						playerData->y, 
-						PLAYER_WALL_SENSOR_YOFFSET, 
+	if (TOUCHES_TERRAIN(testTerrainCollision(GET_HIGH_BYTE(playerData->x), 
+						GET_HIGH_BYTE(playerData->y) + PLAYER_WALL_SENSOR_YOFFSET, 
 						playerGroundCollisionMasks)))
 	{
 		playerData->x -= playerData->speedx;

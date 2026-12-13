@@ -120,9 +120,8 @@ void Ball_Update(void)
 	}
 	else
 	{
-		if (TOUCHES_TERRAIN(testTerrainCollision(ballData_x, 
-												 ballData_y, 
-												 BALL_SPRITE_ROWS, 
+		if (TOUCHES_TERRAIN(testTerrainCollision(GET_HIGH_BYTE(ballData_x), 
+												 GET_HIGH_BYTE(ballData_y) + BALL_SPRITE_ROWS, 
 												 ballGroundCollisionMasks)))
 		{
 			// we've hit the ground. stop our y speed
@@ -146,9 +145,8 @@ void Ball_Update(void)
 		ballData_x += ballData_speedx;
 		ballData_y += ballData_speedy;	
 
-		terrainTest = testTerrainCollision(ballData_x, 
-										   ballData_y, 
-										   BALL_WALL_SENSOR_YOFFSET, 
+		terrainTest = testTerrainCollision(GET_HIGH_BYTE(ballData_x), 
+										   GET_HIGH_BYTE(ballData_y) + BALL_WALL_SENSOR_YOFFSET, 
 										   ballWideCollisionMasks);
 
 		if (TOUCHES_TERRAIN(terrainTest))

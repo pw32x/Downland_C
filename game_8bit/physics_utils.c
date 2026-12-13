@@ -2,8 +2,6 @@
 #include "base_defines.h"
 #include "game_data.h"
 
-const dl_u8 collisionCheckXOffsets[4] = { 0, 0, 0, 1 };
-
 // like FIND_TERRAIN_PIXELS, but for vines
 #define FIND_VINE_PIXELS(pixels) ((pixels) & ((pixels) >> 1))
 
@@ -26,23 +24,18 @@ dl_u8 terrainTest(dl_u8 pixelData)
 	return result;
 }
 
-dl_u8 testTerrainCollision(dl_u16 x, 
-						dl_u16 y, 
-						dl_u16 yOffset, 
-						const dl_u16* objectCollisionMasks)
+dl_u8 testTerrainCollision(dl_u8 x, dl_u8 y, const dl_u16* objectCollisionMasks)
 {
-	dl_u8 pixelX = GET_HIGH_BYTE(x);
-	dl_u8 tableIndex = pixelX & 0x3;
-	dl_u8 collectionCheckXOffset = collisionCheckXOffsets[tableIndex]; // offset the x byte position depending on x pixel position
-	dl_u16 objectCollisionMask = objectCollisionMasks[tableIndex]; // different masks for different x pixel positions
+	// The sensor checks two bytes of the background, side by side, which is eight pixels.
+	// The objects' sensors reach as far as five pixels to the right of x. If the two bytes
+	// started at the byte that holds x, and x was the last pixel in that byte, the sensor
+	// would run past the second byte. Starting at the byte that holds the pixel just to the
+	// right of x keeps the whole sensor inside the two bytes.
+	const dl_u8* background = &gameData_cleanBackground[GET_FRAMEBUFFER_LOCATION((dl_u8)(x + 1), (dl_u16)y)];
 
-	dl_u8 sensorX = pixelX + collectionCheckXOffset;
-	dl_u8 sensorY = GET_HIGH_BYTE(y) + yOffset;
+	// different masks for different x pixel positions
+	dl_u16 objectCollisionMask = objectCollisionMasks[x & 0x3];
 
-	dl_u16 framebufferPosition = GET_FRAMEBUFFER_LOCATION(sensorX, sensorY);
-
-	dl_u8 firstResult = terrainTest(gameData_cleanBackground[framebufferPosition] & GET_HIGH_BYTE(objectCollisionMask));
-	dl_u8 secondResult = terrainTest(gameData_cleanBackground[framebufferPosition + 1] & GET_LOW_BYTE(objectCollisionMask));
-
-	return firstResult | secondResult;
+	return terrainTest(background[0] & GET_HIGH_BYTE(objectCollisionMask)) |
+		   terrainTest(background[1] & GET_LOW_BYTE(objectCollisionMask));
 }

@@ -98,9 +98,9 @@ static void addEvent(int* events, int* eventCount)
 }
 
 // ball.c calls this in place of testTerrainCollision: the real test, with its answer recorded
-dl_u8 recordedTerrainTest(dl_u16 x, dl_u16 y, dl_u16 yOffset, const dl_u16* objectCollisionMasks)
+dl_u8 recordedTerrainTest(dl_u8 x, dl_u8 y, const dl_u16* objectCollisionMasks)
 {
-    dl_u8 result = testTerrainCollision(x, y, yOffset, objectCollisionMasks);
+    dl_u8 result = testTerrainCollision(x, y, objectCollisionMasks);
 
     if (TOUCHES_TERRAIN(result))
     {

@@ -18,9 +18,6 @@
 
 dl_u8 terrainTest(dl_u8 pixelData);
 
-dl_u8 testTerrainCollision(dl_u16 x, 
-						dl_u16 y, 
-						dl_u16 yOffset, 
-						const dl_u16* objectCollisionMasks);
+dl_u8 testTerrainCollision(dl_u8 x, dl_u8 y, const dl_u16* objectCollisionMasks);
 
 #endif

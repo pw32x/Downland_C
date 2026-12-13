@@ -308,76 +308,54 @@ void DrawPiece_0b_ShortLineGoingUp(const BackgroundShapeDrawData* backgroundshap
 	DrawPiece(backgroundshapedrawdata->shapeDrawData_0b_ShortLineGoingUp);
 }
 
-void DrawPiece_0c_VeryShortRope(const BackgroundShapeDrawData* backgroundshapedrawdata)
+// the eight vertical ropes only differ by their middle piece
+static void drawRope(const BackgroundShapeDrawData* backgroundshapedrawdata, const ShapeDrawData* rope)
 {
 	DrawPiece(backgroundshapedrawdata->shapeDrawData_PreRope_Maybe);
 	g_crtMaskIndexToUse = CRT_MASK_FULL;
-	DrawPiece(backgroundshapedrawdata->shapeDrawData_0c_VeryShortRope);
+	DrawPiece(rope);
 	g_crtMaskIndexToUse = CRT_MASK_NORMAL;
 	DrawPiece(backgroundshapedrawdata->shapeDrawData_PostRope_Maybe);
+}
+
+void DrawPiece_0c_VeryShortRope(const BackgroundShapeDrawData* backgroundshapedrawdata)
+{
+	drawRope(backgroundshapedrawdata, backgroundshapedrawdata->shapeDrawData_0c_VeryShortRope);
 }
 
 void DrawPiece_0d_ShortRope(const BackgroundShapeDrawData* backgroundshapedrawdata)
 {
-	DrawPiece(backgroundshapedrawdata->shapeDrawData_PreRope_Maybe);
-	g_crtMaskIndexToUse = CRT_MASK_FULL;
-	DrawPiece(backgroundshapedrawdata->shapeDrawData_0d_ShortRope);
-	g_crtMaskIndexToUse = CRT_MASK_NORMAL;
-	DrawPiece(backgroundshapedrawdata->shapeDrawData_PostRope_Maybe);
+	drawRope(backgroundshapedrawdata, backgroundshapedrawdata->shapeDrawData_0d_ShortRope);
 }
 
 void DrawPiece_0e_MidLengthRope(const BackgroundShapeDrawData* backgroundshapedrawdata)
 {
-	DrawPiece(backgroundshapedrawdata->shapeDrawData_PreRope_Maybe);
-	g_crtMaskIndexToUse = CRT_MASK_FULL;
-	DrawPiece(backgroundshapedrawdata->shapeDrawData_0e_MidLengthRope);
-	g_crtMaskIndexToUse = CRT_MASK_NORMAL;
-	DrawPiece(backgroundshapedrawdata->shapeDrawData_PostRope_Maybe);
+	drawRope(backgroundshapedrawdata, backgroundshapedrawdata->shapeDrawData_0e_MidLengthRope);
 }
 
 void DrawPiece_0f_LongRope(const BackgroundShapeDrawData* backgroundshapedrawdata)
 {
-	DrawPiece(backgroundshapedrawdata->shapeDrawData_PreRope_Maybe);
-	g_crtMaskIndexToUse = CRT_MASK_FULL;
-	DrawPiece(backgroundshapedrawdata->shapeDrawData_0f_LongRope);
-	g_crtMaskIndexToUse = CRT_MASK_NORMAL;
-	DrawPiece(backgroundshapedrawdata->shapeDrawData_PostRope_Maybe);
+	drawRope(backgroundshapedrawdata, backgroundshapedrawdata->shapeDrawData_0f_LongRope);
 }
 
 void DrawPiece_10_VeryLongRope(const BackgroundShapeDrawData* backgroundshapedrawdata)
 {
-	DrawPiece(backgroundshapedrawdata->shapeDrawData_PreRope_Maybe);
-	g_crtMaskIndexToUse = CRT_MASK_FULL;
-	DrawPiece(backgroundshapedrawdata->shapeDrawData_10_VeryLongRope);
-	g_crtMaskIndexToUse = CRT_MASK_NORMAL;
-	DrawPiece(backgroundshapedrawdata->shapeDrawData_PostRope_Maybe);
+	drawRope(backgroundshapedrawdata, backgroundshapedrawdata->shapeDrawData_10_VeryLongRope);
 }
 
 void DrawPiece_11_SuperLongRope(const BackgroundShapeDrawData* backgroundshapedrawdata)
 {
-	DrawPiece(backgroundshapedrawdata->shapeDrawData_PreRope_Maybe);
-	g_crtMaskIndexToUse = CRT_MASK_FULL;
-	DrawPiece(backgroundshapedrawdata->shapeDrawData_11_SuperLongRope);
-	g_crtMaskIndexToUse = CRT_MASK_NORMAL;
-	DrawPiece(backgroundshapedrawdata->shapeDrawData_PostRope_Maybe);
+	drawRope(backgroundshapedrawdata, backgroundshapedrawdata->shapeDrawData_11_SuperLongRope);
 }
 
 void DrawPiece_12_ExcessivelyLongRope(const BackgroundShapeDrawData* backgroundshapedrawdata)
 {
-	DrawPiece(backgroundshapedrawdata->shapeDrawData_PreRope_Maybe);
-	g_crtMaskIndexToUse = CRT_MASK_FULL;
-	DrawPiece(backgroundshapedrawdata->shapeDrawData_12_ExcessivelyLongRope);
-	g_crtMaskIndexToUse = CRT_MASK_NORMAL;
-	DrawPiece(backgroundshapedrawdata->shapeDrawData_PostRope_Maybe);
+	drawRope(backgroundshapedrawdata, backgroundshapedrawdata->shapeDrawData_12_ExcessivelyLongRope);
 }
 
 void DrawPiece_13_RediculouslyLongRope(const BackgroundShapeDrawData* backgroundshapedrawdata)
 {
-	DrawPiece(backgroundshapedrawdata->shapeDrawData_PreRope_Maybe);
-	g_crtMaskIndexToUse = CRT_MASK_FULL;
-	DrawPiece(backgroundshapedrawdata->shapeDrawData_13_RediculouslyLongRope);
-	g_crtMaskIndexToUse = CRT_MASK_NORMAL;
-	DrawPiece(backgroundshapedrawdata->shapeDrawData_PostRope_Maybe);
+	drawRope(backgroundshapedrawdata, backgroundshapedrawdata->shapeDrawData_13_RediculouslyLongRope);
 }
 
 void DrawPiece_14_HorizontalRopeStartGoingRight(const BackgroundShapeDrawData* backgroundshapedrawdata)

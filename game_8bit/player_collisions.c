@@ -14,27 +14,23 @@
 
 void playerKill(PlayerData* playerData);
 
-dl_u8 playerX;
-dl_u8 playerY;
+static dl_u8 playerLeft;
+static dl_u8 playerTop;
+static dl_u8 playerRight;
+static dl_u8 playerBottom;
 
-dl_u8 object_x;
-dl_u8 object_y;
-dl_u8 object_width;
-dl_u8 object_height;
+// The pickups, the ball and the bird are tested on one update, and the drops on the next.
+static dl_u8 collisionTickTock = 0;
 
-BOOL objectCollisionTest(void)
+static inline BOOL touchesPlayer(dl_u8 x, dl_u8 y, dl_u8 width, dl_u8 height)
 {
-	return !(object_x + object_width <= playerX ||
-			 object_x >= playerX + PLAYER_COLLISION_WIDTH + 1 ||
-			 object_y + object_height <= playerY ||
-			 object_y >= playerY + PLAYER_COLLISION_HEIGHT);
+	// cast to dl_u8 to work in 8bits
+	// don't worry about going past 255 because the player + rect never go past it.
+	return (dl_u8)(x + width) > playerLeft &&
+		   x < playerRight &&
+		   (dl_u8)(y + height) > playerTop &&
+		   y < playerBottom;
 }
-
-#define setParams(x, y, width, height) \
-object_x = x; \
-object_y = y; \
-object_width = width; \
-object_height = height
 
 BOOL dropsManagerCollisionTest(void)
 {
@@ -43,19 +39,11 @@ BOOL dropsManagerCollisionTest(void)
 
 	for (loop = 0; loop < dropData_activeDropsCount; loop++)
 	{
-		if ((dl_s8)dropRunner->wiggleTimer > 1) // see note about wiggle time. 
-											    // only test collision when it is positive in signed.
+		// a drop with a timer larger than 1 means its falling. 
+		if ((dl_s8)dropRunner->wiggleTimer > 1 &&
+			touchesPlayer(dropRunner->x, GET_HIGH_BYTE(dropRunner->y), DROP_COLLISION_WIDTH, DROP_HEIGHT))
 		{
-			setParams(dropRunner->x, 
-									GET_HIGH_BYTE(dropRunner->y),
-									DROP_COLLISION_WIDTH,
-									DROP_HEIGHT);
-
-			if (objectCollisionTest())
-			{
-				return TRUE;
-			}
-
+			return TRUE;
 		}
 
 		dropRunner++;
@@ -67,131 +55,129 @@ BOOL dropsManagerCollisionTest(void)
 // Implement this on the platform side.
 void updateScore(void);
 
-void Player_PerformCollisions(void)
+static void collidePickup(Pickup* pickUp, PlayerData* playerData)
 {
-	dl_u8 roomNumber;
-	dl_u8 loop;
-	Pickup* pickUp;
 	dl_u8 doorIndex;
 
-	PlayerData* playerData = gameData_currentPlayerData;
-	playerX = GET_HIGH_BYTE(playerData->x);
-	playerY = GET_HIGH_BYTE(playerData->y) + 1;
+	pickUp->state = pickUp->state & ~playerData->playerMask;
 
-	playerX += playerData->facingDirection ? 1 : 2;
+	Sound_Play(SOUND_PICKUP, FALSE);
+
+	switch (pickUp->type)
+	{
+		case PICKUP_TYPE_KEY:
+		{
+			playerData->score += PICKUP_KEY_POINTS;
+
+			// activate a door
+			// draw a door if it's in the same room
+
+			doorIndex = pickUp->doorUnlockIndex;
+
+			// a door number with the top bit set means the key opens no door (chamber 8's
+			// second key has 255); the original skips the door then (BMI after LDB 0x4,Y)
+			if (!(doorIndex & 0x80))
+			{
+				gameData_doorStateData[doorIndex] |= playerData->playerMask;
+			}
+
+			break;
+		}
+		case PICKUP_TYPE_DIAMOND:
+		{
+			playerData->score += PICKUP_DIAMOND_POINTS;
+			break;
+		}
+		case PICKUP_TYPE_MONEYBAG:
+		{
+			playerData->score += PICKUP_MONEYBAG_POINTS;
+			break;
+		}
+	}
+
+	// add a random value from 0 to 0x7f (the low 7 bits), as per the original game
+	playerData->score += (dl_rand() & 0x7f);
+
+	updateScore();
+}
+
+void Player_PerformCollisions(void)
+{
+	PlayerData* playerData = gameData_currentPlayerData;
+	Pickup* pickUp;
+	dl_u8 playerMask;
+	dl_u8 loop;
 
 	if (playerData->isDead)
-		return;
-
-
-
-	static dl_u8 tickTock = 0;
-	tickTock = !tickTock;
-
-	if (tickTock)
 	{
-		// collide with pickups
-		roomNumber = playerData->currentRoom->roomNumber;
+		return;
+	}
+
+	// The player's box starts one row below the sprite's top. It starts one column in from the
+	// sprite's left side when the player faces right, and two columns in when facing left.
+	playerLeft = (dl_u8)(GET_HIGH_BYTE(playerData->x) + 2);
+	if (playerData->facingDirection)
+	{
+		playerLeft--;
+	}
+	playerTop = (dl_u8)(GET_HIGH_BYTE(playerData->y) + 1);
+	playerRight = (dl_u8)(playerLeft + PLAYER_COLLISION_WIDTH + 1);
+	playerBottom = (dl_u8)(playerTop + PLAYER_COLLISION_HEIGHT);
+
+	collisionTickTock ^= 1;
+
+	if (collisionTickTock)
+	{
+		// collide with pickups. A pickup's state holds whether each player still has it to
+		// collect.
+		playerMask = playerData->playerMask;
+		pickUp = gameData_pickups[playerData->currentRoom->roomNumber];
 
 		for (loop = 0; loop < NUM_PICKUPS_PER_ROOM; loop++)
 		{
-			pickUp = &gameData_pickups[roomNumber][loop];
-
-			// is pickup active? Pickup state contain state for
-			// both players.
-			if (!(pickUp->state & playerData->playerMask))
-				continue;
-
-			setParams(pickUp->x + 2, pickUp->y, PICKUP_WIDTH, PICKUP_HEIGHT);
-			if (objectCollisionTest())
+			if ((pickUp->state & playerMask) &&
+				touchesPlayer((dl_u8)(pickUp->x + 2), pickUp->y, PICKUP_WIDTH, PICKUP_HEIGHT))
 			{
-				pickUp->state = pickUp->state & ~playerData->playerMask;
-
-				Sound_Play(SOUND_PICKUP, FALSE);
-
-				switch (pickUp->type)
-				{
-					case PICKUP_TYPE_KEY:
-					{
-						playerData->score += PICKUP_KEY_POINTS;
-
-						// activate a door
-						// draw a door if it's in the same room
-
-						doorIndex = pickUp->doorUnlockIndex;
-
-						// a door number with the top bit set means the key opens no door (chamber 8's
-						// second key has 255); the original skips the door then (BMI after LDB 0x4,Y)
-						if (!(doorIndex & 0x80))
-						{
-							gameData_doorStateData[doorIndex] |= playerData->playerMask;
-						}
-
-						break;
-					}
-					case PICKUP_TYPE_DIAMOND:
-					{
-						playerData->score += PICKUP_DIAMOND_POINTS;
-						break;
-					}
-					case PICKUP_TYPE_MONEYBAG:
-					{
-						playerData->score += PICKUP_MONEYBAG_POINTS;
-						break;
-					}
-				}
-
-				// add a random value from 0 to 0x7f (the low 7 bits), as per the original game
-				playerData->score += (dl_rand() & 0x7f);
-
-				updateScore();
+				collidePickup(pickUp, playerData);
 
 				// the original skips the enemy checks on the frame the player touches a pickup
 				return;
 			}
+
+			pickUp++;
 		}
 	}
 
-	if (playerData->state == PLAYER_STATE_DEBUG || 
+	if (playerData->state == PLAYER_STATE_DEBUG ||
 		playerData->state == PLAYER_STATE_REGENERATION)
 	{
 		return;
 	}
 
-	if (!tickTock)
+	if (!collisionTickTock)
 	{
 		// collide with drops
 		if (dropsManagerCollisionTest())
 		{
 			playerKill(playerData);
-			return;
 		}
+		return;
 	}
 
-	if (tickTock)
+	// collide with ball
+	if (ballData_state == BALL_ACTIVE &&
+		touchesPlayer((dl_u8)(GET_HIGH_BYTE(ballData_x) + 1), GET_HIGH_BYTE(ballData_y),
+					  BALL_COLLISION_WIDTH, BALL_SPRITE_ROWS))
 	{
-		// collide with ball
-		setParams(GET_HIGH_BYTE(ballData_x) + 1,
-								GET_HIGH_BYTE(ballData_y),
-								BALL_COLLISION_WIDTH,
-								BALL_SPRITE_ROWS);
-		if (ballData_state == BALL_ACTIVE &&
-			objectCollisionTest())
-		{
-			playerKill(playerData);
-			return;
-		}
+		playerKill(playerData);
+		return;
+	}
 
-		// collide with bird
-		setParams(GET_HIGH_BYTE(birdData_x) + 1,
-								GET_HIGH_BYTE(birdData_y),
-								BIRD_COLLISION_WIDTH,
-								BIRD_SPRITE_ROWS);
-		if (birdData_state == BIRD_ACTIVE &&
-			objectCollisionTest())
-		{
-			playerKill(playerData);
-			return;
-		}
+	// collide with bird
+	if (birdData_state == BIRD_ACTIVE &&
+		touchesPlayer((dl_u8)(GET_HIGH_BYTE(birdData_x) + 1), GET_HIGH_BYTE(birdData_y),
+					  BIRD_COLLISION_WIDTH, BIRD_SPRITE_ROWS))
+	{
+		playerKill(playerData);
 	}
 }

@@ -5,6 +5,9 @@
 #include "game_data.h"
 #include "draw_utils.h"
 #include "physics_utils.h"
+#ifdef DROP_FALL_TABLE
+#include "drop_falls.h"
+#endif
 
 #define DROP_FALL_SPEED 0x200
 #define DROP_WIGGLE_START_TIME 0xa8 // wiggle timer starts at 168 which signed is -40. The value is decremented
@@ -31,6 +34,10 @@ dl_u8 dropData_activeDropsCount;
 
 dl_u8 g_dropTickTockTimer;
 
+#ifdef DROP_FALL_TABLE
+// this screen's spawn areas, from the fall table
+static const dl_u8* const* currentDropFalls;
+#else
 const dl_u8 drop_CollisionMasks[4] = 
 {
     0xf0, // 11110000b
@@ -38,11 +45,16 @@ const dl_u8 drop_CollisionMasks[4] =
     0x0f, // 00001111b
     0x03, // 00000011b
 };
+#endif
 
 
 void DropsManager_Init(const DropSpawnPositions* dropSpawnPositions, dl_u8 roomNumber, dl_u8 gameCompletionCount)
 {
 	dropData_dropSpawnPositions = dropSpawnPositions;
+
+#ifdef DROP_FALL_TABLE
+	currentDropFalls = dropFallTables[roomNumber];
+#endif
 
 	dl_u8 loop;
 	dl_u8 dropsToInitCount = 10; // always 10 drops after finishing a cycle
@@ -142,6 +154,9 @@ void initDrop(Drop* drop,
 
 	dl_u8 dropSpawnsPointCount = (dropSpawnArea->dropSpawnPointsCount + 1); // spawn points count is inclusive in the original
 	dropSpawnPointX = modulo(dropSpawnPointX, dropSpawnsPointCount);
+#ifdef DROP_FALL_TABLE
+	dl_u8 spawnPointIndex = dropSpawnPointX;
+#endif
 
 	dropSpawnPointX <<= 3; // spacing between drops. 8 pixels, not 8 bytes.
 
@@ -173,7 +188,16 @@ void initDrop(Drop* drop,
 		dropX--;
 	}
 
+#ifdef DROP_FALL_TABLE
+	// the table has the area's points with their x as it is, then with x made even
+	if (gameCompletionCount >= 3)
+	{
+		spawnPointIndex += dropSpawnsPointCount;
+	}
+	drop->fallUpdatesLeft = currentDropFalls[dropSpawnAreaIndex][spawnPointIndex];
+#else
 	drop->collisionMask = drop_CollisionMasks[dropX & 3];
+#endif
 	drop->x = dropX;
 
 	wiggleDrop(drop);
@@ -185,9 +209,11 @@ void DropsManager_Update(dl_u8 gameCompletionCount)
 	dl_u8 createdDrop = FALSE;
 	dl_u8 dropsLeft = DROPS_PER_UPDATE;
 	dl_u8 wiggleTimer;
+#ifndef DROP_FALL_TABLE
 	dl_u8 pixels;
 	dl_u8 terrainPixels;
 	const dl_u8* background;
+#endif
 
 	// alternate which half of the drops to update
 	if (g_dropTickTockTimer)
@@ -225,6 +251,18 @@ void DropsManager_Update(dl_u8 gameCompletionCount)
 		else
 		{
 			// falling. Only terrain stops a drop, so drops fall through ropes.
+#ifdef DROP_FALL_TABLE
+			// how far it falls was looked up when it spawned
+			if (drop->fallUpdatesLeft == 0)
+			{
+				drop->wiggleTimer = DROP_READY_TO_START;
+			}
+			else
+			{
+				drop->fallUpdatesLeft--;
+				drop->y += DROP_FALL_SPEED;
+			}
+#else
 			background = &gameData_cleanBackground[GET_FRAMEBUFFER_LOCATION(drop->x, (dl_u16)GET_HIGH_BYTE(drop->y))];
 
 			pixels = background[DROP_FIRST_TERRAIN_ROW];
@@ -240,6 +278,7 @@ void DropsManager_Update(dl_u8 gameCompletionCount)
 			{
 				drop->y += DROP_FALL_SPEED;
 			}
+#endif
 		}
 
 		drop += 2; // every other drop

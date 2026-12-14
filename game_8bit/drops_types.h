@@ -16,7 +16,11 @@ typedef struct
 	dl_u16 speedY;
 	dl_u16 y; // dl_u16 because 256 pixels with 256 subpixels resolution
 	dl_u8 x; // position in half resolution (0 - 127)
+#ifdef DROP_FALL_TABLE
+	dl_u8 fallUpdatesLeft; // updates left before the one it lands on
+#else
 	dl_u8 collisionMask;
+#endif
 } Drop;
 
 typedef struct

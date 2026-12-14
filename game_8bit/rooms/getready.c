@@ -17,9 +17,9 @@ void get_ready_room_init(const Room* room)
 {
 	UNUSED(room);
 
-	// init drops
+	// init drops. They spawn where the title screen's do, but land on the get ready text.
 	DropsManager_Init(&res_roomResources[TITLESCREEN_ROOM_INDEX].dropSpawnPositions,
-					  TITLESCREEN_ROOM_INDEX, 
+					  GET_READY_ROOM_INDEX,
 					  1 /*gameCompletionCount*/);
 }
 

@@ -177,7 +177,7 @@ void initDrop(Drop* drop,
 	// here, check if there's a collision with the background 6 pixels down and 
 	// 4 to the right. If so, then move the drop's x position to the left.
 	// See address 0xcfeb in the disassembly
-	value = gameData_cleanBackground[GET_FRAMEBUFFER_LOCATION(dropX + 4, GET_HIGH_BYTE(drop->y) + 6)];
+	value = CLEAN_BACKGROUND_READ(CLEAN_BACKGROUND_POSITION(GET_FRAMEBUFFER_LOCATION(dropX + 4, GET_HIGH_BYTE(drop->y) + 6)), 0);
 	pixelMask = pixelMasks[dropX & 3];
 
 	// check for a rope. If there is one, then move the
@@ -212,7 +212,7 @@ void DropsManager_Update(dl_u8 gameCompletionCount)
 #ifndef DROP_FALL_TABLE
 	dl_u8 pixels;
 	dl_u8 terrainPixels;
-	const dl_u8* background;
+	CleanBackgroundPosition background;
 #endif
 
 	// alternate which half of the drops to update
@@ -263,11 +263,11 @@ void DropsManager_Update(dl_u8 gameCompletionCount)
 				drop->y += DROP_FALL_SPEED;
 			}
 #else
-			background = &gameData_cleanBackground[GET_FRAMEBUFFER_LOCATION(drop->x, (dl_u16)GET_HIGH_BYTE(drop->y))];
+			background = CLEAN_BACKGROUND_POSITION(GET_FRAMEBUFFER_LOCATION(drop->x, (dl_u16)GET_HIGH_BYTE(drop->y)));
 
-			pixels = background[DROP_FIRST_TERRAIN_ROW];
+			pixels = CLEAN_BACKGROUND_READ(background, DROP_FIRST_TERRAIN_ROW);
 			terrainPixels = FIND_TERRAIN_PIXELS(pixels);
-			pixels = background[DROP_SECOND_TERRAIN_ROW];
+			pixels = CLEAN_BACKGROUND_READ(background, DROP_SECOND_TERRAIN_ROW);
 			terrainPixels |= FIND_TERRAIN_PIXELS(pixels);
 
 			if (terrainPixels & drop->collisionMask & LOW_BIT_OF_EACH_PIXEL)

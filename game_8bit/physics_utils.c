@@ -31,11 +31,11 @@ dl_u8 testTerrainCollision(dl_u8 x, dl_u8 y, const dl_u16* objectCollisionMasks)
 	// started at the byte that holds x, and x was the last pixel in that byte, the sensor
 	// would run past the second byte. Starting at the byte that holds the pixel just to the
 	// right of x keeps the whole sensor inside the two bytes.
-	const dl_u8* background = &gameData_cleanBackground[GET_FRAMEBUFFER_LOCATION((dl_u8)(x + 1), (dl_u16)y)];
+	CleanBackgroundPosition background = CLEAN_BACKGROUND_POSITION(GET_FRAMEBUFFER_LOCATION((dl_u8)(x + 1), (dl_u16)y));
 
 	// different masks for different x pixel positions
 	dl_u16 objectCollisionMask = objectCollisionMasks[x & 0x3];
 
-	return terrainTest(background[0] & GET_HIGH_BYTE(objectCollisionMask)) |
-		   terrainTest(background[1] & GET_LOW_BYTE(objectCollisionMask));
+	return terrainTest(CLEAN_BACKGROUND_READ(background, 0) & GET_HIGH_BYTE(objectCollisionMask)) |
+		   terrainTest(CLEAN_BACKGROUND_READ(background, 1) & GET_LOW_BYTE(objectCollisionMask));
 }

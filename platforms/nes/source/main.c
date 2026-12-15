@@ -60,8 +60,6 @@ inline void updateMetaSprite(dl_u8 startTile)
 dl_u8 g_regenSpriteIndex;
 #define REGEN_NUM_FRAMES 4
 
-extern const dl_u8 getReadyScreen_cleanBackground[6144];
-
 dl_u8 g_transitionDirection;
 
 void drawFrame_chamber(void);
@@ -614,10 +612,8 @@ void transition_init(const Room* targetRoom)
 	set_prg_bank(roomToBankIndex[gameData_transitionRoomNumber]);
 	const BackgroundData* backgroundData = (const BackgroundData*)res_roomResources[TITLESCREEN_ROOM_INDEX].backgroundDrawData;
 
-	if (gameData_transitionRoomNumber == GET_READY_ROOM_INDEX)
-		gameData_cleanBackground = (dl_u8*)getReadyScreen_cleanBackground;
-	else 
-		gameData_cleanBackground = (dl_u8*)backgroundData->cleanBackground;
+	// the map has the title text in it, but drops only read the row above the text
+	cleanBackground_setTileMap(backgroundData->tileMap);
 
 	ppu_off(); // screen off
 	vram_adr(NTADR_A(0, 0));
@@ -724,7 +720,7 @@ void wipe_transition_update(Room* room)
 	if (gameData_transitionCurrentLine == 32)
 	{
 		const BackgroundData* backgroundData = (const BackgroundData*)res_roomResources[gameData_transitionRoomNumber].backgroundDrawData;
-		gameData_cleanBackground = (dl_u8*)backgroundData->cleanBackground;
+		cleanBackground_setTileMap(backgroundData->tileMap);
 
 		set_prg_bank(5);
 

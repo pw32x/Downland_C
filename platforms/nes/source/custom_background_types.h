@@ -5,7 +5,6 @@
 
 typedef struct
 {
-	const dl_u8* cleanBackground;
 	const dl_u8* tileMap;
 } BackgroundData;
 

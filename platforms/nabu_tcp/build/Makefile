@@ -23,7 +23,6 @@ GAME_OUTPUT_DIR = $(OUTPUT_DIR)/game
 
 GENERATED_DIR = generated
 GENERATED_OUTPUT_DIR = $(OUTPUT_DIR)/generated
-GENERATED_DIRS = $(GENERATED_DIR) $(GENERATED_DIR)/bank2 $(GENERATED_DIR)/bank3 $(GENERATED_DIR)/bank4 $(GENERATED_DIR)/bank5 $(GENERATED_DIR)/bank6 $(GENERATED_DIR)/bank7 $(GENERATED_DIR)/bank8
 
 # c flags. Include ENABLE_CLEAN_BACKGROUND_DRAW because the NABU has enough ram to have
 # a clean background buffer to draw directy into. 
@@ -36,9 +35,10 @@ LDFLAGS=$(TARGET) -vn -m -pragma-define:__crt_org_bss=0xB800
 # get project, game, and generated source files
 CS			= $(shell find $(SOURCE_DIR) -name '*.c')
 HEADERS		= $(shell find $(SOURCE_DIR) -name '*.h')
-GAME_CS		= $(shell find $(GAME_DIR) -name '*.c')
+# game_8bit/tools holds the PC tools that generate shared tables, not game code
+GAME_CS		= $(shell find $(GAME_DIR) -name '*.c' -not -path '$(GAME_DIR)/tools/*')
 GAME_HEADERS	= $(shell find $(GAME_DIR) -name '*.h')
-GENERATED_CS	= $(foreach d,$(GENERATED_DIRS),$(wildcard $(d)/*.c))
+GENERATED_CS	= $(wildcard $(GENERATED_DIR)/*.c)
 GENERATED_HEADERS = $(shell find $(GENERATED_DIR) -name '*.h')
 
 ALL_HEADERS	= $(HEADERS) $(GAME_HEADERS) $(GENERATED_HEADERS)

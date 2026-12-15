@@ -26,7 +26,7 @@ Instructions:
 
 ## RUNNING THE GAME
 
-Since I have no TI-99/4A, I've only been able to test in emulator. The game is a 64KB bank switched cartridge (non-inverted "378" banking). If a physical cart is made, it'll have to support banking.
+Since I have no TI-99/4A, I've only been able to test in emulator. The game is a 32KB bank switched cartridge (non-inverted "378" banking). If a physical cart is made, it'll have to support banking.
 
 Emulation
 - You'll need the Classic99 emulator (https://harmlesslion.com/software/classic99). Run it with the 32KB memory expansion activated.

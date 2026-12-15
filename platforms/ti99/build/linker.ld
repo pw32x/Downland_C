@@ -2,14 +2,12 @@
  *
  *   >2000->3FFF  low memory expansion: initialised and uninitialised variables (with the
  *                6KB clean background the game uses for collisions)
- *   >6000->7FFF  cartridge window: the loader, then the tile maps (bank 4: chambers,
- *                bank 5: title screen) and the tile set and sprite patterns (bank 6,
- *                only read at start up to load the video chip)
+ *   >6000->7FFF  cartridge window: the loader, then the chambers' tile maps (bank 3)
  *   >8300->83FF  scratchpad (the only RAM without wait states): the registers at >8300,
  *                and the stack, growing down from >8400. The stack has the 224 bytes from
  *                >8320; the game uses 124 at the most (setting up a room after a death).
- *   >A000->FFFF  high memory expansion: the program (code and constant data), starting
- *                with crt0.asm, the entry point
+ *   >A000->FFFF  high memory expansion: the program (code and constant data, copied
+ *                from banks 0 to 2), starting with crt0.asm, the entry point
  *
  * Each bank of the cartridge is its own output section with its own load address
  * (LMA), so that tools/make_cartridge.py can take it out of the .elf. The load
@@ -19,6 +17,9 @@
 LOADER_SIZE = 0x80;
 BANK_WINDOW = 0x6000;
 BANK_DATA = BANK_WINDOW + LOADER_SIZE;
+PROGRAM_BANK_COUNT = 3;
+/* the loader stops after this bank (a write to >6000 + 2 * n shows bank n) */
+LAST_PROGRAM_BANK_SELECT = BANK_WINDOW + 2 * (PROGRAM_BANK_COUNT - 1);
 
 MEMORY
 {
@@ -37,8 +38,7 @@ SECTIONS
     .text :
     {
         *crt0.o(.text)
-        *characterFont1bpp.o(.text)
-        *(EXCLUDE_FILE(*_tileMap.o *1bpp.o) .text .text.*)
+        *(EXCLUDE_FILE(*chamber*_tileMap.o) .text .text.*)
     } > high_ram
 
     .data :
@@ -61,7 +61,5 @@ SECTIONS
     ASSERT(_bss_end <= 0x4000, "the variables are bigger than the 8KB low memory expansion")
     ASSERT(_data_load + SIZEOF(.data) <= 0x10000, "the program is bigger than the 24KB high memory expansion")
 
-    .bank04 BANK_DATA : AT (0x140000) { *chamber*_tileMap.o(.text) }
-    .bank05 BANK_DATA : AT (0x150000) { *titleScreen_tileMap.o(.text) }
-    .bank06 BANK_DATA : AT (0x160000) { *1bpp.o(.text) }
+    .bank03 BANK_DATA : AT (0x130000) { *chamber*_tileMap.o(.text) }
 }

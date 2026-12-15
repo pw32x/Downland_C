@@ -100,7 +100,6 @@ static inline void Sprites_Add(dl_u8 x, dl_u8 y, dl_u8 pattern, dl_u8 color)
 
 // The cartridge bank shown at >6000 (see bank_header.asm).
 void Cartridge_SelectBank(dl_u8 bankNumber);
-dl_u8 Cartridge_CurrentBank(void);
 
 #define JOYSTICK_FIRE   0x01
 #define JOYSTICK_LEFT   0x02

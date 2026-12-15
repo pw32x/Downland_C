@@ -4,9 +4,9 @@ Usage: make_cartridge.py <objcopy> <downland.elf> <cartridge.bin>
 
 Every 8KB bank starts with the same cartridge header and loader (the .loader section,
 LOADER_SIZE bytes). After it:
-  banks 0 to 3     the program (.text, then .data's initial values), which the
-                   loader copies to >A000->FFFF
-  banks 4 and up   data the program shows at >6000, from the .bank04, .bank05... sections
+  banks 0 to 2     the program (.text, then .data's initial values), which the
+                   loader copies to >A000 and up
+  banks 3 and up   data the program shows at >6000, from the .bank03... sections
                    (a bank with no section is left empty)
 The cartridge is padded to CARTRIDGE_BANK_COUNT banks, a power of two.
 
@@ -22,10 +22,10 @@ import tempfile
 BANK_SIZE = 0x2000
 LOADER_SIZE = 0x80
 BANK_DATA_SIZE = BANK_SIZE - LOADER_SIZE
-PROGRAM_SIZE = 0x6000           # the 24KB high memory expansion, >A000->FFFF
-PROGRAM_BANK_COUNT = 4
-FIRST_DATA_BANK = 4
-CARTRIDGE_BANK_COUNT = 8
+PROGRAM_BANK_COUNT = 3          # as in build/linker.ld
+PROGRAM_SIZE = PROGRAM_BANK_COUNT * BANK_DATA_SIZE
+FIRST_DATA_BANK = 3
+CARTRIDGE_BANK_COUNT = 4
 EMPTY_BYTE = b"\x00"
 
 
@@ -75,7 +75,7 @@ def main():
         raise SystemExit("the loader is %d bytes, more than LOADER_SIZE (%d)" % (len(loader), LOADER_SIZE))
 
     if len(program) > PROGRAM_SIZE:
-        raise SystemExit("the program is %d bytes, more than the %d of the high memory expansion" % (len(program), PROGRAM_SIZE))
+        raise SystemExit("the program is %d bytes, more than the %d its banks hold" % (len(program), PROGRAM_SIZE))
 
     cartridge = bytearray()
 

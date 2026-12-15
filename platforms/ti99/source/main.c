@@ -7,8 +7,8 @@
 // As in the NABU port, the clean background the game uses for collisions is a buffer in RAM
 // (ENABLE_CLEAN_BACKGROUND_DRAW): when a room is set up, drawBackground draws the room into
 // it from the original game's shape data, and the title and get ready screens draw their
-// text into it too, as the drops land on the text. Only the tile maps stay in the cartridge
-// (see bank_header.asm and build/linker.ld).
+// text into it too, as the drops land on the text. Only the chambers' tile maps stay in the
+// cartridge (see bank_header.asm and build/linker.ld).
 
 #include "base_types.h"
 #include "game_data.h"
@@ -29,30 +29,9 @@
 void Sound_Silence(void);
 void Sound_PlayFrame(void);
 
-// Cartridge banks: 0 to 3 hold the program, 4 the chambers' tile maps, 5 the title screen's
-// (which the get ready screen uses too), 6 the tile set and sprite patterns (only needed at
-// start up). The font stays in the program: drawText draws text into the clean background.
-#define CHAMBER_TILE_MAP_BANK       4
-#define TITLE_SCREEN_TILE_MAP_BANK  5
-#define GRAPHICS_BANK               6
-
-static const dl_u8 roomToBankNumber[NUM_ROOMS_AND_ALL] =
-{
-    CHAMBER_TILE_MAP_BANK, // chambers 0 to 9
-    CHAMBER_TILE_MAP_BANK,
-    CHAMBER_TILE_MAP_BANK,
-    CHAMBER_TILE_MAP_BANK,
-    CHAMBER_TILE_MAP_BANK,
-    CHAMBER_TILE_MAP_BANK,
-    CHAMBER_TILE_MAP_BANK,
-    CHAMBER_TILE_MAP_BANK,
-    CHAMBER_TILE_MAP_BANK,
-    CHAMBER_TILE_MAP_BANK,
-    TITLE_SCREEN_TILE_MAP_BANK,
-    CHAMBER_TILE_MAP_BANK,      // transition screen: it draws nothing, so any bank will do
-    CHAMBER_TILE_MAP_BANK,      // wipe transition screen: also any bank
-    TITLE_SCREEN_TILE_MAP_BANK  // get ready screen
-};
+// Cartridge banks: 0 to 2 hold the program, 3 the chambers' tile maps, which stay shown
+// once the game starts. The title screen's tile map and all the patterns are in the program.
+#define CHAMBER_TILE_MAP_BANK 3
 
 extern const dl_u8 tileSet1bpp[1560];
 extern const dl_u8 characterFont1bpp[312];
@@ -131,8 +110,7 @@ static void drawTextOnScreenAndBackground(const dl_u8* text, dl_u16 xyLocation)
     drawText(text, characterFont1bpp, gameData_cleanBackground, xyLocation);
 }
 
-// Draws the room's clean background (for collisions) and its tile map. The room's tile map
-// bank is selected (transition_init and wipe_transition_init select it).
+// Draws the room's clean background (for collisions) and its tile map.
 static void drawRoomBackground(dl_u8 backgroundIndex)
 {
     drawBackground(res_backgroundDrawData[backgroundIndex], &res_backgroundShapeDrawData, gameData_cleanBackground);
@@ -576,7 +554,7 @@ int main(void)
 
     setupTileColors();
 
-    Cartridge_SelectBank(GRAPHICS_BANK);
+    Cartridge_SelectBank(CHAMBER_TILE_MAP_BANK);
     loadSpritePatterns();
     loadTilePatternsInAllThirds(tileSet1bpp, 0, sizeof(tileSet1bpp));
     loadTilePatternsInAllThirds(characterFont1bpp, TEXT_FIRST_TILE, sizeof(characterFont1bpp));
@@ -734,8 +712,6 @@ void transition_init(const Room* targetRoom)
 {
     clearSpritesInVerticalBlank();
 
-    Cartridge_SelectBank(roomToBankNumber[gameData_transitionRoomNumber]);
-
     // draw the target room now; it is revealed at the end of the transition
     targetRoom->draw(gameData_transitionRoomNumber);
 
@@ -763,8 +739,6 @@ void wipe_transition_init(const Room* targetRoom)
     UNUSED(targetRoom);
 
     clearSpritesInVerticalBlank();
-
-    Cartridge_SelectBank(roomToBankNumber[gameData_transitionRoomNumber]);
 
     gameData_transitionInitialDelay = INITIAL_TRANSITION_DELAY;
     gameData_transitionCurrentLine = 0;

@@ -248,18 +248,10 @@ void Sprites_CopyToVdp(void)
 
 #define CARTRIDGE_BANK_SELECT_ADDRESS 0x6000
 
-static dl_u8 currentBank;
-
 void Cartridge_SelectBank(dl_u8 bankNumber)
 {
     // any write to >6000 + 2 * n shows bank n
     *(volatile dl_u8*)(CARTRIDGE_BANK_SELECT_ADDRESS + ((dl_u16)bankNumber << 1)) = 0;
-    currentBank = bankNumber;
-}
-
-dl_u8 Cartridge_CurrentBank(void)
-{
-    return currentBank;
 }
 
 // Joysticks

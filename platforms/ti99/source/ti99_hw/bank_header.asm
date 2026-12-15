@@ -6,8 +6,8 @@
 # puts them there).
 #
 # The game runs from the 32KB memory expansion. The loader copies the program, which
-# is stored after the loader in banks 0 to 3, to >A000->FFFF (24KB) and starts it.
-# The banks after that hold the rooms, which the game shows at >6000 one at a time.
+# is stored after the loader in banks 0 to 2, to >A000 and up and starts it. Bank 3
+# holds the chambers' tile maps, which the game shows at >6000.
 
 # Cartridge header, read by the console to put the game in its menu
   byte >AA, >01, >00, >00
@@ -35,10 +35,10 @@ select_bank:
 
 copy_word:
   mov *r4+, *r1+
-  mov r1, r1                    # the destination wraps to 0 after >FFFF: all 24KB copied
-  jeq start_program
   ci r4, >8000                  # end of this bank?
   jne copy_word
+  ci r3, LAST_PROGRAM_BANK_SELECT # was that the program's last bank?
+  jeq start_program
   inct r3                       # next bank
   jmp select_bank
 

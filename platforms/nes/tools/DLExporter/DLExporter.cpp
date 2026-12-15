@@ -67,24 +67,6 @@ enum CrtColor
     CrtColor_Orange
 };
 
-const dl_u8 roomToBankNumber[] = 
-{
-    0, // chambers 0 to 9
-    0,
-    1,
-    1,
-    2,
-    2,
-    3,
-    3,
-    4,
-    4,
-    5,  // title screen
-	0,  // transition screen. it doesn't matter what the bank is.
-	0,  // wipe transition screen. it doesn't matter what the bank is.
-	5   // get ready screen
-};
-
 void convert1bppImageTo8bppCrtEffectImage(const dl_u8* originalImage,
                                           dl_u8* destinationImage,
                                           dl_u16 width,
@@ -734,9 +716,6 @@ void saveTileMapSource(const std::vector<TileMap>& tileMaps)
         oss << "#include \"base_types.h\"\n";
         oss << "\n";
 
-        oss << "#pragma clang section text = \".prg_rom_" << (dl_u16)roomToBankNumber[counter] << "\" rodata = \".prg_rom_" << (dl_u16)roomToBankNumber[counter] << ".rodata\"";
-        oss << "\n";
-
         oss << "const dl_u8 " << roomNames[counter] << "_tileMap[32 * 24] = \n";
         oss << "{\n";
 
@@ -1023,9 +1002,6 @@ void saveResourcesSource(Resources& resources)
     {
         oss << "extern const dl_u8 " << roomNames[loop] << "_tileMap[32 * 24];\n";
 
-        //oss << "#pragma clang section text = \".prg_rom_" << (dl_u16)roomToBankNumber[counter] << "\" rodata = \".prg_rom_" << (dl_u16)roomToBankNumber[counter] << ".rodata\"";
-
-        oss << "__attribute__((section(\".prg_rom_" << (dl_u16)roomToBankNumber[loop] << "\")))\n";
         oss << "const BackgroundData " << roomNames[loop] << "_customBackgroundData = "
             << "{ " 
             << roomNames[loop] << "_tileMap"
@@ -1044,7 +1020,6 @@ void saveResourcesSource(Resources& resources)
 
         const DropSpawnPositions& dropSpawnPositions = resources.roomResources[loop].dropSpawnPositions;
 
-        oss << "__attribute__((section(\".prg_rom_" << (dl_u16)roomToBankNumber[loop] << "\")))\n";
         oss << "const DropSpawnArea " << dropSpawnPositionsName << "_array[" << (dl_u16)dropSpawnPositions.spawnAreasCount << "] = \n";  
         oss << "{\n";
         for (int innerLoop = 0; innerLoop < dropSpawnPositions.spawnAreasCount; innerLoop++)

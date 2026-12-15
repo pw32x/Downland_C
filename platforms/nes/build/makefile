@@ -41,7 +41,7 @@ ROOMS_OUTPUT_DIR  = $(OUTPUT_DIR)/$(SOURCE_DIR)/game/rooms
 # ---------------------------
 # Compile flags
 # ---------------------------
-CFLAGS := -target mos-nes-unrom \
+CFLAGS := -target mos-nes-nrom \
           -Oz -g -gdwarf-4 -Wall -Wextra \
 		  -DNES -DFIXED_PLAYER_SLOT -DDROP_FALL_TABLE -DCLEAN_BACKGROUND_FROM_TILES \
           -std=c23 -I. \

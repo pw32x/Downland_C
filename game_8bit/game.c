@@ -121,11 +121,6 @@ void Game_Update(void)
 	gameData_currentRoom->update((struct Room*)gameData_currentRoom);
 }
 
-#ifdef NES
-extern const dl_u8 roomToBankIndex[13] ;
-void set_prg_bank(dl_u8 bankNumber);
-#endif
-
 void Game_EnterRoom(dl_u8 roomNumber)
 {
 	gameData_currentRoom = g_rooms[roomNumber];
@@ -133,15 +128,7 @@ void Game_EnterRoom(dl_u8 roomNumber)
 	if (gameData_currentPlayerData != NULL)
 		gameData_currentPlayerData->currentRoom = gameData_currentRoom;
 
-#ifdef NES
-	set_prg_bank(5);
-#endif
-
 	gameData_currentRoom->init(gameData_currentRoom);
-
-#ifdef NES
-	set_prg_bank(roomToBankIndex[roomNumber]);
-#endif
 
 	if (Game_ChangedRoomCallback != NULL)
 		Game_ChangedRoomCallback(roomNumber, -1);
@@ -161,21 +148,7 @@ static void transitionToRoom(dl_u8 roomNumber, dl_u8 transitionRoomIndex)
 
 	gameData_currentRoom = g_rooms[transitionRoomIndex];
 
-#ifdef NES
-	if (transitionRoomIndex == WIPE_TRANSITION_ROOM_INDEX)
-	{
-		set_prg_bank(5);
-	}
-#endif
-
 	gameData_currentRoom->init(targetRoom);
-
-#ifdef NES
-	if (transitionRoomIndex == WIPE_TRANSITION_ROOM_INDEX)
-	{
-		set_prg_bank(roomToBankIndex[roomNumber]);
-	}
-#endif
 
 	if (Game_ChangedRoomCallback != NULL)
 	{

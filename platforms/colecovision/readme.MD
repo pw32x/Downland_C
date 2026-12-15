@@ -41,7 +41,7 @@ Building
 
 ## RUNNING THE GAME
 
-Since I have no ColecoVision, I've only been able to test in emulator. The game uses the MegaCart format to store the static room collision geometry in rom.
+Since I have no ColecoVision, I've only been able to test in emulator. 
 
 Emultor
 - an emulator (there are very many. I used gearcoleco https://github.com/drhelius/Gearcoleco)

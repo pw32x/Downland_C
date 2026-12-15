@@ -176,8 +176,6 @@ const dl_u16 blackPalette[] =
 
 extern unsigned char const tileSet4bpp[6240];
 extern unsigned char const characterFont4bpp[1248];
-extern const dl_u16 chamber0_tileMap[];
-extern const dl_u16 chamber1_tileMap[];
 
 extern unsigned char const ball4bpp[128]; // 4 tiles x 32 bytes
 extern unsigned char const bird4bpp[128]; // 4 tiles x 32 bytes
@@ -219,11 +217,25 @@ void drawTileText(const dl_u8* text, dl_u16 xyLocation)
 	drawTileTextXY(text, tilex, tiley);
 }
 
+// The room maps hold one byte a tile. The screen map wants two: the tile, then its flags,
+// which are all 0 here.
+#define ROOM_TILE_COUNT (32 * 24)
+
+void loadRoomTileMap(const dl_u8* tileMap)
+{
+	SMS_setNextTileatXY(0, 0);
+
+	for (dl_u16 loop = 0; loop < ROOM_TILE_COUNT; loop++)
+	{
+		SMS_setTile(tileMap[loop]);
+	}
+}
+
 void chamber_draw(dl_u8 roomNumber)
 {
 	const SMSBackgroundData* backgroundData = (const SMSBackgroundData*)res_roomResources[roomNumber].backgroundDrawData;
 	cleanBackground_setTileMap(backgroundData->tileMap);
-	SMS_loadTileMap(0, 0, (dl_u8*)backgroundData->tileMap, 32 * 24 * 2);
+	loadRoomTileMap(backgroundData->tileMap);
 }
 
 
@@ -233,7 +245,7 @@ void get_ready_room_draw(dl_u8 roomNumber)
 
 	const SMSBackgroundData* backgroundData = (const SMSBackgroundData*)res_roomResources[TITLESCREEN_ROOM_INDEX].backgroundDrawData;
 	cleanBackground_setTileMap(backgroundData->tileMap); // the player isn't in this room, so the title's terrain will do
-	SMS_loadTileMap(0, 0, (dl_u8*)backgroundData->tileMap, 32 * 24 * 2);
+	loadRoomTileMap(backgroundData->tileMap);
 
 	// get ready text
 	const dl_u8* getReadyString = gameData_currentPlayerData->playerNumber == PLAYER_ONE ? res_string_getReadyPlayerOne : res_string_getReadyPlayerTwo;
@@ -244,7 +256,7 @@ void titleScreen_draw(dl_u8 roomNumber)
 {
 	const SMSBackgroundData* backgroundData = (const SMSBackgroundData*)res_roomResources[roomNumber].backgroundDrawData;
 	cleanBackground_setTileMap(backgroundData->tileMap);
-	SMS_loadTileMap(0, 0, (dl_u8*)backgroundData->tileMap, 32 * 24 * 2);
+	loadRoomTileMap(backgroundData->tileMap);
 
 	drawTileText(res_string_downland, 0x03c9 + 64); // 0x07c9 original coco mem location
 	drawTileText(res_string_writtenBy, 0x050a); // 0x090A original coco mem location

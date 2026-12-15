@@ -31,14 +31,8 @@ extern dl_u8* gameData_cleanBackground;
 // from the room's tiles instead. Ports with it keep a pointer into it, which the z80
 // handles much better than a 16 bit location.
 #ifdef CLEAN_BACKGROUND_FROM_TILES
-// the room's 32 x 24 tile map, as the port shows it. The Game Gear and Master System
-// hold a 16 bit entry a tile.
-#ifdef CLEAN_BACKGROUND_TILE_MAP_16_BIT
-typedef dl_u16 TileMapEntry;
-#else
-typedef dl_u8 TileMapEntry;
-#endif
-void cleanBackground_setTileMap(const TileMapEntry* tileMap);
+// the room's 32 x 24 tile map, as the port shows it
+void cleanBackground_setTileMap(const dl_u8* tileMap);
 dl_u8 cleanBackground_read(dl_u16 framebufferLocation);
 typedef dl_u16 CleanBackgroundPosition;
 #define CLEAN_BACKGROUND_POSITION(framebufferLocation) (framebufferLocation)

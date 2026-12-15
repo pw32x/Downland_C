@@ -1,7 +1,6 @@
 @echo off
 setlocal
-rem Builds the MSX rom into out\ (out\Downland_msx.rom). Extra arguments go to make,
-rem e.g. build.bat clean or build.bat -j4.
+rem Builds the MSX rom into out\ (out\Downland_msx.rom).
 rem
 rem Environment variable (see README.md):
 rem   MSX_TOOLS   required   the folder holding sdcc\ (and openmsx\, for run.bat)
@@ -25,7 +24,7 @@ set "PATH=%MSX_TOOLS%\sdcc\bin;%PATH%"
 set "SDCC_HOME=%MSX_TOOLS%\sdcc"
 
 pushd "%~dp0.."
-make -f build/Makefile %*
+make -f build/Makefile
 set "RESULT=%ERRORLEVEL%"
 popd
 exit /b %RESULT%

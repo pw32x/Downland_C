@@ -10,6 +10,7 @@ You will need:
 
 - This repository
 - The z88dk compiler https://github.com/z88dk/z88dk (tested with version 2.3)
+- Visual Studio 2022 and the .NET 9 SDK
 - A copy of the Downland V1.1 rom placed in the base folder
 
 
@@ -18,9 +19,7 @@ Instructions:
 - set the NABU_COMPILER environment variable (ie C:\development\NABU\z88dk)
 - set the NABU_EMULATORS envionrment variable (ie C:\development\NABU\emulators)
 - set the NABU_ADAPTERS environment variable (C:\development\NABU\adapters)
-- build and run the DLExporter solution to generate the game resources in the generated folder.
-- run the convertToC.bat file to generate sprite resources in the generated folder
-- run build\build.bat or use the provided Visual Studio solution
+- run build\build_gen.bat to generate the assets and build the game
 - Downland.nabu will be in the out folder
 
 ## RUNNING THE GAME

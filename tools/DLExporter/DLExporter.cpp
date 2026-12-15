@@ -17,11 +17,16 @@ std::string g_destinationPath = "generated\\";
 std::string g_destinationPath = "generated/";
 #endif
 
+// --background-draw-commands: also write each room's CoCo drawing commands and the shapes
+// they use, for the ports that draw the clean background into RAM (TI-99, NABU)
+bool g_writeBackgroundDrawCommands = false;
+
 extern "C"
 {
 #include "base_types.h"
 #include "base_defines.h"
 #include "resource_types.h"
+#include "background_types.h"
 #include "resource_loader_buffer.h"
 #include "draw_utils.h"
 #include "drops_manager.h"
@@ -56,31 +61,6 @@ using TileSet = std::vector<Tile>;
 #define TILE_MAP_HEIGHT (FRAMEBUFFER_HEIGHT / 8)
 #define TILE_MAP_SIZE (TILE_MAP_WIDTH * TILE_MAP_HEIGHT)
 
-void WriteToFourBytes(char value, char shift, dl_u8 bytes[4])
-{
-    bytes[0] |= ((value & 0x01) >> 0) << shift;
-    bytes[1] |= ((value & 0x02) >> 1) << shift;
-    bytes[2] |= ((value & 0x04) >> 2) << shift;
-    bytes[3] |= ((value & 0x08) >> 3) << shift;
-}
-
-void ConvertToPlanar(int row, const dl_u8* tileData, dl_u8 bytes[4])
-{
-    dl_u8 rowData[8];
-
-    for (int loop = 0; loop < TILE_WIDTH; loop++)
-    {
-        dl_u8 value = tileData[loop + (row * TILE_WIDTH)];
-
-        rowData[loop] = value;
-    }
-
-    for (int loop = 0; loop < 8; loop++)
-    {
-        WriteToFourBytes(rowData[loop], 7 - loop, bytes);
-    }
-}
-
 std::string WriteByteAsHex(dl_u8 value)
 {
     std::stringstream tempStringStream;
@@ -91,25 +71,6 @@ std::string WriteByteAsHex(dl_u8 value)
     tempStringStream << std::hex << (dl_u16)value;
 
     return tempStringStream.str();
-}
-
-void OutputTilePlanar(std::ostringstream& oss, const dl_u8* tileData)
-{
-    for (int row = 0; row < TILE_HEIGHT; row++)
-    {
-        dl_u8 bytes[4];
-        memset(bytes, 0, sizeof(bytes));
-        ConvertToPlanar(row, tileData, bytes);
-
-        oss << "    ";
-
-        for (int loop = 0; loop < 4; loop++)
-        {
-            oss << WriteByteAsHex(bytes[loop]) <<", ";
-        }
-
-        oss << "\n";
-    }
 }
 
 std::vector<dl_u8> load_binary_file(const std::string& path)
@@ -216,7 +177,6 @@ void convert1bppImageTo8bppCrtEffectImage(const dl_u8* originalImage,
         }
     }
 }
-
 
 
 using TileMap = std::vector<dl_u16>;
@@ -339,77 +299,7 @@ void saveTileMapSource(const std::vector<TileMap>& tileMaps)
         counter++;
     }
 
-    /*
-    oss << "\n";
-    oss << "const dl_u8* roomTileMaps[" << NUM_ROOMS_PLUS_TITLESCREN << "] = \n";
-    oss << "{\n";
-    for (int loop = 0; loop < NUM_ROOMS_PLUS_TITLESCREN; loop++)
-        oss << "    " << roomNames[loop] << "TileMap,\n";
-    oss << "};\n";
-    */
 
-
-
-}
-
-void saveTileMapHeader()
-{
-    std::ostringstream oss;
-
-    oss << "#ifndef TILEMAPS_HEADER_INCLUDE_H\n";
-    oss << "#define TILEMAPS_HEADER_INCLUDE_H\n";
-    oss << "\n";
-    oss << "extern dl_u8* roomTileMaps[" << NUM_ROOMS_PLUS_TITLESCREN << "];\n";
-    oss << "\n";
-    oss << "#endif\n";
-
-    std::ofstream outFile(g_destinationPath + "tileMaps.h");
-    outFile << oss.str();
-}
-
-void saveSpritePlanar(const dl_u8* spriteData, dl_u8 tileWidth, dl_u8 tileHeight, const char* name)
-{
-    std::ostringstream oss;
-
-    oss << "#include \"base_types.h\"\n";
-    oss << "\n";
-
-    dl_u16 numTiles = tileWidth * tileHeight;
-
-	int tileIndex = 0;
-	int totalTiles = 0;
-	oss << "unsigned char const " << name << "[" << numTiles * EXPORT_TILE_SIZE << "] = // " << numTiles << " tiles x " << EXPORT_TILE_SIZE << " bytes" << "\n";
-	oss << "{\n";
-
-	int spriteCount = 0;
-
-    for (int tileY = 0; tileY < tileHeight; tileY++)
-    {
-        for (int tileX = 0; tileX < tileWidth; tileX++)
-        {
-		    oss << "    // tile: " << spriteCount << "\n";
-		    spriteCount++;
-
-            dl_u8 tileData[TILE_WIDTH * TILE_HEIGHT];
-
-            for (int loopy = 0; loopy < TILE_HEIGHT; loopy++)
-            {
-                for (int loopx = 0; loopx < TILE_WIDTH; loopx++)
-                {
-                    tileData[loopx + (loopy * TILE_WIDTH)] = spriteData[((tileX * TILE_WIDTH) + loopx) + (((tileY * TILE_HEIGHT) + loopy) * (tileWidth * TILE_WIDTH))];
-                }
-            }
-
-            OutputTilePlanar(oss, tileData);
-
-            oss << "\n";
-        }
-    }
-
-	oss << "};\n\n";
-
-    std::ofstream outFile(g_destinationPath + name + ".c");
-    outFile << oss.str();
 }
 
 void saveCharacterFont(const dl_u8* characterFont)
@@ -553,215 +443,132 @@ void saveCursor()
     saveSprite1bpp(cursor1bpp, 8, 8, 1, "cursor1bpp");
 }
 
-#define NUM_REGEN_FRAMES 4
-
-dl_u8* saveRegenSprite(const dl_u8* playerSprite)
+void saveBackgroundDrawData(const BackgroundDrawData* backgroundDrawData, dl_u8 backgroundIndex)
 {
-    const int numFrames = NUM_REGEN_FRAMES;
-    const int width = 16;
-    const int height = 16;
+    std::ostringstream oss;
 
-    // drawSprite_16PixelsWide_static_IntoSpriteBuffer
+    std::string backgroundDrawDataName = roomNames[backgroundIndex];
+    backgroundDrawDataName += "_backgroundDrawData";
+    std::string backgroundDrawDataCommandsName = backgroundDrawDataName + "Commands";
+    
+    oss << "#include \"base_types.h\"\n";
+    oss << "#include \"background_types.h\"\n";
+    oss << "\n";
 
-    dl_u8 spriteFrameSizeInBytes = (width / 8) * height;
+    const BackgroundDrawCommand* backgroundDrawCommandRunner = backgroundDrawData->backgroundDrawCommands;
+    oss << "const BackgroundDrawCommand " << backgroundDrawDataCommandsName << "[" << (dl_u16)backgroundDrawData->drawCommandCount << "] = \n";
+    oss << "{\n";
 
-    dl_u8 destinationWidth = ((width + 7) / 8) * 8;
-    dl_u8 destinationHeight = ((height + 7) / 8) * 8;
-    dl_u16 destinationFrameSize = destinationWidth * destinationHeight;
-
-    dl_u16 bufferSize = destinationWidth * destinationHeight * (numFrames * 2);
-    dl_u8* sprite8bpp = new dl_u8[bufferSize];
-    memset(sprite8bpp, 0, bufferSize);
-    dl_u8* sprite8bppRunner = sprite8bpp;
-
-    dl_u16 regenBufferSize = (width / 8) * height;
-    dl_u8* regenBuffer = new dl_u8[regenBufferSize];
-
-    for (int frameLoop = 0; frameLoop < numFrames; frameLoop++)
+    for (int loop = 0; loop < backgroundDrawData->drawCommandCount; loop++)
     {
-        memset(regenBuffer, 0, regenBufferSize);
-
-        drawSprite_16PixelsWide_static_IntoSpriteBuffer(playerSprite,
-                                                        height,
-                                                        regenBuffer);
-
-        convert1bppImageTo8bppCrtEffectImage(regenBuffer,
-                                             sprite8bppRunner,
-                                             width,
-                                             height,
-                                             CrtColor::CrtColor_Blue);
-
-        // move to next frame
-        sprite8bppRunner += destinationFrameSize; 
+        oss << "    { " << (dl_u16)backgroundDrawCommandRunner->shapeCode << ", " << (dl_u16)backgroundDrawCommandRunner->drawCount << " },\n";
+        backgroundDrawCommandRunner++;
     }
 
-    // left side standing
-    playerSprite += ((width / 8) * height) * 6; // PLAYER_SPRITE_LEFT_STAND
+    oss << "};\n";
+    oss << "\n";
+    oss << "\n";
 
-    for (int frameLoop = 0; frameLoop < numFrames; frameLoop++)
-    {
-        memset(regenBuffer, 0, regenBufferSize);
-
-        drawSprite_16PixelsWide_static_IntoSpriteBuffer(playerSprite,
-                                                        height,
-                                                        regenBuffer);
-
-        convert1bppImageTo8bppCrtEffectImage(regenBuffer,
-                                             sprite8bppRunner,
-                                             width,
-                                             height,
-                                             CrtColor::CrtColor_Blue);
-
-        // move to next frame
-        sprite8bppRunner += destinationFrameSize; 
-    }
-
-    //save_png_8bpp(sprite8bpp, 
-    //              destinationWidth,
-    //              destinationHeight * (numFrames * 2),
-    //              g_destinationPath + "regenTileset.png");
-
-    saveSpritePlanar(sprite8bpp, destinationWidth / 8, (destinationHeight / 8) * numFrames * 2, "playerRegen1bpp");
-
-    delete [] regenBuffer;
-
-    return sprite8bpp;
+    oss << "const BackgroundDrawData " << backgroundDrawDataName << " = \n";
+    oss << "{\n";
+    oss << "    " << (dl_u16)backgroundDrawData->drawCommandCount << ",\n";
+    oss << "    " << backgroundDrawDataCommandsName << ",\n";
+    oss << "};\n";
+      
+    std::ofstream outFile(g_destinationPath + backgroundDrawDataName + ".c");
+    outFile << oss.str();  
 }
 
-void saveRegenLivesSprite(dl_u8* regenSprite)
+void saveBackgroundShape(std::ostringstream& oss, const ShapeDrawData& shapeDrawData, const char* shapeDrawDataName)
 {
-    const int numFrames = NUM_REGEN_FRAMES;
-    const int regenWidth = 16;
-    const int regenHeight = 16;
-    const int iconImageHeight = 8;
-    const int iconHeight = 7;
+    const ShapeSegment* shapeSegmentRunner = shapeDrawData.segments;
 
-    const int regenSpriteFrameSize = regenWidth * regenHeight;
-    const int regenIconFrameSize = regenWidth * iconImageHeight;
+    oss << "const ShapeSegment " << shapeDrawDataName << "Segments[" << (dl_u16)shapeDrawData.segmentCount << "] = \n";
+    oss << "{\n";
 
-    dl_u8* regenIconBuffer = new dl_u8[regenIconFrameSize * numFrames];
-    memset(regenIconBuffer, 0, regenIconFrameSize * numFrames);
-    dl_u8* regenIconBufferRunner = regenIconBuffer;
-
-    for (int frameLoop = 0; frameLoop < numFrames; frameLoop++)
+    for (int loop = 0; loop < shapeDrawData.segmentCount; loop++)
     {
-        memcpy(regenIconBufferRunner, regenSprite, regenIconFrameSize);
+        oss << "    { ";
+        oss << (dl_u16)shapeSegmentRunner->subpixelIncrement;
+        oss << ", ";
+        oss << (dl_u16)shapeSegmentRunner->pixelCount;
+        oss << ", ";
+        oss << (dl_u16)shapeSegmentRunner->orientation;
+        oss << " },\n";
 
-        regenSprite += regenSpriteFrameSize;
-        regenIconBufferRunner += regenIconFrameSize;
+        shapeSegmentRunner++;
     }
 
-//    save_png_8bpp(regenIconBuffer, 
-//                  regenWidth,
-//                  iconImageHeight * numFrames,
-//                  g_destinationPath + "playerLivesRegenTileset.png");
+    oss << "};\n";
+    oss << "\n";
 
-    saveSpritePlanar(regenIconBuffer, regenWidth / 8, (iconImageHeight / 8) * numFrames, "playerLivesRegen1bpp");
-
-    delete [] regenIconBuffer;
-}
-
-void saveSplatSprite(const dl_u8* splatSprite)
-{
-    const int numFrames = 2; // original + modified
-    const int width = 24;
-    const int height = 9;
-
-    dl_u8 destinationWidth = ((width + 7) / 8) * 8;
-    dl_u8 destinationHeight = ((height + 7) / 8) * 8;
-    dl_u16 destinationFrameSize = destinationWidth * destinationHeight;
-
-    dl_u16 bufferSize = destinationWidth * destinationHeight * numFrames;
-    dl_u8* sprite8bpp = new dl_u8[bufferSize];
-    memset(sprite8bpp, 0, bufferSize);
-
-    convert1bppImageTo8bppCrtEffectImage(splatSprite,
-                                         sprite8bpp,
-                                         width,
-                                         height,
-                                         CrtColor::CrtColor_Blue);
-
-    dl_u8* secondFrame = sprite8bpp + destinationFrameSize;
-
-    // write it again but on the next frame
-    convert1bppImageTo8bppCrtEffectImage(splatSprite,
-                                         secondFrame,
-                                         width,
-                                         height,
-                                         CrtColor::CrtColor_Blue);
-
-    // clear the top five rows
-    memset(secondFrame, 0, 24 * 5);
-
-    saveSpritePlanar(sprite8bpp, destinationWidth / 8, (destinationHeight / 8) * numFrames, "playerSplat1bpp");
-
-    delete [] sprite8bpp;
-}
-
-/*
-void OutputTile1bpp(std::ostringstream& oss, const dl_u8* tileData)
-{
-    oss << "    ";
-
-    dl_u32* tileDataRunner = (dl_u32*)tileData;
-
-    for (int row = 0; row < TILE_HEIGHT; row++)
-    {
-        dl_u8 destPixel = 0;
-
-        for (int column = 0; column < TILE_WIDTH; column++)
-        {
-            destPixel |= (tileData[column + (row * TILE_WIDTH)] ? 1 : 0) << (7 - column);
-        }
-
-        oss << WriteByteAsHex(destPixel) << ", ";
-
-        tileDataRunner++;
-    }
-
+    oss << "const ShapeDrawData " << shapeDrawDataName << " = \n";
+    oss << "{\n";
+    oss << "    " << (dl_u16)shapeDrawData.segmentCount << ",\n";
+    oss << "    " << shapeDrawDataName << "Segments,\n";
+    oss << "};\n";
     oss << "\n";
 }
-*/
 
-/*
-
-void saveSprite1bppClipped(const dl_u8* sprite, 
-                         dl_u8 width, 
-                         dl_u8 height, 
-                         dl_u8 clipHeight,
-                         dl_u8 numFrames, 
-                         const std::string& name)
+void saveBackgroundShapes(std::ostringstream& oss, const Resources& resources)
 {
-    dl_u8 spriteFrameSizeInBytes = (width / 8) * height;
+    saveBackgroundShape(oss, resources.shapeDrawData_00_Stalactite, "res_shapeDrawData_00_Stalactite");
+    saveBackgroundShape(oss, resources.shapeDrawData_01_WallGoingDown, "res_shapeDrawData_01_WallGoingDown");
+    saveBackgroundShape(oss, resources.shapeDrawData_07_WallPieceGoingUp, "res_shapeDrawData_07_WallPieceGoingUp");
+    saveBackgroundShape(oss, resources.shapeDrawData_02_LeftHandCornerPiece, "res_shapeDrawData_02_LeftHandCornerPiece");
+    saveBackgroundShape(oss, resources.shapeDrawData_08_CornerPieceGoingDownLeft, "res_shapeDrawData_08_CornerPieceGoingDownLeft");
+    saveBackgroundShape(oss, resources.shapeDrawData_03_TopRightHandCornerPiece, "res_shapeDrawData_03_TopRightHandCornerPiece");
+    saveBackgroundShape(oss, resources.shapeDrawData_04_TopRightHandCornerPiece2, "res_shapeDrawData_04_TopRightHandCornerPiece2");
+    saveBackgroundShape(oss, resources.shapeDrawData_05_BottomRightSideOfFloatingPlatforms, "res_shapeDrawData_05_BottomRightSideOfFloatingPlatforms");
+    saveBackgroundShape(oss, resources.shapeDrawData_14_HorizontalRopeStartGoingRight, "res_shapeDrawData_14_HorizontalRopeStartGoingRight");
+    saveBackgroundShape(oss, resources.shapeDrawData_15_HorizontalRopeEndGoingRight, "res_shapeDrawData_15_HorizontalRopeEndGoingRight");
+    saveBackgroundShape(oss, resources.shapeDrawData_17_BlankAreaGoingRight, "res_shapeDrawData_17_BlankAreaGoingRight");
+    saveBackgroundShape(oss, resources.shapeDrawData_18_BlankAreaGoingLeft, "res_shapeDrawData_18_BlankAreaGoingLeft");
+    saveBackgroundShape(oss, resources.shapeDrawData_19_BlankAreaGoingDownRight, "res_shapeDrawData_19_BlankAreaGoingDownRight");
+    saveBackgroundShape(oss, resources.shapeDrawData_0b_ShortLineGoingUp, "res_shapeDrawData_0b_ShortLineGoingUp");
+    saveBackgroundShape(oss, resources.shapeDrawData_0c_VeryShortRope, "res_shapeDrawData_0c_VeryShortRope");
+    saveBackgroundShape(oss, resources.shapeDrawData_0d_ShortRope, "res_shapeDrawData_0d_ShortRope");
+    saveBackgroundShape(oss, resources.shapeDrawData_0e_MidLengthRope, "res_shapeDrawData_0e_MidLengthRope");
+    saveBackgroundShape(oss, resources.shapeDrawData_0f_LongRope, "res_shapeDrawData_0f_LongRope");
+    saveBackgroundShape(oss, resources.shapeDrawData_10_VeryLongRope, "res_shapeDrawData_10_VeryLongRope");
+    saveBackgroundShape(oss, resources.shapeDrawData_11_SuperLongRope, "res_shapeDrawData_11_SuperLongRope");
+    saveBackgroundShape(oss, resources.shapeDrawData_12_ExcessivelyLongRope, "res_shapeDrawData_12_ExcessivelyLongRope");
+    saveBackgroundShape(oss, resources.shapeDrawData_13_RediculouslyLongRope, "res_shapeDrawData_13_RediculouslyLongRope");
+    saveBackgroundShape(oss, resources.shapeDrawData_PreRope_Maybe, "res_shapeDrawData_PreRope_Maybe");
+    saveBackgroundShape(oss, resources.shapeDrawData_PostRope_Maybe, "res_shapeDrawData_PostRope_Maybe");
 
-    dl_u8 destinationWidth = ((width + 7) / 8) * 8;
-    dl_u8 destinationHeight = ((clipHeight + 7) / 8) * 8;
-    dl_u16 destinationFrameSize = destinationWidth * destinationHeight;
 
-    dl_u16 bufferSize = destinationWidth * destinationHeight * numFrames;
-    dl_u8* sprite8bpp = new dl_u8[bufferSize];
-    memset(sprite8bpp, 0, bufferSize);
-    dl_u8* sprite8bppRunner = sprite8bpp;
+    oss << "const BackgroundShapeDrawData res_backgroundShapeDrawData =\n";
+    oss << "{\n";
+    oss << "    &res_shapeDrawData_00_Stalactite,\n";
+    oss << "    &res_shapeDrawData_01_WallGoingDown,\n";
+    oss << "    &res_shapeDrawData_07_WallPieceGoingUp,\n";
+    oss << "    &res_shapeDrawData_02_LeftHandCornerPiece,\n";
+    oss << "    &res_shapeDrawData_08_CornerPieceGoingDownLeft,\n";
+    oss << "    &res_shapeDrawData_03_TopRightHandCornerPiece,\n";
+    oss << "    &res_shapeDrawData_04_TopRightHandCornerPiece2,\n";
+    oss << "    &res_shapeDrawData_05_BottomRightSideOfFloatingPlatforms,\n";
+    oss << "    &res_shapeDrawData_14_HorizontalRopeStartGoingRight,\n";
+    oss << "    &res_shapeDrawData_15_HorizontalRopeEndGoingRight,\n";
+    oss << "    &res_shapeDrawData_17_BlankAreaGoingRight,\n";
+    oss << "    &res_shapeDrawData_18_BlankAreaGoingLeft,\n";
+    oss << "    &res_shapeDrawData_19_BlankAreaGoingDownRight,\n";
+    oss << "    &res_shapeDrawData_0b_ShortLineGoingUp,\n";
+    oss << "    &res_shapeDrawData_0c_VeryShortRope,\n";
+    oss << "    &res_shapeDrawData_0d_ShortRope,\n";
+    oss << "    &res_shapeDrawData_0e_MidLengthRope,\n";
+    oss << "    &res_shapeDrawData_0f_LongRope,\n";
+    oss << "    &res_shapeDrawData_10_VeryLongRope,\n";
+    oss << "    &res_shapeDrawData_11_SuperLongRope,\n";
+    oss << "    &res_shapeDrawData_12_ExcessivelyLongRope,\n";
+    oss << "    &res_shapeDrawData_13_RediculouslyLongRope,\n";
+    oss << "    &res_shapeDrawData_PreRope_Maybe,\n";
+    oss << "    &res_shapeDrawData_PostRope_Maybe,\n";
+    oss << "};\n";
+    oss << "\n";
 
 
-    for (int frameLoop = 0; frameLoop < numFrames; frameLoop++)
-    {
-        convert1bppImageTo8bppCrtEffectImage(sprite,
-                                             sprite8bppRunner,
-                                             width,
-                                             clipHeight,
-                                             CrtColor::CrtColor_Blue);
-
-        // move to next frame
-        sprite += spriteFrameSizeInBytes;
-        sprite8bppRunner += destinationFrameSize; 
-    }
-
-    saveSpritePlanar(sprite8bpp, destinationWidth / 8, (destinationHeight / 8) * numFrames, name.c_str());
-
-    delete [] sprite8bpp;
 }
-*/
 
 void saveString(const dl_u8* string, const char* name, std::ostringstream& oss)
 {
@@ -933,6 +740,10 @@ void saveResourcesHeader(Resources& resources)
 
     oss << "#include \"base_types.h\"\n";
     oss << "#include \"resource_types.h\"\n";
+    if (g_writeBackgroundDrawCommands)
+    {
+        oss << "#include \"background_types.h\"\n";
+    }
     oss << "\n";
 
     oss << "extern const PickupPosition res_roomPickupPositions[50];\n";
@@ -943,6 +754,13 @@ void saveResourcesHeader(Resources& resources)
 
     oss << "\n";
     oss << "extern const RoomResources res_roomResources[NUM_ROOMS_PLUS_TITLESCREN];\n";
+
+    if (g_writeBackgroundDrawCommands)
+    {
+        oss << "\n";
+        oss << "extern const BackgroundShapeDrawData res_backgroundShapeDrawData;\n";
+        oss << "extern const BackgroundDrawData* res_backgroundDrawData[NUM_ROOMS_PLUS_TITLESCREN];\n";
+    }
 
     oss << "\n";
     oss << "#endif\n";
@@ -957,6 +775,10 @@ void saveResourcesSource(Resources& resources)
 
     oss << "#include \"base_types.h\"\n";
     oss << "#include \"resource_types.h\"\n";
+    if (g_writeBackgroundDrawCommands)
+    {
+        oss << "#include \"background_types.h\"\n";
+    }
     oss << "\n";
 
     // pick up positions
@@ -1028,14 +850,35 @@ void saveResourcesSource(Resources& resources)
     oss << "0xff };\n";
     oss << "\n";
 
+    if (g_writeBackgroundDrawCommands)
+    {
+        for (int loop = 0; loop < NUM_ROOMS_PLUS_TITLESCREN; loop++)
+        {
+            oss << "extern const BackgroundDrawData " << roomNames[loop] << "_backgroundDrawData;\n";
+        }
+        oss << "\n";
+
+        oss << "const BackgroundDrawData* res_backgroundDrawData[" << NUM_ROOMS_PLUS_TITLESCREN << "] =\n";
+        oss << "{\n";
+        for (int loop = 0; loop < NUM_ROOMS_PLUS_TITLESCREN; loop++)
+        {
+            oss << "    &" << roomNames[loop] << "_backgroundDrawData,\n";
+        }
+        oss << "};\n";
+        oss << "\n";
+    }
+
     for (int loop = 0; loop < NUM_ROOMS_PLUS_TITLESCREN; loop++)
     {
         oss << "extern const dl_u8 " << roomNames[loop] << "_tileMap[32 * 24];\n";
-
-        oss << "\n";
     }
     oss << "\n";
 
+    if (g_writeBackgroundDrawCommands)
+    {
+        oss << "extern const BackgroundDrawData getReadyScreen_backgroundDrawData;\n";
+        oss << "\n";
+    }
 
     for (int loop = 0; loop < NUM_ROOMS_PLUS_TITLESCREN; loop++)
     {
@@ -1115,18 +958,15 @@ void saveResourcesSource(Resources& resources)
         }
     }
 
+
     oss << "};\n";
     oss << "\n";
 
-    //oss << "    roomPickupPositions,            // 50 items\n";
-    //oss << "    keyPickUpDoorIndexes,           // 20 items\n";
-    //oss << "    keyPickUpDoorIndexesHardMode,   // 20 items\n";
-    //oss << "    offsetsToDoorsAlreadyActivated, // 16 items\n";
-    //oss << "    roomsWithBouncingBall,          // 10 items\n";
-    //
-    //oss << "\n";
-    //
-	//oss << "};\n\n";
+
+    if (g_writeBackgroundDrawCommands)
+    {
+        saveBackgroundShapes(oss, resources);
+    }
 
     std::ofstream outFile(g_destinationPath + "resources.c");
     outFile << oss.str();
@@ -1149,19 +989,37 @@ void createFolder(std::string& folder)
     }
 }
 
-int main()
+// Run from a port's folder: reads downland.rom there and writes everything into generated\,
+// which it clears first.
+//
+//   DLExporter [--background-draw-commands]
+int main(int argumentCount, char* arguments[])
 {
+    for (int loop = 1; loop < argumentCount; loop++)
+    {
+        std::string argument = arguments[loop];
+
+        if (argument == "--background-draw-commands")
+        {
+            g_writeBackgroundDrawCommands = true;
+        }
+        else
+        {
+            std::cout << "unknown option: " << argument << "\n";
+            std::cout << "usage: DLExporter [--background-draw-commands]\n";
+            return 1;
+        }
+    }
+
     Resources resources;
 
-    //std::filesystem::path cwd = std::filesystem::current_path();
+    createFolder(g_destinationPath);
 
-    createFolder(g_destinationPath); 
+    std::cout << "**** DLExporter START\n";
 
-    std::cout << "**** DLExporter Master System START\n";
+    auto downlandRom = load_binary_file("downland.rom");
 
-    auto downland_rom = load_binary_file("downland.rom");
-
-    ResourceLoaderBuffer_Init(downland_rom.data(), DOWNLAND_ROM_SIZE, &resources);
+    ResourceLoaderBuffer_Init(downlandRom.data(), DOWNLAND_ROM_SIZE, &resources);
 
     dl_u8 background[FRAMEBUFFER_PITCH * FRAMEBUFFER_HEIGHT];
     dl_u8 background8bpp[FRAMEBUFFER_WIDTH * FRAMEBUFFER_HEIGHT];
@@ -1171,9 +1029,9 @@ int main()
 
     for (int loop = 0; loop < NUM_ROOMS_PLUS_TITLESCREN; loop++)
     {
-        drawBackground(&resources.roomResources[loop].backgroundDrawData, 
-				       &resources,
-				       background);
+        drawBackground(&resources.roomResources[loop].backgroundDrawData,
+                       &resources,
+                       background);
 
         convert1bppImageTo8bppCrtEffectImage(background,
                                              background8bpp,
@@ -1186,33 +1044,23 @@ int main()
         buildTileMap(background8bpp, tileMap, tileSet);
 
         tileMaps.push_back(tileMap);
+
+        if (g_writeBackgroundDrawCommands)
+        {
+            saveBackgroundDrawData(&resources.roomResources[loop].backgroundDrawData, loop);
+        }
+    }
+
+    if (g_writeBackgroundDrawCommands)
+    {
+        // the get ready screen uses the title screen's background
+        saveBackgroundDrawData(&resources.roomResources[TITLESCREEN_ROOM_INDEX].backgroundDrawData, GET_READY_ROOM_INDEX);
     }
 
     saveCharacterFont(resources.characterFont);
 
-
-    saveDrop(resources.sprites_drops, "drop1bpp");   
-    /*
-	saveSprite1bpp(resources.sprites_player, PLAYER_SPRITE_WIDTH, PLAYER_SPRITE_ROWS, PLAYER_SPRITE_COUNT, "player1bpp");
-	saveSprite1bpp(resources.sprites_bouncyBall, BALL_SPRITE_WIDTH, BALL_SPRITE_ROWS, BALL_SPRITE_COUNT, "ball1bpp");
-	saveSprite1bpp(resources.sprites_bird, BIRD_SPRITE_WIDTH, BIRD_SPRITE_ROWS, BIRD_SPRITE_COUNT, "bird1bpp");
-	saveSprite1bpp(resources.sprite_key, PICKUPS_NUM_SPRITE_WIDTH, PICKUPS_NUM_SPRITE_ROWS, 1, "key1bpp");
-	saveSprite1bpp(resources.sprite_diamond, PICKUPS_NUM_SPRITE_WIDTH, PICKUPS_NUM_SPRITE_ROWS, 1, "diamond1bpp");
-	saveSprite1bpp(resources.sprite_moneyBag, PICKUPS_NUM_SPRITE_WIDTH, PICKUPS_NUM_SPRITE_ROWS, 1, "moneyBag1bpp");
-	saveSprite1bpp(resources.sprite_door, DOOR_SPRITE_WIDTH, DOOR_SPRITE_ROWS, 1, "door1bpp");
-    */
+    saveDrop(resources.sprites_drops, "drop1bpp");
     saveCursor();
-    /*
-    dl_u8* regenSprite = saveRegenSprite(resources.sprites_player);
-
-    saveRegenLivesSprite(regenSprite);
-
-    delete [] regenSprite;
-
-
-    saveSplatSprite(resources.sprite_playerSplat);
-    saveSprite1bppClipped(resources.sprites_player, PLAYER_SPRITE_WIDTH, PLAYER_SPRITE_ROWS, PLAYERICON_NUM_SPRITE_ROWS, PLAYER_SPRITE_COUNT, "playerLives1bpp");
-    */
 
     saveTileSet(tileSet);
 
@@ -1224,5 +1072,7 @@ int main()
     saveResourcesHeader(resources);
     saveResourcesSource(resources);
 
-    std::cout << "**** DLExporter Master System END\n";
+    std::cout << "**** DLExporter END\n";
+
+    return 0;
 }

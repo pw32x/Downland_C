@@ -1,7 +1,6 @@
 @echo off
 setlocal
-rem Builds the TI-99/4A cartridge into out\ (out\downland8.bin). Extra arguments go to make,
-rem e.g. build.bat clean or build.bat -j4.
+rem Builds the TI-99/4A cartridge into out\ (out\downland8.bin).
 rem
 rem Environment variable (see readme.MD):
 rem   TI99_TOOLS   required   the folder holding tms9900-gcc\ (and classic99\, for run.bat)
@@ -25,7 +24,7 @@ rem make wants forward slashes in the tool paths
 set "TI99_TOOLS_FOR_MAKE=%TI99_TOOLS:\=/%"
 
 pushd "%~dp0.."
-make -f build/Makefile "TI99_TOOLS=%TI99_TOOLS_FOR_MAKE%" %*
+make -f build/Makefile "TI99_TOOLS=%TI99_TOOLS_FOR_MAKE%"
 set "RESULT=%ERRORLEVEL%"
 popd
 exit /b %RESULT%

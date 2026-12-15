@@ -1,3 +1,3 @@
 @echo off
-call "%~dp0build.bat" clean
-call "%~dp0build.bat" -j4
+call "%~dp0clean.bat"
+call "%~dp0build.bat"

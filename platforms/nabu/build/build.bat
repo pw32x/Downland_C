@@ -1,6 +1,6 @@
 @echo off
 setlocal
-rem Builds the platform into out\ (out\Downland.nabu).  Extra arguments go to make, e.g. build.bat PROGNAME=my_game
+rem Builds the platform into out\ (out\Downland.nabu).
 rem
 rem Environment variable (see readme.MD):
 rem   NABU_COMPILER   required   the z88dk folder (holds bin\ and lib\)
@@ -25,7 +25,7 @@ if errorlevel 1 (
     exit /b 1
 )
 
-make -f build/Makefile %*
+make -f build/Makefile
 set "RESULT=%ERRORLEVEL%"
 popd
 exit /b %RESULT%

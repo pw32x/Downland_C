@@ -18,10 +18,7 @@ You will need:
 Instructions:
 
 - set the TI99_TOOLS environment variable to the folder holding the tms9900-gcc and classic99 folders (ie C:\development\ti99)
-- build and run the DLExporter solution in tools\DLExporter which will generate assets in the \generated folder
-- build the png2c solution in tools\png2c
-- run the convertToC.bat in the \res folder to generate the sprites in the \generated folder
-- run build\build.bat
+- run build\build_gen.bat to generate the assets and build the game
 - downland8.bin will be in the out folder
 
 ## RUNNING THE GAME

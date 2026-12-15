@@ -51,8 +51,6 @@ static unsigned char VDPReg[2] = { 0x02, 0xa0 };
 volatile unsigned int KeysStatus;
 volatile unsigned int PreviousKeysStatus;
 
-unsigned char msx_page2Bank;
-
 static unsigned char SpriteTable[MAXSPRITES * 4];
 static unsigned char SpriteNextFree;
 
@@ -70,12 +68,6 @@ void msx_frameInterrupt(void)
 {
 	frameHasStarted = 1;
 	msx_playSoundFrame();
-}
-
-void msx_mapBank(unsigned char bank)
-{
-	msx_page2Bank = bank;
-	*(volatile unsigned char*)0x7000 = bank; /* ASCII16: select the bank shown at $8000-$BFFF */
 }
 
 void SG_VDPturnOnFeature(unsigned int feature)

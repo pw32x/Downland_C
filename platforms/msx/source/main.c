@@ -15,33 +15,11 @@
 #include "bird.h"
 #include "drops_manager.h"
 #include "resources.h"
-#include "../generated/bank8/sprites.h"
-#include "../generated/bank8/strings.h"
-
-const dl_u8 roomToBankIndex[] = 
-{
-    2, // chambers 0 to 9
-    2,
-    3,
-    3,
-    4,
-    4,
-    5,
-    5,
-    6,
-    6,
-    7,  // title screen
-	2,  // transition screen. it doesn't matter what the bank is.
-	2,  // wipe transition screen. it doesn't matter what the bank is.
-	7   // get ready screen
-};
-
-#define SPRITE_BANK_NUMBER 8
+#include "../generated/sprites.h"
+#include "../generated/strings.h"
 
 dl_u8 g_regenSpriteIndex;
 #define REGEN_NUM_FRAMES 4
-
-extern const dl_u8 getReadyScreen_cleanBackground[6144];
 
 //dl_u8 tileMapBuffer[32 * 16];
 
@@ -249,11 +227,8 @@ void drawTileText(const dl_u8* text, dl_u16 xyLocation)
 void chamber_draw(dl_u8 roomNumber)
 {
 	const SMSBackgroundData* backgroundData = (const SMSBackgroundData*)res_roomResources[roomNumber].backgroundDrawData;
-	gameData_cleanBackground = (dl_u8*)backgroundData->cleanBackground;
+	cleanBackground_setTileMap(backgroundData->tileMap);
 	SG_loadTileMap(0, 0, backgroundData->tileMap, 32 * 24);
-
-	SG_saveROMBank();
-	SG_mapROMBank(SPRITE_BANK_NUMBER);
 
 	if (!gameData_currentPlayerData->playerNumber)
 		drawTileText(res_string_pl1, PLAYERLIVES_TEXT_DRAW_LOCATION);
@@ -261,8 +236,6 @@ void chamber_draw(dl_u8 roomNumber)
 		drawTileText(res_string_pl2, PLAYERLIVES_TEXT_DRAW_LOCATION);
 
 	drawTileText(res_string_chamber, CHAMBER_TEXT_DRAW_LOCATION);
-
-	SG_restoreROMBank();
 
 	gameData_string_roomNumber[0] = roomNumber;
 	drawTileText(gameData_string_roomNumber, CHAMBER_NUMBER_TEXT_DRAW_LOCATION);
@@ -280,27 +253,19 @@ void get_ready_room_draw(dl_u8 roomNumber)
 	(void)roomNumber;
 
 	const SMSBackgroundData* backgroundData = (const SMSBackgroundData*)res_roomResources[TITLESCREEN_ROOM_INDEX].backgroundDrawData;
-	gameData_cleanBackground = (dl_u8*)getReadyScreen_cleanBackground;
+	cleanBackground_setTileMap(backgroundData->tileMap); // the player isn't in this room, so the title's terrain will do
 	SG_loadTileMap(0, 0, backgroundData->tileMap, 32 * 24);
 
 	// get ready text
-	SG_saveROMBank();
-	SG_mapROMBank(SPRITE_BANK_NUMBER);
-
 	const dl_u8* getReadyString = gameData_currentPlayerData->playerNumber == PLAYER_ONE ? res_string_getReadyPlayerOne : res_string_getReadyPlayerTwo;
 	drawTileText(getReadyString, 0x0b66);
-
-	SG_restoreROMBank();
 }
 
 void titleScreen_draw(dl_u8 roomNumber)
 {
 	const SMSBackgroundData* backgroundData = (const SMSBackgroundData*)res_roomResources[roomNumber].backgroundDrawData;
-	gameData_cleanBackground = (dl_u8*)backgroundData->cleanBackground;
+	cleanBackground_setTileMap(backgroundData->tileMap);
 	SG_loadTileMap(0, 0, backgroundData->tileMap, 32 * 24);
-
-	SG_saveROMBank();
-	SG_mapROMBank(SPRITE_BANK_NUMBER);
 
 	drawTileText(res_string_downland, 0x03c9 + 64); // 0x07c9 original coco mem location
 	drawTileText(res_string_writtenBy, 0x050a); // 0x090A original coco mem location
@@ -321,8 +286,6 @@ void titleScreen_draw(dl_u8 roomNumber)
 	drawTileText(gameData_playerData[PLAYER_TWO].scoreString, TITLESCREEN_PLAYERTWO_SCORE_LOCATION);
 
 	drawTileText(gameData_string_highScore, TITLESCREEN_HIGHSCORE_LOCATION);
-
-	SG_restoreROMBank();
 }
 
 void updateScore(void)
@@ -624,8 +587,6 @@ void main(void)
 
 	setupTileColors();
 
-	SG_mapROMBank(SPRITE_BANK_NUMBER);
-
 	// load tiles for background
 	load16x8SpriteTiles(ball1bpp, 0, 4); // 4 tiles x 8 bytes
 	load16x8SpriteTiles(bird1bpp, BIRD_TILE_INDEX, 4); // 4 tiles x 8 bytes
@@ -810,8 +771,6 @@ void transition_init(const Room* targetRoom)
 	SG_finalizeSprites();
 	SG_copySpritestoSAT();
 
-	SG_mapROMBank(roomToBankIndex[gameData_transitionRoomNumber]);
-
 	// init the clean background with the target room. 
 	// it'll be revealed at the end of the transition.
 	targetRoom->draw(gameData_transitionRoomNumber);
@@ -846,8 +805,6 @@ void wipe_transition_init(const Room* targetRoom)
 	SG_initSprites();
 	SG_finalizeSprites();
 	SG_copySpritestoSAT();
-
-	SG_mapROMBank(roomToBankIndex[gameData_transitionRoomNumber]);
 
 	// setup screen transition
 	gameData_transitionInitialDelay = INITIAL_TRANSITION_DELAY;

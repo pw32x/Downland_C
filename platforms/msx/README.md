@@ -26,7 +26,7 @@ Instructions:
 
 ## RUNNING THE GAME
 
-The game is a 256KB cartridge using the ASCII16 mapper. It has only been tested in emulator.
+The game is a plain 32KB cartridge. It has only been tested in emulator.
 
 Emulation
 - You'll need the openMSX emulator (https://openmsx.org/). Its free C-BIOS machines are enough.
@@ -34,7 +34,7 @@ Emulation
 
 Hardware
 - You'll need 16KB of RAM minimum.
-- load Downland_msx.rom as an ASCII16 cartridge
+- load Downland_msx.rom
 
 ## CONTROLS
 

@@ -1,40 +1,41 @@
 #!/usr/bin/env python3
-"""Converts the Intel hex file produced by SDCC into an MSX ASCII16 cartridge ROM.
+"""Converts the Intel hex file produced by SDCC into a plain 32KB MSX cartridge ROM.
 
-Memory layout produced by the linker (see build/Makefile):
-    $4000-$7FFF   the always visible code, written to ROM bank 0
-    $8000-$BFFF   switchable data. Like devkitSMS' ihx2sms, every time the hex
-                  file starts writing at exactly $8000 a new ROM bank is started.
-                  The first one becomes bank FIRST_BANK (2), the next one 3 and so
-                  on, which is what the game's SG_mapROMBank() calls expect.
-                  Bank 1 is left empty.
+The linker places the cartridge header at $4000 and the code and data after it,
+up to $BFFF (see build/Makefile). The ROM file is those 32KB, unused bytes $FF.
 
 usage: ihx2msx.py input.ihx output.rom
 """
 
 import sys
 
-BANK_SIZE = 0x4000
-FIRST_BANK = 2
+CARTRIDGE_START = 0x4000
+CARTRIDGE_END = 0xC000
+CARTRIDGE_SIZE = CARTRIDGE_END - CARTRIDGE_START
+EMPTY_BYTE = 0xFF
+DATA_RECORD = 0
+END_OF_FILE_RECORD = 1
 
 
 def parse_ihx(path):
     records = []
-    with open(path) as f:
-        for number, line in enumerate(f, 1):
+    with open(path) as hexFile:
+        for lineNumber, line in enumerate(hexFile, 1):
             line = line.strip()
             if not line:
                 continue
             if not line.startswith(":"):
-                raise ValueError(f"{path}:{number}: not an Intel hex record")
-            raw = bytes.fromhex(line[1:])
-            length, address, kind = raw[0], (raw[1] << 8) | raw[2], raw[3]
-            data = raw[4:4 + length]
-            if (sum(raw) & 0xFF) != 0:
-                raise ValueError(f"{path}:{number}: bad checksum")
-            if kind == 0:
+                raise ValueError(f"{path}:{lineNumber}: not an Intel hex record")
+            recordBytes = bytes.fromhex(line[1:])
+            length = recordBytes[0]
+            address = (recordBytes[1] << 8) | recordBytes[2]
+            recordType = recordBytes[3]
+            data = recordBytes[4:4 + length]
+            if (sum(recordBytes) & 0xFF) != 0:
+                raise ValueError(f"{path}:{lineNumber}: bad checksum")
+            if recordType == DATA_RECORD:
                 records.append((address, data))
-            elif kind == 1:
+            elif recordType == END_OF_FILE_RECORD:
                 break
     return records
 
@@ -44,49 +45,25 @@ def main():
         print(__doc__)
         return 1
 
-    records = parse_ihx(sys.argv[1])
+    rom = bytearray([EMPTY_BYTE] * CARTRIDGE_SIZE)
+    usedBytes = 0
 
-    bank0 = bytearray(b"\xff" * BANK_SIZE)
-    banks = []
-    current = None
-
-    for address, data in records:
+    for address, data in parse_ihx(sys.argv[1]):
         end = address + len(data)
-
-        if 0x4000 <= address and end <= 0x8000:
-            bank0[address - 0x4000:end - 0x4000] = data
-        elif 0x8000 <= address and end <= 0xC000:
-            if address == 0x8000:
-                current = bytearray(b"\xff" * BANK_SIZE)
-                banks.append(current)
-            if current is None:
-                raise ValueError(f"data at {address:#06x} before any bank started at 0x8000")
-            current[address - 0x8000:end - 0x8000] = data
-        else:
+        if address < CARTRIDGE_START or end > CARTRIDGE_END:
             raise ValueError(
                 f"data at {address:#06x}-{end - 1:#06x} is outside the cartridge "
-                f"(code must fit in $4000-$7FFF, banks in $8000-$BFFF)")
-
-    total = FIRST_BANK + len(banks)
-    size = 1
-    while size < total:
-        size *= 2  # power of two number of banks, as emulators and flash carts expect
-
-    rom = bytearray(b"\xff" * (size * BANK_SIZE))
-    rom[0:BANK_SIZE] = bank0
-    for i, bank in enumerate(banks):
-        offset = (FIRST_BANK + i) * BANK_SIZE
-        rom[offset:offset + BANK_SIZE] = bank
+                f"(everything must fit in $4000-$BFFF)")
+        rom[address - CARTRIDGE_START:end - CARTRIDGE_START] = data
+        usedBytes += len(data)
 
     if rom[0:2] != b"AB":
         raise ValueError("ROM does not start with the MSX 'AB' cartridge header")
 
-    with open(sys.argv[2], "wb") as f:
-        f.write(rom)
+    with open(sys.argv[2], "wb") as romFile:
+        romFile.write(rom)
 
-    used = sum(1 for b in bank0 if b != 0xFF)
-    print(f"{sys.argv[2]}: {len(rom)} bytes, {size} banks of 16KB "
-          f"({len(banks)} data banks starting at bank {FIRST_BANK}), code uses about {used} of 16384 bytes")
+    print(f"{sys.argv[2]}: {len(rom)} bytes, {usedBytes} used, {CARTRIDGE_SIZE - usedBytes} free")
     return 0
 
 

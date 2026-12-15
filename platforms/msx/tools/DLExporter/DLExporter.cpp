@@ -44,39 +44,6 @@ void dl_memcpy(void* destination, const void* source, dl_u16 count)
    
 }
 
-const char* bankFolderNames[] = 
-{
-    "bank8",
-    "bank2",
-    "bank3",
-    "bank4",
-    "bank5",
-    "bank6",
-    "bank7",
-};
-
-int bankFolderNameCount = sizeof(bankFolderNames) / sizeof(bankFolderNames[0]);
-
-#define SPRITES_FOLDER_INDEX  0
-
-const dl_u8 roomToBankFolderNameIndex[] = 
-{
-    1, // chambers 0 to 9
-    1,
-    2,
-    2,
-    3,
-    3,
-    4,
-    4,
-    5,
-    5,
-    6,  // title screen
-    12, // transition
-    1,  // wipe transition
-    6   // get ready screen
-};
-
 #define TILE_WIDTH 8
 #define TILE_HEIGHT 8
 #define TILE_SIZE (TILE_WIDTH * TILE_HEIGHT)
@@ -366,11 +333,7 @@ void saveTileMapSource(const std::vector<TileMap>& tileMaps)
         oss << "};\n";
         oss << "\n";
 
-        std::string bankFolder = g_destinationPath;
-        bankFolder += bankFolderNames[roomToBankFolderNameIndex[counter]];
-        bankFolder += "\\";
-
-        std::ofstream outFile(bankFolder + roomNames[counter] + "_tileMap.c");
+        std::ofstream outFile(g_destinationPath + roomNames[counter] + "_tileMap.c");
         outFile << oss.str();
 
         counter++;
@@ -445,11 +408,7 @@ void saveSpritePlanar(const dl_u8* spriteData, dl_u8 tileWidth, dl_u8 tileHeight
 
 	oss << "};\n\n";
 
-    std::string bankFolder = g_destinationPath;
-    bankFolder += bankFolderNames[SPRITES_FOLDER_INDEX];
-    bankFolder += "\\";
-
-    std::ofstream outFile(bankFolder + name + ".c");
+    std::ofstream outFile(g_destinationPath + name + ".c");
     outFile << oss.str();
 }
 
@@ -483,11 +442,7 @@ void saveCharacterFont(const dl_u8* characterFont)
 
 	oss << "};\n\n";
 
-    std::string bankFolder = g_destinationPath;
-    bankFolder += bankFolderNames[SPRITES_FOLDER_INDEX];
-    bankFolder += "\\";
-
-    std::ofstream outFile(bankFolder + "characterFont1bpp.c");
+    std::ofstream outFile(g_destinationPath + "characterFont1bpp.c");
     outFile << oss.str();
 }
 
@@ -557,11 +512,7 @@ void saveSprite1bpp(const dl_u8* sprite,
 
 	oss << "};\n\n";
 
-    std::string bankFolder = g_destinationPath;
-    bankFolder += bankFolderNames[SPRITES_FOLDER_INDEX];
-    bankFolder += "\\";
-
-    std::ofstream outFile(bankFolder + name + ".c");
+    std::ofstream outFile(g_destinationPath + name + ".c");
     outFile << oss.str();
 }
 
@@ -589,11 +540,7 @@ void saveDrop(const dl_u8* dropSprite,
 
 	oss << "};\n\n";
 
-    std::string bankFolder = g_destinationPath;
-    bankFolder += bankFolderNames[SPRITES_FOLDER_INDEX];
-    bankFolder += "\\";
-
-    std::ofstream outFile(bankFolder + name + ".c");
+    std::ofstream outFile(g_destinationPath + name + ".c");
     outFile << oss.str();
 }
 
@@ -816,89 +763,22 @@ void saveSprite1bppClipped(const dl_u8* sprite,
 }
 */
 
-void saveCleanBackground(const dl_u8* cleanBackground, dl_u8 backgroundIndex)
-{
-    std::ostringstream oss;
-
-    std::string cleanBackgroundName = roomNames[backgroundIndex];
-    cleanBackgroundName += "_cleanBackground";
-
-    oss << "#include \"base_types.h\"\n";
-    oss << "\n";
-
-    dl_u16 backgroundSize = FRAMEBUFFER_PITCH * FRAMEBUFFER_HEIGHT;
-
-    const dl_u8* cleanBackgroundRunner = cleanBackground;
-
-    oss << "const dl_u8 " << cleanBackgroundName << "[" << backgroundSize << "] = \n";
-    oss << "{\n";
-
-    for (int loopy = 0; loopy < FRAMEBUFFER_HEIGHT; loopy++)
-    {
-        oss << "    ";
-
-        for (int loopx = 0; loopx < FRAMEBUFFER_PITCH; loopx++)
-        {
-            oss << (dl_u16)(*cleanBackgroundRunner) << ", ";
-            cleanBackgroundRunner++;
-        }
-
-        oss << "\n";
-    }
-
-    oss << "};\n";
-    oss << "\n";
-    oss << "\n";
-
-    oss << "// Map: \n";
-    cleanBackgroundRunner = cleanBackground;
-    for (int loopy = 0; loopy < FRAMEBUFFER_HEIGHT; loopy++)
-    {
-        oss << "// ";
-
-        for (int loopx = 0; loopx < FRAMEBUFFER_PITCH; loopx++)
-        {
-            oss << std::bitset<8>(*cleanBackgroundRunner);
-            cleanBackgroundRunner++;
-        }
-
-        oss << "\n";
-    }
-      
-    std::string bankFolder = g_destinationPath;
-    bankFolder += bankFolderNames[roomToBankFolderNameIndex[backgroundIndex]];
-    bankFolder += "\\";
-
-    std::ofstream outFile(bankFolder + cleanBackgroundName + ".c");
-    outFile << oss.str();        
-}
-
 void saveSMSBackgroundData(dl_u8 backgroundIndex)
 {
     std::ostringstream oss;
-
-    std::string cleanBackgroundName = roomNames[backgroundIndex];
-    cleanBackgroundName += "_cleanBackground";
 
     oss << "#include \"base_types.h\"\n";
     oss << "#include \"custom_background_types.h\"\n";
     oss << "\n";
 
-    oss << "extern const dl_u8 " << roomNames[backgroundIndex] << "_cleanBackground[" << FRAMEBUFFER_PITCH * FRAMEBUFFER_HEIGHT << "];\n";
     oss << "extern const dl_u8 " << roomNames[backgroundIndex] << "_tileMap[32 * 24];\n";
 
     oss << "const SMSBackgroundData " << roomNames[backgroundIndex] << "_customBackgroundData = "
         << "{ " 
-        << roomNames[backgroundIndex] << "_cleanBackground"
-        << ", "
         << roomNames[backgroundIndex] << "_tileMap"
         << " };\n";
 
-    std::string bankFolder = g_destinationPath;
-    bankFolder += bankFolderNames[roomToBankFolderNameIndex[backgroundIndex]];
-    bankFolder += "\\";
-
-    std::ofstream outFile(bankFolder + roomNames[backgroundIndex] + "_backgroundData.c");
+    std::ofstream outFile(g_destinationPath + roomNames[backgroundIndex] + "_backgroundData.c");
     outFile << oss.str();   
 }
 
@@ -987,11 +867,7 @@ void saveTileSet(std::vector<Tile>& tileSet)
 
 	oss << "};\n\n";
 
-    std::string bankFolder = g_destinationPath;
-    bankFolder += bankFolderNames[SPRITES_FOLDER_INDEX];
-    bankFolder += "\\";
-
-    std::ofstream outFile(bankFolder + outputTileDataName + ".c");
+    std::ofstream outFile(g_destinationPath + outputTileDataName + ".c");
     outFile << oss.str();
 }
 
@@ -1030,11 +906,7 @@ void saveStringsHeader(Resources& resources)
     oss << "\n";
     oss << "#endif\n";
 
-    std::string bankFolder = g_destinationPath;
-    bankFolder += bankFolderNames[SPRITES_FOLDER_INDEX];
-    bankFolder += "\\";
-
-    std::ofstream outFile(bankFolder + "strings.h");
+    std::ofstream outFile(g_destinationPath + "strings.h");
     outFile << oss.str();
 }
 
@@ -1066,11 +938,7 @@ void saveStringsSource(Resources& resources)
     oss << "\n";
     oss << "\n";
 
-    std::string bankFolder = g_destinationPath;
-    bankFolder += bankFolderNames[SPRITES_FOLDER_INDEX];
-    bankFolder += "\\";
-
-    std::ofstream outFile(bankFolder + "strings.c");
+    std::ofstream outFile(g_destinationPath + "strings.c");
     outFile << oss.str();
 }
 
@@ -1183,7 +1051,6 @@ void saveResourcesSource(Resources& resources)
 
     for (int loop = 0; loop < NUM_ROOMS_PLUS_TITLESCREN; loop++)
     {
-        oss << "extern const dl_u8 " << roomNames[loop] << "_cleanBackground[" << FRAMEBUFFER_PITCH * FRAMEBUFFER_HEIGHT << "];\n";
         oss << "extern const dl_u8 " << roomNames[loop] << "_tileMap[32 * 24];\n";
         oss << "extern const SMSBackgroundData " << roomNames[loop] << "_customBackgroundData;\n";
 
@@ -1191,8 +1058,6 @@ void saveResourcesSource(Resources& resources)
     }
     oss << "\n";
 
-    oss << "extern const dl_u8 getReadyScreen_cleanBackground[" << FRAMEBUFFER_PITCH * FRAMEBUFFER_HEIGHT << "];\n";
-    oss << "\n";
 
     for (int loop = 0; loop < NUM_ROOMS_PLUS_TITLESCREN; loop++)
     {
@@ -1314,13 +1179,6 @@ int main()
 
     createFolder(g_destinationPath); 
 
-    for (int loop = 0; loop < bankFolderNameCount; loop++)
-    {
-        std::string path = g_destinationPath;
-        path += bankFolderNames[loop];
-        createFolder(path); 
-    }
-
     std::cout << "**** DLExporter Master System START\n";
 
     auto downland_rom = load_binary_file("downland.rom");
@@ -1345,26 +1203,6 @@ int main()
                                              FRAMEBUFFER_HEIGHT,
                                              CrtColor_Blue);
 
-        if (loop == TITLESCREEN_ROOM_INDEX)
-        {
-	        // title screen text
-	        drawText(resources.text_downland, resources.characterFont, background, 0x03c9); // 0x07c9 original coco mem location
-	        drawText(resources.text_writtenBy, resources.characterFont, background, 0x050a); // 0x090A original coco mem location
-	        drawText(resources.text_michaelAichlmayer, resources.characterFont, background, 0x647); // 0x0A47 original coco mem location
-	        drawText(resources.text_copyright1983, resources.characterFont, background, 0x789); // 0x0B89 original coco mem location
-	        drawText(resources.text_spectralAssociates, resources.characterFont, background, 0x8c6); // 0x0CC6 original coco mem location
-	        drawText(resources.text_licensedTo, resources.characterFont, background, 0xa0a); // 0x0E0A original coco mem location
-	        drawText(resources.text_tandyCorporation, resources.characterFont, background, 0xb47); // 0x0F47 original coco mem location
-	        drawText(resources.text_allRightsReserved, resources.characterFont, background, 0xc86); // 0x1086 original coco mem location
-	        drawText(resources.text_onePlayer, resources.characterFont, background, 0xf05); // 0x1305 original coco mem location
-	        drawText(resources.text_twoPlayer, resources.characterFont, background, 0xf11); // 0x1311 original coco mem location
-	        drawText(resources.text_highScore, resources.characterFont, background, 0x118b); // 0x158B original coco mem location
-	        drawText(resources.text_playerOne, resources.characterFont, background, 0x1406); // 0x1806 original coco mem location
-	        drawText(resources.text_playerTwo, resources.characterFont, background, 0x1546); // 0x1946 original coco mem location
-        }
-
-        saveCleanBackground(background, loop);
-
         TileMap tileMap;
 
         buildTileMap(background8bpp, tileMap, tileSet);
@@ -1373,15 +1211,6 @@ int main()
 
         tileMaps.push_back(tileMap);
     }
-
-    // get ready screen
-    drawBackground(&resources.roomResources[TITLESCREEN_ROOM_INDEX].backgroundDrawData, 
-				   &resources,
-				   background);
-
-	drawText(resources.text_getReadyPlayerOne, resources.characterFont, background, 0x0b66);
-
-    saveCleanBackground(background, GET_READY_ROOM_INDEX);
 
     saveCharacterFont(resources.characterFont);
 

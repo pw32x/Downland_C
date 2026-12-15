@@ -1,12 +1,11 @@
 ;--------------------------------------------------------------------------
-;  crt0_msx.s - startup code for a 16KB+ASCII16 MSX1 cartridge.
+;  crt0_msx.s - startup code for a 32KB MSX1 cartridge.
 ;
 ;  Based on the generic SDCC Z80 crt0 (Michael Hope, GPL with the SDCC linking
 ;  exception) and the devkitSMS crt0_sg.s (sverx).
 ;
 ;  Memory map:
-;    $4000-$7FFF  ROM bank 0: this header and all of the code
-;    $8000-$BFFF  switchable ROM bank (ASCII16 mapper, register at $7000)
+;    $4000-$BFFF  ROM: this header, then the code and data
 ;    $C000-$DFFF  RAM: variables
 ;    $E000-$E100  RAM: the interrupt mode 2 table (257 bytes, all $E1)
 ;    $E1E1-$E1E3  RAM: a jump to frame_interrupt, where the table sends the CPU
@@ -84,12 +83,8 @@ init:
 	call 0x0024         ; ENASLT: select the slot for page 2
 	di                  ; ENASLT leaves interrupts off, but make sure (they are turned on once the frame interrupt is set up)
 
-	;; ASCII16 mapper: bank 0 at $4000 and $8000
-	xor a,a
-	ld (#0x6000),a
-	ld (#0x7000),a
-
 	;; clear the RAM used by uninitialized statics
+	xor a,a
 	ld hl,#0xC000
 	ld (hl),a
 	ld de,#0xC001

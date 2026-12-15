@@ -59,17 +59,6 @@ void msx_frameInterrupt(void);
 // interrupt calls it at the start of every frame
 void msx_playSoundFrame(void);
 
-/* ROM bank switching. The cartridge uses the ASCII16 mapper: the page at
-   0x4000 always holds bank 0 (the code), the page at 0x8000 is switchable.
-   The mapper registers are write only, so the current bank is kept in RAM. */
-extern unsigned char msx_page2Bank;
-void msx_mapBank(unsigned char bank);
-
-#define SG_mapROMBank(n)       msx_mapBank(n)
-#define SG_getROMBank()        (msx_page2Bank)
-#define SG_saveROMBank()       unsigned char _saved_slot2_ROM_bank = msx_page2Bank
-#define SG_restoreROMBank()    msx_mapBank(_saved_slot2_ROM_bank)
-
 /* VRAM */
 void SG_loadTilePatterns(const void* src, unsigned int tilefrom, unsigned int size);
 void SG_loadTileColours(const void* src, unsigned int tilefrom, unsigned int size);

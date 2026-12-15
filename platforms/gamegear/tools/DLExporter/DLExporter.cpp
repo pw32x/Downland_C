@@ -47,38 +47,8 @@ void dl_memcpy(void* destination, const void* source, dl_u16 count)
    
 }
 
-const char* bankFolderNames[] = 
-{
-    "sprites",
-    "bank2",
-    "bank3",
-    "bank4",
-    "bank5",
-    "bank6",
-    "bank7",
-};
-
-int bankFolderNameCount = sizeof(bankFolderNames) / sizeof(bankFolderNames[0]);
-
-#define SPRITES_FOLDER_INDEX  0
-
-const dl_u8 roomToBankFolderNameIndex[] = 
-{
-    1, // chambers 0 to 9
-    1,
-    2,
-    2,
-    3,
-    3,
-    4,
-    4,
-    5,
-    5,
-    6,  // title screen
-    12, // transition
-    1,  // wipe transition
-    6   // get ready screen
-};
+#define SPRITES_FOLDER_NAME "sprites"
+#define TILE_MAPS_FOLDER_NAME "tile_maps"
 
 #define TILE_WIDTH 8
 #define TILE_HEIGHT 8
@@ -458,11 +428,11 @@ void saveTileMapSource(const std::vector<TileMap>& tileMaps)
         oss << "};\n";
         oss << "\n";
 
-        std::string bankFolder = g_destinationPath;
-        bankFolder += bankFolderNames[roomToBankFolderNameIndex[counter]];
-        bankFolder += "\\";
+        std::string outputFolder = g_destinationPath;
+        outputFolder += TILE_MAPS_FOLDER_NAME;
+        outputFolder += "\\";
 
-        std::ofstream outFile(bankFolder + roomNames[counter] + "_tileMap.c");
+        std::ofstream outFile(outputFolder + roomNames[counter] + "_tileMap.c");
         outFile << oss.str();
 
         counter++;
@@ -537,11 +507,11 @@ void saveSpritePlanar(const dl_u8* spriteData, dl_u8 tileWidth, dl_u8 tileHeight
 
 	oss << "};\n\n";
 
-    std::string bankFolder = g_destinationPath;
-    bankFolder += bankFolderNames[SPRITES_FOLDER_INDEX];
-    bankFolder += "\\";
+    std::string outputFolder = g_destinationPath;
+    outputFolder += SPRITES_FOLDER_NAME;
+    outputFolder += "\\";
 
-    std::ofstream outFile(bankFolder + name + ".c");
+    std::ofstream outFile(outputFolder + name + ".c");
     outFile << oss.str();
 }
 
@@ -1119,11 +1089,11 @@ void saveDropSpawns(const Resources& resources)
         oss << "    " << dropSpawnPositionsName << "_array, \n"; 
         oss << "};\n";
 
-        std::string bankFolder = g_destinationPath;
-        bankFolder += bankFolderNames[roomToBankFolderNameIndex[loop]];
-        bankFolder += "\\";
+        std::string outputFolder = g_destinationPath;
+        outputFolder += TILE_MAPS_FOLDER_NAME;
+        outputFolder += "\\";
 
-        std::ofstream outFile(bankFolder + dropSpawnPositionsName + ".c");
+        std::ofstream outFile(outputFolder + dropSpawnPositionsName + ".c");
         outFile << oss.str();        
     }
 }
@@ -1211,11 +1181,11 @@ void saveTileSet(std::vector<Tile>& tileSet)
 
 	oss << "};\n\n";
 
-    std::string bankFolder = g_destinationPath;
-    bankFolder += bankFolderNames[SPRITES_FOLDER_INDEX];
-    bankFolder += "\\";
+    std::string outputFolder = g_destinationPath;
+    outputFolder += SPRITES_FOLDER_NAME;
+    outputFolder += "\\";
 
-    std::ofstream outFile(bankFolder + outputTileDataName + ".c");
+    std::ofstream outFile(outputFolder + outputTileDataName + ".c");
     outFile << oss.str();
 }
 
@@ -1571,7 +1541,7 @@ void saveResourcesSource(Resources& resources)
     outFile << oss.str();
 }
 
-void createFolder(std::string& folder)
+void createFolder(const std::string& folder)
 {
     if (!std::filesystem::exists(folder)) 
     {
@@ -1596,12 +1566,8 @@ int main()
 
     createFolder(g_destinationPath); 
 
-    for (int loop = 0; loop < bankFolderNameCount; loop++)
-    {
-        std::string path = g_destinationPath;
-        path += bankFolderNames[loop];
-        createFolder(path); 
-    }
+    createFolder(g_destinationPath + SPRITES_FOLDER_NAME);
+    createFolder(g_destinationPath + TILE_MAPS_FOLDER_NAME);
 
     std::cout << "**** DLExporter Master System START\n";
 

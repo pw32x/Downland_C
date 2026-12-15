@@ -17,24 +17,6 @@
 
 #include "sounds.h"
 
-const dl_u8 roomToBankIndex[] = 
-{
-    2, // chambers 0 to 9
-    2,
-    3,
-    3,
-    4,
-    4,
-    5,
-    5,
-    6,
-    6,
-    7,  // title screen
-	2,  // transition screen. it doesn't matter what the bank is.
-	2,  // wipe transition screen. it doesn't matter what the bank is.
-	7   // get ready screen
-};
-
 dl_u8 g_regenSpriteIndex;
 #define REGEN_NUM_FRAMES 4
 
@@ -818,8 +800,6 @@ void transition_init(const Room* targetRoom)
 	SMS_copySpritestoSAT();
 	SMS_VRAMmemset(XYtoADDR((0),(0)), 0, 32 * 24 * 2);
 
-	SMS_mapROMBank(roomToBankIndex[gameData_transitionRoomNumber]);
-
 	////SMS_debugPrintf("black palette\n");
 	GG_loadBGPalette(blackPalette);
 	GG_loadSpritePalette(blackPalette);
@@ -858,8 +838,6 @@ void wipe_transition_init(const Room* targetRoom)
 	SMS_initSprites();
 	SMS_copySpritestoSAT();
 	SMS_VRAMmemset(XYtoADDR((0),(0)), 0, 32 * 24 * 2);
-
-	SMS_mapROMBank(roomToBankIndex[gameData_transitionRoomNumber]);
 
 	// setup screen transition
 	gameData_transitionInitialDelay = INITIAL_TRANSITION_DELAY;

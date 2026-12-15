@@ -11,6 +11,7 @@ You will need:
 - This repository
 - An install of devkitSMS https://github.com/sverx/devkitSMS
 - The SDCC - Small Device C Compiler https://sdcc.sourceforge.net/
+- Visual Studio 2022
 - A copy of the Downland V1.1 rom placed in the base folder
 
 Instructions:
@@ -33,8 +34,7 @@ Building
         WSLENV = DEVKITSMS_PATH/p:SDCC_PATH
 
 - if you want slightly higher performance, use SDCC 4.6.0, but it requires rebuilding the devkitSMS libraries
-- build and run the DLExporter solution which will generate assets in the \generated folder
-- run build.bat in the build folder or use the provided Visual Studio solution.
+- run build\build_gen.bat to generate the assets and build the game
 - the Downland.sms file will be in the out folder 
    
 

@@ -10,6 +10,7 @@ You will need:
 
 - This repository
 - An install of the SGDK (version 2.11 April 2025) https://github.com/Stephane-D/SGDK
+- Visual Studio 2022
 - A copy of the Downland V1.1 rom placed in the res folder
 
 Instructions:
@@ -19,8 +20,7 @@ Building
 
 - download SGDK 2.11 (April 2025)
 - set the GDK_WIN environment variable to the SGDK folder (ie C:\development\genesis\SGDK)
-- build and run the DLExporter solution which will generate assets in the \res folder
-- run build.bat in the build folder or use the provided Visual Studio solution.
+- run build\build_gen.bat to generate the assets and build the game
 - the Downland.bin file will be in the out folder 
    
 

@@ -10,6 +10,7 @@ You will need:
 
 - This repository
 - An install of llvm-mos sdk https://github.com/llvm-mos/llvm-mos-sdk
+- Visual Studio 2022
 - A copy of the Downland V1.1 rom placed in the base folder as downland.rom
 
 Instructions:
@@ -19,8 +20,7 @@ Building
 
 - download and install llvm-mos sdk
 - set the LLVM_MOS_PATH environment variable to the llvm-mos sdk folder (ie C:\development\nes\llvm-mos-windows\llvm-mos)
-- build and run the DLExporter solution which will generate assets in the \generated folder
-- run build.bat in the build folder or use the provided Visual Studio solution.
+- run build\build_gen.bat to generate the assets and build the game
 - the Downland.nes file will be in the out folder 
    
 

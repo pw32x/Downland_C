@@ -11,6 +11,7 @@ You will need:
 - This repository
 - An install of devkitSMS https://github.com/sverx/devkitSMS
 - The SDCC - Small Device C Compiler https://sdcc.sourceforge.net/
+- MSYS2 (https://www.msys2.org), with make, on the PATH
 - Visual Studio 2022 and the .NET 9 SDK
 - A copy of the Downland V1.1 rom placed in the base folder
 
@@ -21,17 +22,15 @@ Building
 
 - download and install devkitSMS
 - download and install SDCC 4.3.0
-- Set three environment variables
+- Set two environment variables
 
     DEVKITSMS_PATH      the path to the devkitSMS folder
-    SDCC_PATH           the path to the SDCC 4.3.0 install folder, inside WSL (the folder containing bin/sdcc)
-    WSLENV              must include DEVKITSMS_PATH/p and SDCC_PATH so the build, which runs in WSL, receives them
+    SDCC_PATH           the path to the SDCC 4.3.0 install folder (the folder containing bin\sdcc.exe)
 
     examples:
 
         DEVKITSMS_PATH = C:\development\sms\devkitSMS-custom
-        SDCC_PATH = /usr/local
-        WSLENV = DEVKITSMS_PATH/p:SDCC_PATH
+        SDCC_PATH = C:\development\sms\sdcc-4.3.0
 
 - if you want slightly higher performance, use SDCC 4.6.0, but it requires rebuilding the devkitSMS libraries
 - run build\build_gen.bat to generate the assets and build the game

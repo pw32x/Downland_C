@@ -13,11 +13,11 @@ setx DEV32X "/opt/toolchains/sega"
 rem ColecoVision, Game Gear, Master System, SG-1000: the devkitSMS folder
 setx DEVKITSMS_PATH "C:\development\sms\devkitSMS-custom"
 
-rem ColecoVision, Game Gear, Master System, SG-1000: the SDCC 4.3.0 install folder, as a path inside WSL
-setx SDCC_PATH "/usr/local"
+rem ColecoVision, Game Gear, Master System, SG-1000: the SDCC 4.3.0 install folder
+setx SDCC_PATH "C:\development\sms\sdcc-4.3.0"
 
-rem Hands DEV32X, DEVKITSMS_PATH and SDCC_PATH to WSL. /p converts the Windows path to a WSL path.
-setx WSLENV "DEV32X:DEVKITSMS_PATH/p:SDCC_PATH"
+rem Hands DEV32X to WSL, where the 32X builds
+setx WSLENV "DEV32X"
 
 rem NES: the llvm-mos SDK folder
 setx LLVM_MOS_PATH "C:\development\nes\llvm-mos-windows\llvm-mos"

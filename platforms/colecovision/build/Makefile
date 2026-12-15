@@ -10,10 +10,12 @@ ifeq ($(SDCC_PATH),)
 $(error Environment variable SDCC_PATH is not set)
 endif
 
-DEVKITSMS_BASE=$(DEVKITSMS_PATH)
+# forward slashes, since make's shell reads a backslash as an escape
+DEVKITSMS_BASE=$(subst \,/,$(DEVKITSMS_PATH))
+SDCC_BASE=$(subst \,/,$(SDCC_PATH))
 
-CC=$(SDCC_PATH)/bin/sdcc
-MAKEBIN=$(SDCC_PATH)/bin/makebin
+CC=$(SDCC_BASE)/bin/sdcc
+MAKEBIN=$(SDCC_BASE)/bin/makebin
 SGLIB_BASE=$(DEVKITSMS_BASE)/SGlib
 SMSLIB_BASE=$(DEVKITSMS_BASE)/SMSlib
 PSGLIB_BASE=$(DEVKITSMS_BASE)/PSGlib

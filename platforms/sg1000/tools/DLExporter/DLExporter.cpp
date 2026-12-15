@@ -44,39 +44,6 @@ void dl_memcpy(void* destination, const void* source, dl_u16 count)
    
 }
 
-const char* bankFolderNames[] = 
-{
-    "bank8",
-    "bank2",
-    "bank3",
-    "bank4",
-    "bank5",
-    "bank6",
-    "bank7",
-};
-
-int bankFolderNameCount = sizeof(bankFolderNames) / sizeof(bankFolderNames[0]);
-
-#define SPRITES_FOLDER_INDEX  0
-
-const dl_u8 roomToBankFolderNameIndex[] = 
-{
-    1, // chambers 0 to 9
-    1,
-    2,
-    2,
-    3,
-    3,
-    4,
-    4,
-    5,
-    5,
-    6,  // title screen
-    12, // transition
-    1,  // wipe transition
-    6   // get ready screen
-};
-
 #define TILE_WIDTH 8
 #define TILE_HEIGHT 8
 #define TILE_SIZE (TILE_WIDTH * TILE_HEIGHT)
@@ -366,11 +333,7 @@ void saveTileMapSource(const std::vector<TileMap>& tileMaps)
         oss << "};\n";
         oss << "\n";
 
-        std::string bankFolder = g_destinationPath;
-        bankFolder += bankFolderNames[roomToBankFolderNameIndex[counter]];
-        bankFolder += "\\";
-
-        std::ofstream outFile(bankFolder + roomNames[counter] + "_tileMap.c");
+        std::ofstream outFile(g_destinationPath + roomNames[counter] + "_tileMap.c");
         outFile << oss.str();
 
         counter++;
@@ -445,11 +408,7 @@ void saveSpritePlanar(const dl_u8* spriteData, dl_u8 tileWidth, dl_u8 tileHeight
 
 	oss << "};\n\n";
 
-    std::string bankFolder = g_destinationPath;
-    bankFolder += bankFolderNames[SPRITES_FOLDER_INDEX];
-    bankFolder += "\\";
-
-    std::ofstream outFile(bankFolder + name + ".c");
+    std::ofstream outFile(g_destinationPath + name + ".c");
     outFile << oss.str();
 }
 
@@ -483,11 +442,7 @@ void saveCharacterFont(const dl_u8* characterFont)
 
 	oss << "};\n\n";
 
-    std::string bankFolder = g_destinationPath;
-    bankFolder += bankFolderNames[SPRITES_FOLDER_INDEX];
-    bankFolder += "\\";
-
-    std::ofstream outFile(bankFolder + "characterFont1bpp.c");
+    std::ofstream outFile(g_destinationPath + "characterFont1bpp.c");
     outFile << oss.str();
 }
 
@@ -557,11 +512,7 @@ void saveSprite1bpp(const dl_u8* sprite,
 
 	oss << "};\n\n";
 
-    std::string bankFolder = g_destinationPath;
-    bankFolder += bankFolderNames[SPRITES_FOLDER_INDEX];
-    bankFolder += "\\";
-
-    std::ofstream outFile(bankFolder + name + ".c");
+    std::ofstream outFile(g_destinationPath + name + ".c");
     outFile << oss.str();
 }
 
@@ -589,11 +540,7 @@ void saveDrop(const dl_u8* dropSprite,
 
 	oss << "};\n\n";
 
-    std::string bankFolder = g_destinationPath;
-    bankFolder += bankFolderNames[SPRITES_FOLDER_INDEX];
-    bankFolder += "\\";
-
-    std::ofstream outFile(bankFolder + name + ".c");
+    std::ofstream outFile(g_destinationPath + name + ".c");
     outFile << oss.str();
 }
 
@@ -831,11 +778,7 @@ void saveSMSBackgroundData(dl_u8 backgroundIndex)
         << roomNames[backgroundIndex] << "_tileMap"
         << " };\n";
 
-    std::string bankFolder = g_destinationPath;
-    bankFolder += bankFolderNames[roomToBankFolderNameIndex[backgroundIndex]];
-    bankFolder += "\\";
-
-    std::ofstream outFile(bankFolder + roomNames[backgroundIndex] + "_backgroundData.c");
+    std::ofstream outFile(g_destinationPath + roomNames[backgroundIndex] + "_backgroundData.c");
     outFile << oss.str();   
 }
 
@@ -924,11 +867,7 @@ void saveTileSet(std::vector<Tile>& tileSet)
 
 	oss << "};\n\n";
 
-    std::string bankFolder = g_destinationPath;
-    bankFolder += bankFolderNames[SPRITES_FOLDER_INDEX];
-    bankFolder += "\\";
-
-    std::ofstream outFile(bankFolder + outputTileDataName + ".c");
+    std::ofstream outFile(g_destinationPath + outputTileDataName + ".c");
     outFile << oss.str();
 }
 
@@ -967,11 +906,7 @@ void saveStringsHeader(Resources& resources)
     oss << "\n";
     oss << "#endif\n";
 
-    std::string bankFolder = g_destinationPath;
-    bankFolder += bankFolderNames[SPRITES_FOLDER_INDEX];
-    bankFolder += "\\";
-
-    std::ofstream outFile(bankFolder + "strings.h");
+    std::ofstream outFile(g_destinationPath + "strings.h");
     outFile << oss.str();
 }
 
@@ -1003,11 +938,7 @@ void saveStringsSource(Resources& resources)
     oss << "\n";
     oss << "\n";
 
-    std::string bankFolder = g_destinationPath;
-    bankFolder += bankFolderNames[SPRITES_FOLDER_INDEX];
-    bankFolder += "\\";
-
-    std::ofstream outFile(bankFolder + "strings.c");
+    std::ofstream outFile(g_destinationPath + "strings.c");
     outFile << oss.str();
 }
 
@@ -1247,13 +1178,6 @@ int main()
     //std::filesystem::path cwd = std::filesystem::current_path();
 
     createFolder(g_destinationPath); 
-
-    for (int loop = 0; loop < bankFolderNameCount; loop++)
-    {
-        std::string path = g_destinationPath;
-        path += bankFolderNames[loop];
-        createFolder(path); 
-    }
 
     std::cout << "**** DLExporter Master System START\n";
 

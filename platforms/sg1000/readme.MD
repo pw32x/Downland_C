@@ -36,16 +36,16 @@ Building
 - build and run the DLExporter solution which will generate assets in the \generated folder
 - run the convertToC.bat in the \res folder
 - run build.bat in the build folder or use the provided Visual Studio solution.
-- the Downland_sg.sms file will be in the out folder 
+- the Downland.sg file will be in the out folder 
    
 
 ## RUNNING THE GAME
 
-Since I have no SG-1000, I've only been able to test in emulator. The game uses banking to store the static room collision geometry in rom. If a physical cart is made, it'll have to support banking. 
+Since I have no SG-1000, I've only been able to test in emulator. The game is a plain 32KB cartridge. 
 
 Emultor
 - an emulator (there are very many. I use Emulicious https://emulicious.net/)
-- the built downland_sg.sms as a file 
+- the built Downland.sg as a file 
 - load the rom in the emulator and enjoy
 
 ## CONTROLS

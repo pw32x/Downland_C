@@ -1154,41 +1154,6 @@ void saveBitshiftedSprite(const dl_u8* bitShiftedSprite, dl_u8 spriteCount, dl_u
 }
 
 
-void saveTileSet(std::vector<Tile>& tileSet)
-{
-    std::ostringstream oss;
-
-    oss << "#include \"base_types.h\"\n";
-    oss << "\n";
-
-	std::string outputTileDataName = "tileSet4bpp";
-
-	int tileIndex = 0;
-	int totalTiles = 0;
-	oss << "unsigned char const " << outputTileDataName << "[" << tileSet.size() * 32 << "] = // " << tileSet.size() << " tiles x " << "32 bytes" << "\n";
-	oss << "{\n";
-
-	int tileCount = 0;
-
-	for (const auto& tile : tileSet)
-	{
-		oss << "    // tile: " << tileCount << "\n";
-		tileCount++;
-
-		OutputTilePlanar(oss, tile.data());
-        oss << "\n";
-	}
-
-	oss << "};\n\n";
-
-    std::string outputFolder = g_destinationPath;
-    outputFolder += SPRITES_FOLDER_NAME;
-    outputFolder += "\\";
-
-    std::ofstream outFile(outputFolder + outputTileDataName + ".c");
-    outFile << oss.str();
-}
-
 void saveResourcesHeader(Resources& resources)
 {
     std::ostringstream oss;
@@ -1652,8 +1617,6 @@ int main()
     saveTransitionTileset();
     saveTileSetToPng(tileSet);
     */
-
-    saveTileSet(tileSet);
 
     saveTileMapSource(tileMaps);
 

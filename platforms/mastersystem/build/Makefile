@@ -39,10 +39,7 @@ GAME_ROOMS_SRC_DIR = ../../game_8bit/rooms
 GENERATED_TILE_MAPS_DIR = generated/tile_maps
 GENERATED_SPRITES_DIR = generated/sprites
 
-# A 48 KB cartridge that never switches banks: $0000-$BFFF is all there all the time. The ROM
-# header has to sit at $7FF0 and the linker can't skip over it, so everything doesn't fit in
-# one run. The chambers' tile maps go after the header at $8000, everything else before it.
-CHAMBER_MAPS_ADDRESS = 0x8000
+# A 32 KB cartridge that never switches banks. Everything fits below the ROM header at $7FF0.
 
 OUTPUT_DIR = out
 
@@ -72,10 +69,6 @@ ROOMS_OBJS				= $(patsubst $(GAME_ROOMS_SRC_DIR)/%.c,$(ROOMS_OUTPUT_DIR)/%.rel,$
 OBJS = $(SOURCE_OBJS) $(GENERATED_OBJS) $(GAME_OBJS) $(ROOMS_OBJS) \
        $(GENERATED_TILE_MAPS_OBJS) $(GENERATED_SPRITES_OBJS)
 
-# the chambers' tile maps, which go after the ROM header
-CHAMBER_MAPS_OBJS = $(filter $(GENERATED_TILE_MAPS_OUTPUT_DIR)/chamber%,$(GENERATED_TILE_MAPS_OBJS))
-$(CHAMBER_MAPS_OBJS): PLACEMENT_FLAGS = --constseg CHAMBER_MAPS
-
 all: directories $(OUTPUT_DIR)/$(PROGNAME).sms
 
 directories:
@@ -94,7 +87,7 @@ $(GENERATED_OUTPUT_DIR)/%.rel: $(GENERATED_DIR)/%.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(GENERATED_TILE_MAPS_OUTPUT_DIR)/%.rel: $(GENERATED_TILE_MAPS_DIR)/%.c
-	$(CC) $(CFLAGS) $(PLACEMENT_FLAGS) -c $< -o $@
+	$(CC) $(CFLAGS) -c $< -o $@
 
 $(GENERATED_SPRITES_OUTPUT_DIR)/%.rel: $(GENERATED_SPRITES_DIR)/%.c
 	$(CC) $(CFLAGS) -c $< -o $@
@@ -107,7 +100,6 @@ $(ROOMS_OUTPUT_DIR)/%.rel: $(GAME_ROOMS_SRC_DIR)/%.c
 
 $(OUTPUT_DIR)/$(PROGNAME).ihx: $(OBJS)
 	$(CC) -o $@ $(LDFLAGS) \
-	-Wl-b_CHAMBER_MAPS=$(CHAMBER_MAPS_ADDRESS) \
 	$(CRT0) $(SMSLIB_LIB) $(PSGLIB_LIB) $^
 
 $(OUTPUT_DIR)/$(PROGNAME).sms: $(OUTPUT_DIR)/$(PROGNAME).ihx

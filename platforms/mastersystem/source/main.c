@@ -14,6 +14,7 @@
 #include "bird.h"
 #include "drops_manager.h"
 #include "resources.h"
+#include "terrain_tiles.h"
 
 #include "sounds.h"
 
@@ -145,7 +146,6 @@ const dl_u8 blackPalette[] =
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 };
 
-extern unsigned char const tileSet4bpp[6240];
 extern unsigned char const characterFont4bpp[1248];
 
 extern unsigned char const ball4bpp[128]; // 4 tiles x 32 bytes
@@ -179,6 +179,56 @@ void drawTileText(const dl_u8* text, dl_u16 xyLocation)
     }
 
 	SMS_loadTileMap(tilex, tiley, tileText, (tileTextRunner - tileText) << 1);
+}
+
+// The terrain tiles are built from the shared terrain rows instead of being stored again.
+// Each 2 bit CRT pixel covers two screen pixels: 00 is color 0, 01 is color 1 and 11 is
+// color 3 (10 never shows up), so only bit planes 0 and 1 are ever set.
+#define LOW_BIT_OF_EACH_PIXEL 0x55
+#define BYTES_PER_TILE_ROW 4
+
+typedef struct
+{
+	dl_u8 tile;
+	dl_u8 row;
+	dl_u16 planes; // plane 0 in the low byte, plane 1 in the high byte
+} TerrainRowPatch;
+
+// the exporter also looked at neighbouring pixels, which colors these two rows differently
+#define TERRAIN_ROW_PATCH_COUNT 2
+
+const TerrainRowPatch terrainRowPatches[TERRAIN_ROW_PATCH_COUNT] =
+{
+	{ 128, 5, 0x0707 },
+	{ 131, 7, 0x0101 },
+};
+
+void loadTerrainTiles(void)
+{
+	SMS_setAddr(TILEtoADDR(0));
+
+	for (dl_u8 tile = 0; tile < TERRAIN_TILE_ROW_LENGTH; tile++)
+	{
+		for (dl_u8 row = 0; row < TERRAIN_TILE_HEIGHT; row++)
+		{
+			dl_u8 rowPixels = terrainTileRows[row][tile];
+			dl_u8 lowBits = rowPixels & LOW_BIT_OF_EACH_PIXEL;
+			dl_u8 bothBits = rowPixels & (rowPixels >> 1) & LOW_BIT_OF_EACH_PIXEL;
+			dl_u8 plane0 = lowBits | (lowBits << 1); // colors 1 and 3
+			dl_u8 plane1 = bothBits | (bothBits << 1); // color 3
+
+			SMS_setTile(plane0 | ((dl_u16)plane1 << 8)); // planes 0 and 1
+			SMS_setTile(0); // planes 2 and 3
+		}
+	}
+
+	for (dl_u8 loop = 0; loop < TERRAIN_ROW_PATCH_COUNT; loop++)
+	{
+		const TerrainRowPatch* patch = &terrainRowPatches[loop];
+
+		SMS_setAddr(TILEtoADDR(patch->tile) + patch->row * BYTES_PER_TILE_ROW);
+		SMS_setTile(patch->planes);
+	}
 }
 
 // The room maps hold one byte a tile. The screen map wants two: the tile, then its flags,
@@ -515,7 +565,7 @@ void main(void)
 	
 	g_regenSpriteIndex = 0;
 
-	SMS_loadTiles(tileSet4bpp, 0, 6240);
+	loadTerrainTiles();
 	SMS_loadTiles(characterFont4bpp, 195, 1248);
 
 	// room draw setup

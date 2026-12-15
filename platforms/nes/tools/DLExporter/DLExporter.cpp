@@ -860,7 +860,6 @@ void saveResourcesHeader(Resources& resources)
 
     oss << "#include \"base_types.h\"\n";
     oss << "#include \"resource_types.h\"\n";
-    oss << "#include \"custom_background_types.h\"\n";
     oss << "\n";
 
     //oss << "extern const dl_u8 res_string_downland[14];\n";
@@ -905,7 +904,6 @@ void saveResourcesSource(Resources& resources)
 
     oss << "#include \"base_types.h\"\n";
     oss << "#include \"resource_types.h\"\n";
-    oss << "#include \"custom_background_types.h\"\n";
     oss << "\n";
 
     //saveString(resources.text_downland, "downland", oss);
@@ -1002,12 +1000,6 @@ void saveResourcesSource(Resources& resources)
     {
         oss << "extern const dl_u8 " << roomNames[loop] << "_tileMap[32 * 24];\n";
 
-        oss << "const BackgroundData " << roomNames[loop] << "_customBackgroundData = "
-            << "{ " 
-            << roomNames[loop] << "_tileMap"
-            << "};\n";
-
-
         oss << "\n";
     }
     oss << "\n";
@@ -1063,7 +1055,7 @@ void saveResourcesSource(Resources& resources)
     {
         oss << "    { ";
 
-        oss << "(const dl_u8*)&" << roomNames[loop] << "_customBackgroundData, ";
+        oss << roomNames[loop] << "_tileMap, ";
 
         std::string dropSpawnPositionsName = roomNames[loop];
         dropSpawnPositionsName += "_dropSpawnPositions_array";

@@ -5,7 +5,6 @@
 #include "base_types.h"
 #include "game_data.h"
 #include "game.h"
-#include "custom_background_types.h"
 #include "chambers.h"
 #include "rooms/titlescreen.h"
 #include "dl_sound.h"
@@ -283,9 +282,9 @@ void loadRoomTileMap(const dl_u8* tileMap)
 
 void chamber_draw(dl_u8 roomNumber)
 {
-	const SMSBackgroundData* backgroundData = (const SMSBackgroundData*)res_roomResources[roomNumber].backgroundDrawData;
-	cleanBackground_setTileMap(backgroundData->tileMap);
-	loadRoomTileMap(backgroundData->tileMap);
+	const dl_u8* tileMap = res_roomResources[roomNumber].tileMap;
+	cleanBackground_setTileMap(tileMap);
+	loadRoomTileMap(tileMap);
 }
 
 
@@ -293,9 +292,9 @@ void get_ready_room_draw(dl_u8 roomNumber)
 {
 	(void)roomNumber;
 
-	const SMSBackgroundData* backgroundData = (const SMSBackgroundData*)res_roomResources[TITLESCREEN_ROOM_INDEX].backgroundDrawData;
-	cleanBackground_setTileMap(backgroundData->tileMap); // the player isn't in this room, so the title's terrain will do
-	loadRoomTileMap(backgroundData->tileMap);
+	const dl_u8* tileMap = res_roomResources[TITLESCREEN_ROOM_INDEX].tileMap;
+	cleanBackground_setTileMap(tileMap); // the player isn't in this room, so the title's terrain will do
+	loadRoomTileMap(tileMap);
 
 	// get ready text
 	const dl_u8* getReadyString = gameData_currentPlayerData->playerNumber == PLAYER_ONE ? res_string_getReadyPlayerOne : res_string_getReadyPlayerTwo;
@@ -304,9 +303,9 @@ void get_ready_room_draw(dl_u8 roomNumber)
 
 void titleScreen_draw(dl_u8 roomNumber)
 {
-	const SMSBackgroundData* backgroundData = (const SMSBackgroundData*)res_roomResources[roomNumber].backgroundDrawData;
-	cleanBackground_setTileMap(backgroundData->tileMap);
-	loadRoomTileMap(backgroundData->tileMap);
+	const dl_u8* tileMap = res_roomResources[roomNumber].tileMap;
+	cleanBackground_setTileMap(tileMap);
+	loadRoomTileMap(tileMap);
 
 	drawTileText(res_string_downland, 0x03c9 + 64); // 0x07c9 original coco mem location
 	drawTileText(res_string_writtenBy, 0x050a); // 0x090A original coco mem location
@@ -941,12 +940,12 @@ void wipe_transition_update(Room* room)
 	dl_s8 offset = g_transitionDirection ? 1 : -1;
 	dl_u16 flip = g_transitionDirection ? TILE_FLIPPED_X : 0;
 
-	const SMSBackgroundData* backgroundData = (const SMSBackgroundData*)res_roomResources[gameData_transitionRoomNumber].backgroundDrawData;
+	const dl_u8* tileMap = res_roomResources[gameData_transitionRoomNumber].tileMap;
 	for (dl_u8 loop = 0; loop < 24; loop++)
 	{
 		SMS_setTileatXY(currentColumn, 
 						loop, 
-						backgroundData->tileMap[currentColumn + (loop << 5)]);
+						tileMap[currentColumn + (loop << 5)]);
 
 		if (currentColumn > 0 && currentColumn < 30)
 		{

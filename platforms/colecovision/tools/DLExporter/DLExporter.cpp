@@ -763,25 +763,6 @@ void saveSprite1bppClipped(const dl_u8* sprite,
 }
 */
 
-void saveSMSBackgroundData(dl_u8 backgroundIndex)
-{
-    std::ostringstream oss;
-
-    oss << "#include \"base_types.h\"\n";
-    oss << "#include \"custom_background_types.h\"\n";
-    oss << "\n";
-
-    oss << "extern const dl_u8 " << roomNames[backgroundIndex] << "_tileMap[32 * 24];\n";
-
-    oss << "const SMSBackgroundData " << roomNames[backgroundIndex] << "_customBackgroundData = "
-        << "{ " 
-        << roomNames[backgroundIndex] << "_tileMap"
-        << " };\n";
-
-    std::ofstream outFile(g_destinationPath + roomNames[backgroundIndex] + "_backgroundData.c");
-    outFile << oss.str();   
-}
-
 void saveString(const dl_u8* string, const char* name, std::ostringstream& oss)
 {
     const dl_u8* stringRunner = string;
@@ -952,7 +933,6 @@ void saveResourcesHeader(Resources& resources)
 
     oss << "#include \"base_types.h\"\n";
     oss << "#include \"resource_types.h\"\n";
-    oss << "#include \"custom_background_types.h\"\n";
     oss << "\n";
 
     oss << "extern const PickupPosition res_roomPickupPositions[50];\n";
@@ -977,7 +957,6 @@ void saveResourcesSource(Resources& resources)
 
     oss << "#include \"base_types.h\"\n";
     oss << "#include \"resource_types.h\"\n";
-    oss << "#include \"custom_background_types.h\"\n";
     oss << "\n";
 
     // pick up positions
@@ -1052,7 +1031,6 @@ void saveResourcesSource(Resources& resources)
     for (int loop = 0; loop < NUM_ROOMS_PLUS_TITLESCREN; loop++)
     {
         oss << "extern const dl_u8 " << roomNames[loop] << "_tileMap[32 * 24];\n";
-        oss << "extern const SMSBackgroundData " << roomNames[loop] << "_customBackgroundData;\n";
 
         oss << "\n";
     }
@@ -1109,7 +1087,7 @@ void saveResourcesSource(Resources& resources)
     {
         oss << "    { ";
 
-        oss << "(const dl_u8*)&" << roomNames[loop] << "_customBackgroundData, ";
+        oss << roomNames[loop] << "_tileMap, ";
 
         std::string dropSpawnPositionsName = roomNames[loop];
         dropSpawnPositionsName += "_dropSpawnPositions_array";
@@ -1206,8 +1184,6 @@ int main()
         TileMap tileMap;
 
         buildTileMap(background8bpp, tileMap, tileSet);
-
-        saveSMSBackgroundData(loop);
 
         tileMaps.push_back(tileMap);
     }

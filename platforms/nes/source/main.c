@@ -8,7 +8,6 @@
 #include "base_types.h"
 #include "game_data.h"
 #include "game.h"
-#include "custom_background_types.h"
 #include "chambers.h"
 #include "rooms/titlescreen.h"
 #include "dl_sound.h"
@@ -567,14 +566,14 @@ void drawFrame_getReadyScreen(void)
 void transition_init(const Room* targetRoom)
 {
 	ppu_wait_nmi();
-	const BackgroundData* backgroundData = (const BackgroundData*)res_roomResources[TITLESCREEN_ROOM_INDEX].backgroundDrawData;
+	const dl_u8* tileMap = res_roomResources[TITLESCREEN_ROOM_INDEX].tileMap;
 
 	// the map has the title text in it, but drops only read the row above the text
-	cleanBackground_setTileMap(backgroundData->tileMap);
+	cleanBackground_setTileMap(tileMap);
 
 	ppu_off(); // screen off
 	vram_adr(NTADR_A(0, 0));
-	vram_write((dl_u8*)backgroundData->tileMap, 32 * 24);
+	vram_write((dl_u8*)tileMap, 32 * 24);
 
 	// init the clean background with the target room. 
 	// it'll be revealed at the end of the transition.
@@ -645,8 +644,8 @@ void wipe_transition_update(Room* room)
 	dl_u8 currentColumn = g_transitionDirection ? gameData_transitionCurrentLine : 31 - gameData_transitionCurrentLine;
 	dl_s8 offset = g_transitionDirection ? 1 : -1;
 
-	const BackgroundData* backgroundData = (const BackgroundData*)res_roomResources[gameData_transitionRoomNumber].backgroundDrawData;
-	const dl_u8* tilemapRunner = &backgroundData->tileMap[currentColumn];
+	const dl_u8* tileMap = res_roomResources[gameData_transitionRoomNumber].tileMap;
+	const dl_u8* tilemapRunner = &tileMap[currentColumn];
 
 	for (dl_u8 loop = 0; loop < 24; loop++)
 	{
@@ -670,8 +669,8 @@ void wipe_transition_update(Room* room)
 	// we're done
 	if (gameData_transitionCurrentLine == 32)
 	{
-		const BackgroundData* backgroundData = (const BackgroundData*)res_roomResources[gameData_transitionRoomNumber].backgroundDrawData;
-		cleanBackground_setTileMap(backgroundData->tileMap);
+		const dl_u8* tileMap = res_roomResources[gameData_transitionRoomNumber].tileMap;
+		cleanBackground_setTileMap(tileMap);
 
 		const Room* transitionRoom = g_rooms[gameData_transitionRoomNumber];
 		transitionRoom->draw(gameData_transitionRoomNumber);

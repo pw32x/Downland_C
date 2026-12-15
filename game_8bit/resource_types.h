@@ -10,7 +10,7 @@
 
 typedef struct
 {
-    const dl_u8* backgroundDrawData;
+    const dl_u8* tileMap; // the room's 32 x 24 tile map
     DropSpawnPositions dropSpawnPositions;
     DoorInfoData doorInfoData;
 } RoomResources;

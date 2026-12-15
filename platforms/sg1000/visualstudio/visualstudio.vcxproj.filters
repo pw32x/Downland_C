@@ -153,9 +153,6 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\source\custom_background_types.h">
-      <Filter>Source Files</Filter>
-    </ClInclude>
     <ClInclude Include="..\generated\resources.h">
       <Filter>Source Files\generated</Filter>
     </ClInclude>

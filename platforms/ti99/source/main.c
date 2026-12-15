@@ -114,7 +114,7 @@ static void drawTextOnScreenAndBackground(const dl_u8* text, dl_u16 xyLocation)
 static void drawRoomBackground(dl_u8 backgroundIndex)
 {
     drawBackground(res_backgroundDrawData[backgroundIndex], &res_backgroundShapeDrawData, gameData_cleanBackground);
-    Vdp_LoadTileMap(0, 0, res_backgroundTileMaps[backgroundIndex], SCREEN_TILE_COUNT);
+    Vdp_LoadTileMap(0, 0, res_roomResources[backgroundIndex].tileMap, SCREEN_TILE_COUNT);
 }
 
 // Room drawing, called by the game when a room is set up
@@ -780,7 +780,7 @@ void wipe_transition_update(Room* room)
     currentColumn = g_transitionDirection ? gameData_transitionCurrentLine : (SCREEN_WIDTH_IN_TILES - 1) - gameData_transitionCurrentLine;
     nextColumnOffset = g_transitionDirection ? 1 : -1;
 
-    tileMap = res_backgroundTileMaps[gameData_transitionRoomNumber];
+    tileMap = res_roomResources[gameData_transitionRoomNumber].tileMap;
 
     for (loop = 0; loop < SCREEN_HEIGHT_IN_TILES; loop++)
     {

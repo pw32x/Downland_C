@@ -179,7 +179,6 @@
     <ClInclude Include="..\..\..\game_8bit\rooms\titlescreen.h" />
     <ClInclude Include="..\..\..\game_8bit\string_utils.h" />
     <ClInclude Include="..\generated\resources.h" />
-    <ClInclude Include="..\source\custom_background_types.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

@@ -134,7 +134,7 @@ void drawTileText(const dl_u8* text, dl_u16 xyLocation)
 void chamber_draw(dl_u8 roomNumber)
 {
 	drawBackground(res_backgroundDrawData[roomNumber], &res_backgroundShapeDrawData, gameData_cleanBackground);
-	NABU_loadTileMap(0, 0, res_backgroundTileMaps[roomNumber], 32 * 24);
+	NABU_loadTileMap(0, 0, res_roomResources[roomNumber].tileMap, 32 * 24);
 
 	if (!gameData_currentPlayerData->playerNumber)
 		drawTileText(res_string_pl1, PLAYERLIVES_TEXT_DRAW_LOCATION);
@@ -160,7 +160,7 @@ void get_ready_room_draw(dl_u8 roomNumber)
 	(void)roomNumber;
 
 	drawBackground(res_backgroundDrawData[TITLESCREEN_ROOM_INDEX], &res_backgroundShapeDrawData, gameData_cleanBackground);
-	NABU_loadTileMap(0, 0, res_backgroundTileMaps[TITLESCREEN_ROOM_INDEX], 32 * 24);
+	NABU_loadTileMap(0, 0, res_roomResources[TITLESCREEN_ROOM_INDEX].tileMap, 32 * 24);
 
 	// get ready text
 	const dl_u8* getReadyString = gameData_currentPlayerData->playerNumber == PLAYER_ONE ? res_string_getReadyPlayerOne : res_string_getReadyPlayerTwo;
@@ -172,7 +172,7 @@ void get_ready_room_draw(dl_u8 roomNumber)
 void titleScreen_draw(dl_u8 roomNumber)
 {
 	drawBackground(res_backgroundDrawData[roomNumber], &res_backgroundShapeDrawData, gameData_cleanBackground);
-	NABU_loadTileMap(0, 0, res_backgroundTileMaps[roomNumber], 32 * 24);
+	NABU_loadTileMap(0, 0, res_roomResources[roomNumber].tileMap, 32 * 24);
 
 	DRAW_TEXT(res_string_downland, 0x03c9 + 64); // 0x07c9 original coco mem location
 	DRAW_TEXT(res_string_writtenBy, 0x050a); // 0x090A original coco mem location
@@ -818,7 +818,7 @@ void wipe_transition_update(Room* room)
 	dl_s8 offset = g_transitionDirection ? 1 : -1;
 	dl_u16 flip = 0;//g_transitionDirection ? TILE_FLIPPED_X : 0;
 
-	const dl_u8* tileMap = res_backgroundTileMaps[gameData_transitionRoomNumber];
+	const dl_u8* tileMap = res_roomResources[gameData_transitionRoomNumber].tileMap;
 	for (dl_u8 loop = 0; loop < 24; loop++)
 	{
 		NABU_setTileatXY(currentColumn, 

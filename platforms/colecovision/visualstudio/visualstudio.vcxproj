@@ -194,7 +194,6 @@
     <ClInclude Include="..\generated\bank8\strings.h" />
     <ClInclude Include="..\generated\resources.h" />
     <ClInclude Include="..\generated\sprites\sprites.h" />
-    <ClInclude Include="..\source\custom_background_types.h" />
     <ClInclude Include="..\source\sounds\sounds.h" />
   </ItemGroup>
   <ItemGroup>

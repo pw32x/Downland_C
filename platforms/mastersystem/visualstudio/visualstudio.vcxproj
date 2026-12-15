@@ -191,7 +191,6 @@
     <ClInclude Include="..\..\..\game_8bit\rooms\titlescreen.h" />
     <ClInclude Include="..\..\..\game_8bit\string_utils.h" />
     <ClInclude Include="..\generated\resources.h" />
-    <ClInclude Include="..\source\custom_background_types.h" />
     <ClInclude Include="..\source\sounds.h" />
   </ItemGroup>
   <ItemGroup>

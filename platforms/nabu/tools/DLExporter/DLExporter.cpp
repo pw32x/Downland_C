@@ -753,7 +753,6 @@ void saveResourcesHeader(Resources& resources)
     oss << "\n";
     oss << "extern const BackgroundShapeDrawData res_backgroundShapeDrawData;\n";    
     oss << "extern const BackgroundDrawData* res_backgroundDrawData[NUM_ROOMS_PLUS_TITLESCREN];\n";
-    oss << "extern const dl_u8* res_backgroundTileMaps[NUM_ROOMS_PLUS_TITLESCREN];\n";
 
     oss << "\n";
     oss << "#endif\n";
@@ -861,14 +860,6 @@ void saveResourcesSource(Resources& resources)
     }
     oss << "\n";
 
-    oss << "const dl_u8* res_backgroundTileMaps[" << NUM_ROOMS_PLUS_TITLESCREN << "] = \n";
-    oss << "{\n";
-    for (int loop = 0; loop < NUM_ROOMS_PLUS_TITLESCREN; loop++)
-    {
-        oss << "    " << roomNames[loop] << "_tileMap,\n";
-    }
-    oss << "};\n";
-    oss << "\n";
 
 
     oss << "extern const BackgroundDrawData getReadyScreen_backgroundDrawData;\n";
@@ -924,7 +915,7 @@ void saveResourcesSource(Resources& resources)
     {
         oss << "    { ";
 
-        oss << "NULL,";
+        oss << roomNames[loop] << "_tileMap, ";
 
         std::string dropSpawnPositionsName = roomNames[loop];
         dropSpawnPositionsName += "_dropSpawnPositions_array";

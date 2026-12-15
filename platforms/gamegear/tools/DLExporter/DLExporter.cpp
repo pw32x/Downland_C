@@ -907,63 +907,6 @@ void saveTransitionTileset()
                   g_destinationPath + "transitionTileset.png");
 }
 
-void saveCleanBackground(const dl_u8* cleanBackground, dl_u8 backgroundIndex)
-{
-    std::ostringstream oss;
-
-    std::string cleanBackgroundName = roomNames[backgroundIndex];
-    cleanBackgroundName += "_cleanBackground";
-
-    oss << "#include \"base_types.h\"\n";
-    oss << "\n";
-
-    dl_u16 backgroundSize = FRAMEBUFFER_PITCH * FRAMEBUFFER_HEIGHT;
-
-    const dl_u8* cleanBackgroundRunner = cleanBackground;
-
-    oss << "const dl_u8 " << cleanBackgroundName << "[" << backgroundSize << "] = \n";
-    oss << "{\n";
-
-    for (int loopy = 0; loopy < FRAMEBUFFER_HEIGHT; loopy++)
-    {
-        oss << "    ";
-
-        for (int loopx = 0; loopx < FRAMEBUFFER_PITCH; loopx++)
-        {
-            oss << (dl_u16)(*cleanBackgroundRunner) << ", ";
-            cleanBackgroundRunner++;
-        }
-
-        oss << "\n";
-    }
-
-    oss << "};\n";
-    oss << "\n";
-    oss << "\n";
-
-    oss << "// Map: \n";
-    cleanBackgroundRunner = cleanBackground;
-    for (int loopy = 0; loopy < FRAMEBUFFER_HEIGHT; loopy++)
-    {
-        oss << "// ";
-
-        for (int loopx = 0; loopx < FRAMEBUFFER_PITCH; loopx++)
-        {
-            oss << std::bitset<8>(*cleanBackgroundRunner);
-            cleanBackgroundRunner++;
-        }
-
-        oss << "\n";
-    }
-      
-    std::string bankFolder = g_destinationPath;
-    bankFolder += bankFolderNames[roomToBankFolderNameIndex[backgroundIndex]];
-    bankFolder += "\\";
-
-    std::ofstream outFile(bankFolder + cleanBackgroundName + ".c");
-    outFile << oss.str();        
-}
-
 void saveString(const dl_u8* string, const char* name, std::ostringstream& oss)
 {
     const dl_u8* stringRunner = string;
@@ -1469,13 +1412,10 @@ void saveResourcesSource(Resources& resources)
 
     for (int loop = 0; loop < NUM_ROOMS_PLUS_TITLESCREN; loop++)
     {
-        oss << "extern const dl_u8 " << roomNames[loop] << "_cleanBackground[" << FRAMEBUFFER_PITCH * FRAMEBUFFER_HEIGHT << "];\n";
         oss << "extern const dl_u16 " << roomNames[loop] << "_tileMap[32 * 24];\n";
 
         oss << "const SMSBackgroundData " << roomNames[loop] << "_customBackgroundData = "
             << "{ " 
-            << roomNames[loop] << "_cleanBackground"
-            << ", "
             << roomNames[loop] << "_tileMap"
             << "};\n";
 
@@ -1484,8 +1424,6 @@ void saveResourcesSource(Resources& resources)
     }
     oss << "\n";
 
-    oss << "extern const dl_u8 getReadyScreen_cleanBackground[" << FRAMEBUFFER_PITCH * FRAMEBUFFER_HEIGHT << "];\n";
-    oss << "\n";
 
     for (int loop = 0; loop < NUM_ROOMS_PLUS_TITLESCREN; loop++)
     {
@@ -1689,42 +1627,12 @@ int main()
                                              FRAMEBUFFER_HEIGHT,
                                              CrtColor_Blue);
 
-        if (loop == TITLESCREEN_ROOM_INDEX)
-        {
-	        // title screen text
-	        //drawText(resources.text_downland, resources.characterFont, background, 0x03c9); // 0x07c9 original coco mem location
-	        //drawText(resources.text_writtenBy, resources.characterFont, background, 0x050a); // 0x090A original coco mem location
-	        //drawText(resources.text_michaelAichlmayer, resources.characterFont, background, 0x647); // 0x0A47 original coco mem location
-	        //drawText(resources.text_copyright1983, resources.characterFont, background, 0x789); // 0x0B89 original coco mem location
-	        //drawText(resources.text_spectralAssociates, resources.characterFont, background, 0x8c6); // 0x0CC6 original coco mem location
-	        drawText(resources.text_licensedTo, resources.characterFont, background, 0xa0a); // 0x0E0A original coco mem location
-	        drawText(resources.text_tandyCorporation, resources.characterFont, background, 0xb47); // 0x0F47 original coco mem location
-	        drawText(resources.text_allRightsReserved, resources.characterFont, background, 0xc86); // 0x1086 original coco mem location
-	        drawText(resources.text_onePlayer, resources.characterFont, background, 0xf05); // 0x1305 original coco mem location
-	        drawText(resources.text_twoPlayer, resources.characterFont, background, 0xf11); // 0x1311 original coco mem location
-	        drawText(resources.text_highScore, resources.characterFont, background, 0x118b); // 0x158B original coco mem location
-	        drawText(resources.text_playerOne, resources.characterFont, background, 0x1406); // 0x1806 original coco mem location
-	        drawText(resources.text_playerTwo, resources.characterFont, background, 0x1546); // 0x1946 original coco mem location
-        }
-
-
-        saveCleanBackground(background, loop);
-
         TileMap tileMap;
 
         buildTileMap(background8bpp, tileMap, tileSet);
 
         tileMaps.push_back(tileMap);
     }
-
-    // get ready screen
-    drawBackground(&resources.roomResources[TITLESCREEN_ROOM_INDEX].backgroundDrawData, 
-				   &resources,
-				   background);
-
-	drawText(resources.text_getReadyPlayerOne, resources.characterFont, background, 0x0b66);
-
-    saveCleanBackground(background, GET_READY_ROOM_INDEX);
 
     //saveStrings(resources);
 

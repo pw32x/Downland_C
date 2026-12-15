@@ -38,8 +38,6 @@ const dl_u8 roomToBankIndex[] =
 dl_u8 g_regenSpriteIndex;
 #define REGEN_NUM_FRAMES 4
 
-extern const dl_u8 getReadyScreen_cleanBackground[6144];
-
 //dl_u8 tileMapBuffer[32 * 16];
 
 dl_u8 g_transitionDirection;
@@ -206,7 +204,7 @@ void drawTileText(const dl_u8* text, dl_u16 xyLocation)
 void chamber_draw(dl_u8 roomNumber)
 {
 	const SMSBackgroundData* backgroundData = (const SMSBackgroundData*)res_roomResources[roomNumber].backgroundDrawData;
-	gameData_cleanBackground = (dl_u8*)backgroundData->cleanBackground;
+	cleanBackground_setTileMap(backgroundData->tileMap);
 	SMS_loadTileMap(0, 0, (dl_u8*)backgroundData->tileMap, 32 * 24 * 2);
 
 	if (!gameData_currentPlayerData->playerNumber)
@@ -232,7 +230,7 @@ void get_ready_room_draw(dl_u8 roomNumber)
 	(void)roomNumber;
 
 	const SMSBackgroundData* backgroundData = (const SMSBackgroundData*)res_roomResources[TITLESCREEN_ROOM_INDEX].backgroundDrawData;
-	gameData_cleanBackground = (dl_u8*)getReadyScreen_cleanBackground;
+	cleanBackground_setTileMap(backgroundData->tileMap); // the player isn't in this room, so the title's terrain will do
 	SMS_loadTileMap(0, 0, (dl_u8*)backgroundData->tileMap, 32 * 24 * 2);
 
 	// get ready text
@@ -243,7 +241,7 @@ void get_ready_room_draw(dl_u8 roomNumber)
 void titleScreen_draw(dl_u8 roomNumber)
 {
 	const SMSBackgroundData* backgroundData = (const SMSBackgroundData*)res_roomResources[roomNumber].backgroundDrawData;
-	gameData_cleanBackground = (dl_u8*)backgroundData->cleanBackground;
+	cleanBackground_setTileMap(backgroundData->tileMap);
 	SMS_loadTileMap(0, 0, (dl_u8*)backgroundData->tileMap, 32 * 24 * 2);
 
 	drawTileText(res_string_downland, 0x03c9 + 64); // 0x07c9 original coco mem location

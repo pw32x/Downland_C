@@ -75,8 +75,13 @@
     <ClCompile Include="..\..\game\draw_utils.c" />
     <ClCompile Include="..\..\game\resource_loader_buffer.c" />
     <ClCompile Include="DLExporter.cpp" />
+    <ClCompile Include="export_atari8bit.cpp" />
+    <ClCompile Include="export_nes.cpp" />
+    <ClCompile Include="export_sega.cpp" />
+    <ClCompile Include="export_tms9918.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="DLExporter.h" />
     <ClInclude Include="..\..\game\base_defines.h" />
     <ClInclude Include="..\..\game\base_types.h" />
     <ClInclude Include="..\..\game\dl_platform.h" />

@@ -1,0 +1,121 @@
+#ifndef DLEXPORTER_INCLUDE_H
+#define DLEXPORTER_INCLUDE_H
+
+// What DLExporter's files share: the game core's types, where the output goes, which machine it's
+// for, the tiles, and the functions one file calls in another. DLExporter.cpp has the common code
+// and main; each export_*.cpp file has one machine's graphics.
+
+#include <iostream>
+#include <fstream>
+#include <filesystem>
+#include <vector>
+#include <cstddef> // for std::byte
+#include <stdexcept>
+#include <string>
+#include <format>
+#include <array>
+#include <string_view>
+#include <bitset>
+#include <sstream>
+#include <iomanip>
+
+extern "C"
+{
+#include "base_types.h"
+#include "base_defines.h"
+#include "resource_types.h"
+#include "background_types.h"
+#include "resource_loader_buffer.h"
+#include "draw_utils.h"
+#include "drops_manager.h"
+#include "rooms/chambers.h"
+}
+
+#ifdef _WIN64
+#define PATH_SEPARATOR "\\"
+#else
+#define PATH_SEPARATOR "/"
+#endif
+
+// the Sega ports keep their tile maps and sprites in sub folders
+#define TILE_MAPS_FOLDER_NAME "tile_maps"
+#define SPRITES_FOLDER_NAME "sprites"
+
+extern std::string g_destinationPath;
+extern std::string g_tileMapsPath;
+extern std::string g_spritesPath;
+
+// which machine's graphics to write
+enum ExportTarget
+{
+    ExportTarget_None,         // no machine given: DLExporter prints its help
+    ExportTarget_Tms9918,      // -tms9918: 1bpp tiles and sprites (MSX, ColecoVision, SG-1000, TI-99, NABU)
+    ExportTarget_MasterSystem, // -sms: 4bpp sprites
+    ExportTarget_GameGear,     // -gg: 4bpp sprites, plus the small UI font
+    ExportTarget_Nes,          // -nes: one CHR file, title screen text in the title screen tile map
+    ExportTarget_Atari8bit     // -atari8bit: the rom's sprites as they are (sprites.bin), no tiles
+};
+
+extern ExportTarget g_exportTarget;
+
+// -background-draw-commands: also write each room's CoCo drawing commands and the shapes
+// they use, for the ports that draw the clean background into RAM (TI-99, NABU, Atari 8-bit)
+extern bool g_writeBackgroundDrawCommands;
+
+bool isSegaTarget();
+bool stringsInResources();
+bool titleScreenTextInTileMap();
+bool writesTileMaps();
+
+#define TILE_WIDTH 8
+#define TILE_HEIGHT 8
+#define TILE_SIZE (TILE_WIDTH * TILE_HEIGHT)
+#define EXPORT_TILE_SIZE 8
+
+using Tile = std::array<dl_u8, TILE_SIZE>;
+using TileSet = std::vector<Tile>;
+using TileMap = std::vector<dl_u16>;
+
+#define TILE_MAP_WIDTH (FRAMEBUFFER_WIDTH / 8)
+#define TILE_MAP_HEIGHT (FRAMEBUFFER_HEIGHT / 8)
+#define TILE_MAP_SIZE (TILE_MAP_WIDTH * TILE_MAP_HEIGHT)
+
+enum CrtColor
+{
+    CrtColor_Blue,
+    CrtColor_Orange
+};
+
+// the frames of the player's regeneration static, for each facing direction
+#define NUM_REGEN_FRAMES 4
+
+// DLExporter.cpp
+extern std::string roomNames[];
+std::string WriteByteAsHex(dl_u8 value);
+void convert1bppImageTo8bppCrtEffectImage(const dl_u8* originalImage,
+                                          dl_u8* destinationImage,
+                                          dl_u16 width,
+                                          dl_u16 height,
+                                          enum CrtColor crtColor);
+void writeStringDeclarations(std::ostringstream& oss);
+void writeStrings(const Resources& resources, std::ostringstream& oss);
+
+// export_tms9918.cpp: MSX, ColecoVision, SG-1000, TI-99 and NABU
+void saveCharacterFont1bpp(const dl_u8* characterFont);
+void saveDrop(const dl_u8* dropSprite, const std::string& name);
+void saveCursor1bpp();
+void saveTileSet(std::vector<Tile>& tileSet);
+void saveStringsHeader();
+void saveStringsSource(const Resources& resources);
+
+// export_sega.cpp: Master System and Game Gear
+void saveSprites4bpp(const Resources& resources);
+
+// export_nes.cpp
+void drawTitleScreenText(const Resources& resources, TileMap& tileMap, dl_u16 firstFontTile);
+void saveChr(const Resources& resources, const TileSet& tileSet);
+
+// export_atari8bit.cpp: Atari 5200 and 400/800/XL/XE
+void saveRomSprites(const Resources& resources);
+
+#endif

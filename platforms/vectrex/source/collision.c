@@ -15,7 +15,6 @@
 #include "base_defines.h"
 #include "game_data.h"
 #include "collision_maps.h"
-#include "drop_falls.h"
 #include "physics_utils.h"
 
 #define BACKGROUND_PITCH_SHIFT      5
@@ -28,25 +27,18 @@
 #define TILES                       COLLISION_REGION    // the tiles start the region
 
 static const dl_u8* currentMap;
-static const dl_u8* const* currentDropFalls;
 
 void collision_setScreen(dl_u8 roomNumber)
 {
     dl_u8 screen = roomNumber == GET_READY_ROOM_INDEX ? COLLISION_SCREEN_GET_READY : roomNumber;
     dl_u8 slot = collisionMapSlots[screen];
 
-    currentDropFalls = dropFallTables[screen];
     if (slot == COLLISION_NO_MAP)
     {
         currentMap = NULL;
         return;
     }
     currentMap = COLLISION_REGION + COLLISION_MAPS_OFFSET + (dl_u16)slot * COLLISION_MAP_BYTES;
-}
-
-dl_u8 dropFalls_lookup(dl_u8 spawnAreaIndex, dl_u8 pointIndex)
-{
-    return currentDropFalls[spawnAreaIndex][pointIndex];
 }
 
 __attribute__((noinline)) dl_u8 cleanBackground_read(dl_u16 position)

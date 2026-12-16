@@ -4,15 +4,13 @@
 //   resources.c, resources.h  the tables game_8bit reads (res_...): strings, pickup positions,
 //                             key doors, drop spawn areas, door positions. The same tables, in
 //                             the same layout, as the Master System exporter writes; the rooms'
-//                             background draw data is not used (the Vectrex draws the rooms
-//                             from vector lists), so it is NULL.
+//                             tile maps are not used (the Vectrex draws the rooms from vector
+//                             lists), so they are NULL.
 //   clean_backgrounds.bin     the clean background of each screen (what the game's terrain
 //                             collisions read): chambers 0 to 9, the title screen (with its
 //                             text, which the drops land on) and the get ready screen, 6144
 //                             bytes each, as the game draws them. tools/make_vectrex_data.py
 //                             turns them into the tiled collision maps.
-//   drop_falls.c, drop_falls.h  for each screen and each drop spawn point, how many updates a
-//                             drop falls before it lands (see writeDropFalls).
 //   player_sprites.bin        the player's sprite frames as the rom has them: 16 rows of 2 bytes
 //                             (a bit a pixel, the high bit on the left) for each of the 10 frames
 //                             (0 to 3 running right, 4 and 5 climbing, 6 to 9 running left).
@@ -285,150 +283,6 @@ static void writeCleanBackgrounds(const Resources* resources, const char* folder
     fclose(file);
 }
 
-// A drop's life, as game_8bit's drops_manager.c runs it (initDrop, wiggleDrop and the falling
-// part of DropsManager_Update): it spawns at a point, moves a pixel to the left if a rope is under
-// it, wiggles, then falls two rows an update, testing the background 6 and 7 rows below it
-// (through the collision mask for its x) before each move, until it touches terrain. Ropes don't
-// stop it.
-#define DROP_WIGGLE_START_TIME      0xa8
-#define DROP_WIGGLE_UP_SPEED        0xff80
-#define DROP_WIGGLE_DOWN_SPEED      0x80
-#define DROP_FALL_SPEED             0x200
-#define DROP_SPAWN_POINT_SPACING    8
-#define DROP_ROPE_TEST_X            4
-#define DROP_ROPE_TEST_Y            6
-#define DROP_LANDING_TEST_OFFSET    0xc0        // 6 rows down
-#define DROP_FALL_UPDATES_LIMIT     255         // a fall must fit in a byte
-#define PIXEL_LOW_BITS              0x55        // 01010101b, the low bit of each 2-bit pixel
-#define PIXEL_HIGH_BITS             0xaa        // 10101010b, the high bit of each 2-bit pixel
-
-static const dl_u8 dropCollisionMasks[4] = { 0xf0, 0x3c, 0x0f, 0x03 };
-static const dl_u8 dropPixelMasks[4] = { 0xc0, 0x30, 0x0c, 0x03 };
-
-static dl_u8 readBackground(const dl_u8* background, int location)
-{
-    if (location < 0 || location >= CLEAN_BACKGROUND_SIZE)
-    {
-        fail("a drop reads outside the clean background");
-    }
-    return background[location];
-}
-
-// Whether the pixels hold terrain (pixel value 01), as TerrainCollisionTest in the disassembly
-// tests it. Rope pixels hold other values.
-static int touchesTerrain(dl_u8 pixelData)
-{
-    dl_u8 pixelBitsSwapped = (dl_u8)(((pixelData & PIXEL_LOW_BITS) << 1) | ((pixelData & PIXEL_HIGH_BITS) >> 1));
-
-    return ((pixelBitsSwapped ^ pixelData) & pixelData & PIXEL_LOW_BITS) != 0;
-}
-
-static dl_u16 wiggleSpeed(dl_u8 wiggleTimer)
-{
-    return (wiggleTimer & 2) == 0 ? DROP_WIGGLE_UP_SPEED : DROP_WIGGLE_DOWN_SPEED;
-}
-
-// The number of updates a drop from a spawn point falls before the update on which it lands
-static int dropFallUpdates(const dl_u8* background, const DropSpawnArea* area, int point, int evenX)
-{
-    dl_u8 dropX = (dl_u8)((dl_u8)(point * DROP_SPAWN_POINT_SPACING) + area->x);
-    dl_u16 y = (dl_u16)(area->y << 8);
-    dl_u8 wiggleTimer = DROP_WIGGLE_START_TIME;
-    dl_u8 pixelMask;
-    dl_u8 collisionMask;
-
-    if (evenX)
-    {
-        dropX &= 0xfe;
-    }
-
-    pixelMask = dropPixelMasks[dropX & 3];
-    if ((readBackground(background, GET_FRAMEBUFFER_LOCATION(dropX + DROP_ROPE_TEST_X, (y >> 8) + DROP_ROPE_TEST_Y)) & pixelMask) == pixelMask)
-    {
-        dropX--;
-    }
-    collisionMask = dropCollisionMasks[dropX & 3];
-
-    // wiggling, from the update that spawns it until the timer turns positive
-    do
-    {
-        wiggleTimer--;
-        y = (dl_u16)(y + wiggleSpeed(wiggleTimer));
-    }
-    while ((dl_s8)wiggleTimer < 0);
-
-    for (int fallUpdates = 0; fallUpdates <= DROP_FALL_UPDATES_LIMIT; fallUpdates++)
-    {
-        int location = GET_FRAMEBUFFER_LOCATION(dropX, y >> 8) + DROP_LANDING_TEST_OFFSET;
-
-        if (touchesTerrain(readBackground(background, location) & collisionMask) ||
-            touchesTerrain(readBackground(background, location + FRAMEBUFFER_PITCH) & collisionMask))
-        {
-            return fallUpdates;
-        }
-        y = (dl_u16)(y + DROP_FALL_SPEED);
-    }
-    fail("a drop never lands");
-    return 0;
-}
-
-// For each screen (chambers 0 to 9, the title screen and the get ready screen, which uses the
-// title screen's spawn points), each of its spawn areas, a byte for each spawn point: how many
-// updates a drop from it falls before it lands. Each area's bytes are for its points with their
-// x as it is, then again with x made even (as the game does once completed three times).
-static void writeDropFalls(const Resources* resources, const char* folder)
-{
-    FILE* header = openOutput(folder, "drop_falls.h", "w");
-    FILE* source = openOutput(folder, "drop_falls.c", "w");
-    dl_u8 background[CLEAN_BACKGROUND_SIZE];
-
-    fprintf(header, "// Generated by tools/vectrex_exporter.c from the Downland rom. Do not edit.\n\n");
-    fprintf(header, "#ifndef DROP_FALLS_INCLUDE_H\n#define DROP_FALLS_INCLUDE_H\n\n#include \"base_types.h\"\n\n");
-    fprintf(header, "// For each screen (chambers 0 to 9, the title screen, the get ready screen), each spawn area:\n");
-    fprintf(header, "// how many updates a drop from each of its spawn points falls before the update it lands on,\n");
-    fprintf(header, "// for the points with their x as it is, then with x made even (after three completions).\n");
-    fprintf(header, "#define DROP_FALL_SCREEN_COUNT %d\n", CLEAN_BACKGROUND_COUNT);
-    fprintf(header, "extern const dl_u8* const* const dropFallTables[DROP_FALL_SCREEN_COUNT];\n\n#endif\n");
-    fclose(header);
-
-    fprintf(source, "// Generated by tools/vectrex_exporter.c from the Downland rom. Do not edit.\n\n#include \"drop_falls.h\"\n\n");
-    for (int screenLoop = 0; screenLoop < CLEAN_BACKGROUND_COUNT; screenLoop++)
-    {
-        int spawnScreen = screenLoop == GET_READY_SCREEN ? TITLESCREEN_ROOM_INDEX : screenLoop;
-        const DropSpawnPositions* spawns = &resources->roomResources[spawnScreen].dropSpawnPositions;
-
-        drawCleanBackground(resources, screenLoop, background);
-        for (int areaLoop = 0; areaLoop < spawns->spawnAreasCount; areaLoop++)
-        {
-            const DropSpawnArea* area = &spawns->dropSpawnAreas[areaLoop];
-            int pointCount = area->dropSpawnPointsCount + 1;   // inclusive in the original
-
-            fprintf(source, "static const dl_u8 screen%d_area%d[%d] = { ", screenLoop, areaLoop, pointCount * 2);
-            for (int evenLoop = 0; evenLoop < 2; evenLoop++)
-            {
-                for (int pointLoop = 0; pointLoop < pointCount; pointLoop++)
-                {
-                    fprintf(source, "%d, ", dropFallUpdates(background, area, pointLoop, evenLoop));
-                }
-            }
-            fprintf(source, "};\n");
-        }
-        fprintf(source, "static const dl_u8* const screen%d_areas[%d] = { ", screenLoop, spawns->spawnAreasCount);
-        for (int areaLoop = 0; areaLoop < spawns->spawnAreasCount; areaLoop++)
-        {
-            fprintf(source, "screen%d_area%d, ", screenLoop, areaLoop);
-        }
-        fprintf(source, "};\n\n");
-    }
-    fprintf(source, "const dl_u8* const* const dropFallTables[DROP_FALL_SCREEN_COUNT] =\n{\n");
-    for (int screenLoop = 0; screenLoop < CLEAN_BACKGROUND_COUNT; screenLoop++)
-    {
-        fprintf(source, "    screen%d_areas,\n", screenLoop);
-    }
-    fprintf(source, "};\n");
-    fclose(source);
-}
-
 static void writePlayerSprites(const Resources* resources, const char* folder)
 {
     FILE* file = openOutput(folder, "player_sprites.bin", "wb");
@@ -462,7 +316,6 @@ int main(int argumentCount, char** arguments)
 
     writeResources(&resources, arguments[2]);
     writeCleanBackgrounds(&resources, arguments[2]);
-    writeDropFalls(&resources, arguments[2]);
     writePlayerSprites(&resources, arguments[2]);
     return 0;
 }

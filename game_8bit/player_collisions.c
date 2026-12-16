@@ -55,7 +55,8 @@ BOOL dropsManagerCollisionTest(void)
 // Implement this on the platform side.
 void updateScore(void);
 
-static void collidePickup(Pickup* pickUp)
+// not inlined: copied for each of the room's pickups, it takes too much stack on the Vectrex
+static NOINLINE void collidePickup(Pickup* pickUp)
 {
 	PlayerData* playerData = CURRENT_PLAYER_DATA;
 	dl_u8 doorIndex;

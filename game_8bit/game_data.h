@@ -29,10 +29,16 @@ extern dl_u8* gameData_cleanBackground;
 
 // reading the clean background. Ports without the 6 KB background work out each byte
 // from the room's tiles instead. Ports with it keep a pointer into it, which the z80
-// handles much better than a 16 bit location.
+// handles much better than a 16 bit location. With CLEAN_BACKGROUND_FROM_PORT, the port
+// reads its own copy of the background, and tests a terrain sensor's two bytes in one go.
+#if defined(CLEAN_BACKGROUND_FROM_TILES) || defined(CLEAN_BACKGROUND_FROM_PORT)
 #ifdef CLEAN_BACKGROUND_FROM_TILES
 // the room's 32 x 24 tile map, as the port shows it
 void cleanBackground_setTileMap(const dl_u8* tileMap);
+#else
+// the two bytes at x and y, each masked, then looked up in terrainTestResults
+dl_u8 cleanBackground_testTerrainAt(dl_u8 x, dl_u8 y, dl_u8 firstMask, dl_u8 secondMask);
+#endif
 dl_u8 cleanBackground_read(dl_u16 framebufferLocation);
 typedef dl_u16 CleanBackgroundPosition;
 #define CLEAN_BACKGROUND_POSITION(framebufferLocation) (framebufferLocation)

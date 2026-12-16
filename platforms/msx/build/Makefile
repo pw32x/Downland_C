@@ -19,7 +19,7 @@ OUT           := out
 # A plain 32 KB cartridge: the code and data run from $4010 (after the 16 byte
 # cartridge header) to $BFFF.
 
-CFLAGS  := -mz80 -DFIXED_PLAYER_SLOT -DDROP_FALL_TABLE -DCLEAN_BACKGROUND_FROM_TILES --opt-code-size --peep-file build/peep-rules.txt \
+CFLAGS  := -mz80 -DFIXED_PLAYER_SLOT -DCLEAN_BACKGROUND_FROM_TILES --opt-code-size --peep-file build/peep-rules.txt \
            -I$(GENERATED_DIR) -I$(SOURCE_DIR) -I$(HARDWARE_DIR) -I$(GAME_SRC_DIR) -I$(ROOMS_SRC_DIR)
 LDFLAGS := -mz80 --no-std-crt0 --code-loc 0x4010 --data-loc 0xC000
 

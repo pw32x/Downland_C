@@ -2,14 +2,12 @@
 
 Steps:
   1. tools/vectrex_exporter.c is compiled (with gcc in WSL) and reads the Downland rom: the
-     game's tables (resources.c/h) and the screens' clean backgrounds; tools/ball_events.c
-     (also compiled in WSL, with the repository's game_8bit ball) works out the ball's terrain
-     test answers from them (ball_events.c/h); tools/coco2ay.py makes the sound effects from the
-     recordings in the repository's sounds folder (sound_data.c/h).
+     game's tables (resources.c/h) and the screens' clean backgrounds; tools/coco2ay.py makes the
+     sound effects from the recordings in the repository's sounds folder (sound_data.c/h).
   2. tools/make_vectrex_data.py makes the rooms' vector lists and the chambers' collision maps.
-  3. the game (game_vectrex, the port's own copy of game_8bit, where it is made faster for
-     the Vectrex), source/ and the generated C files are compiled with gcc6809 (VIDE's PeerC
-     setup), assembled with as6809 and linked with aslink, as VIDE does.
+  3. the game (the repository's game_8bit), source/ and the generated C files are compiled
+     with gcc6809 (VIDE's PeerC setup), assembled with as6809 and linked with aslink, as VIDE
+     does.
   4. The cartridge: the program (code, read-only data, then the initial values of the RAM
      variables, which the startup code copies), padded up to the collision maps, which end the
      32KB (COLLISION_REGION_ADDRESS, worked out from their size, is passed to the compiler).
@@ -37,6 +35,11 @@ CARTRIDGE_NAME = "downland.vec"      # .vec, the Vectrex cartridge extension
 EMPTY_BYTE = 0xff
 
 COMPILER_FLAGS = ["-O3", "-quiet", "-fomit-frame-pointer", "-msoft-reg-count=0", "-std=gnu99", "-fno-time-report"]
+# game_8bit reads the clean background through source/collision.c, and collidePickup isn't
+# inlined, which would take too much stack
+GAME_FLAGS = ["-DCLEAN_BACKGROUND_FROM_PORT", "-DNOINLINE=__attribute__((noinline))"]
+# game_8bit files the Vectrex doesn't use: it draws with vectors and keeps no tile maps
+UNUSED_GAME_SOURCES = {"draw_utils.c", "clean_background_tiles.c", "terrain_tiles.c"}
 # files compiled for size (-Os) rather than speed: code that doesn't run every frame (the score
 # and timer texts are made when they change), where -O3's copies of loops only take room
 SIZE_OPTIMISED_SOURCES = {"string_utils.c"}
@@ -73,30 +76,11 @@ def find_rom():
     fail("no Downland rom (downland.rom or downland.bin) in the gamedata folder")
 
 
-def make_ball_events(output_folder, generated_folder):
-    """tools/ball_events.c runs the repository's game_8bit ball against each chamber's clean
-    background and writes the answers of its terrain tests (ball_events.c/h, which
-    game_vectrex/ball.c looks up). ball.c is compiled on its own, so that only its calls of the terrain
-    test go through the tool's recorder."""
-    original_game = wsl_path(os.path.join(ROOT_FOLDER, "game_8bit"))
-    generated = wsl_path(generated_folder)
-    tool = wsl_path(os.path.join(output_folder, "ball_events"))
-    ball_object = wsl_path(os.path.join(output_folder, "ball_events_ball.o"))
-    flags = "-O1 -std=gnu11 -w -I%s -I%s" % (original_game, generated)
-    run(["wsl", "-e", "bash", "-c",
-         "gcc %s -DtestTerrainCollision=recordedTerrainTest -c %s/ball.c -o %s && "
-         "gcc %s -o %s %s %s %s/physics_utils.c %s/resources.c" %
-         (flags, original_game, ball_object,
-          flags, tool, wsl_path(os.path.join(PLATFORM_FOLDER, "tools", "ball_events.c")), ball_object, original_game, generated)])
-    run(["wsl", "-e", tool, wsl_path(os.path.join(generated_folder, "clean_backgrounds.bin")), generated])
-
-
 def make_data(output_folder, generated_folder):
     exporter = os.path.join(output_folder, "vectrex_exporter")
     sources = " ".join(wsl_path(os.path.join(ROOT_FOLDER, source)) for source in EXPORTER_SOURCES)
     run(["wsl", "-e", "bash", "-c", "gcc -O1 -std=gnu11 -w -I%s -o %s %s" % (wsl_path(os.path.join(ROOT_FOLDER, "game")), wsl_path(exporter), sources)])
     run(["wsl", "-e", wsl_path(exporter), wsl_path(find_rom()), wsl_path(generated_folder)])
-    make_ball_events(output_folder, generated_folder)
     # the sound effects, from the recordings in the repository's sounds folder
     run([sys.executable, os.path.join(PLATFORM_FOLDER, "tools", "coco2ay.py"),
          os.path.join(ROOT_FOLDER, "sounds"), generated_folder])
@@ -107,18 +91,20 @@ def make_data(output_folder, generated_folder):
 
 
 def compile_sources(generated_folder, object_folder, collision_region_address):
-    game_folder = os.path.join(PLATFORM_FOLDER, "game_vectrex")
+    game_folder = os.path.join(ROOT_FOLDER, "game_8bit")
     source_folders = [game_folder, os.path.join(game_folder, "rooms"), os.path.join(PLATFORM_FOLDER, "source"), generated_folder]
     includes = ["-I" + folder for folder in source_folders]
     objects = []
     for folder in source_folders:
         for source in sorted(glob.glob(os.path.join(folder, "*.c"))):
+            if folder == game_folder and os.path.basename(source) in UNUSED_GAME_SOURCES:
+                continue
             name = os.path.splitext(os.path.basename(source))[0]
             assembly = os.path.join(object_folder, name + ".s")
             relocatable = os.path.join(object_folder, name + ".rel")
             flags = [("-Os" if flag == "-O3" and os.path.basename(source) in SIZE_OPTIMISED_SOURCES else flag)
                      for flag in COMPILER_FLAGS]
-            run([os.path.join(COMPILER_FOLDER, "gcc6809.exe")] + flags
+            run([os.path.join(COMPILER_FOLDER, "gcc6809.exe")] + flags + GAME_FLAGS
                 + ["-DCOLLISION_REGION_ADDRESS=0x%x" % collision_region_address]
                 + includes + [source, "-o", assembly])
             run([os.path.join(COMPILER_FOLDER, "as6809.exe"), "-x", "-p", "-l", "-o", "-y", "-g", relocatable, assembly])
@@ -164,8 +150,10 @@ def main():
     object_folder = os.path.join(output_folder, "objects")
     for folder in (output_folder, generated_folder, object_folder):
         os.makedirs(folder, exist_ok=True)
-    for old_file in glob.glob(os.path.join(object_folder, "*")):
-        os.remove(old_file)
+    # start both from empty, so files an older build made don't get compiled in
+    for folder in (generated_folder, object_folder):
+        for old_file in glob.glob(os.path.join(folder, "*")):
+            os.remove(old_file)
 
     make_data(output_folder, generated_folder)
     # the collision maps end the cartridge; the program goes below them

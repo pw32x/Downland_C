@@ -13,7 +13,8 @@
 // frame, so they're caught up all at once when the player leaves the room.
 static dl_u16 framesInRoom = 0;
 
-static void refillOtherRoomTimers(void)
+// not inlined: it's called from three places, and doesn't run every frame
+static NOINLINE void refillOtherRoomTimers(void)
 {
 	PlayerData* playerData = CURRENT_PLAYER_DATA;
 	dl_u8 loop;

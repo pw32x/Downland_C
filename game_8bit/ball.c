@@ -1,7 +1,7 @@
 #include "ball.h"
-#include "physics_utils.h"
 #include "dl_platform.h"
 #include "resources.h"
+#include "ball_events.h"
 
 dl_u8 ballData_enabled;
 dl_u8 ballData_state;	// 0 - inactive
@@ -14,36 +14,38 @@ dl_u16 ballData_speedx;
 dl_u16 ballData_speedy; // high resolution
 dl_u8 ballData_fallStateCounter;
 
+// The ball doesn't test the background. Its landings and wall hits were worked out ahead
+// of time (ball_events.c), and it steps through them, repeating every period. It still
+// does its own gravity.
+static const BallEvents* ballEvents;
+static dl_u16 ballUpdateNumber;
+static const dl_u16* nextGroundEvent;
+static const dl_u16* nextWallEvent;
+
 #define BALL_START_X 0x65 // 101
 #define BALL_START_Y 0x74 // 116
-
-#define BALL_WALL_SENSOR_YOFFSET	5
 
 #define BALL_GROUND_FREEZE_TIME 0xfb
 
 #define BITSHIFTED_SPRITE_FRAME_SIZE (BALL_SPRITE_ROWS * 3) // rows * 3 bytes per row
 
-// used as a sensor at the bottom of the
-// ball to detect whether the ball is touching
-// the floor. 
-const dl_u16 ballGroundCollisionMasks[4] =
+static void startBallCycle(void)
 {
-	0x0300, // 0000001100000000b
-	0x00c0, // 0000000011000000b
-	0x0030, // 0000000000110000b
-	0x0c00  // 0000110000000000b
-};
+	ballUpdateNumber = 0;
+	nextGroundEvent = ballEvents->groundEvents;
+	nextWallEvent = ballEvents->wallEvents;
+}
 
-// used as a sensor mid-way across the
-// ball to detect whether it has touched
-// a wall.
-const dl_u16 ballWideCollisionMasks[4] =
+// whether a test touches terrain on this update: the next of its update numbers is this one
+static inline dl_u8 touchesOnUpdate(const dl_u16** nextEvent, dl_u16 updateNumber)
 {
-    0x3ff0, // 0011111111110000b
-    0x0ffc, // 0000111111111100b
-    0x03ff, // 0000001111111111b
-    0xffc0, // 1111111111000000b
-};
+	if (**nextEvent == updateNumber)
+	{
+		(*nextEvent)++;
+		return TRUE;
+	}
+	return FALSE;
+}
 
 void initBallPhysics(void)
 {
@@ -78,16 +80,27 @@ void Ball_Init(dl_u8 roomNumber)
 	ballData_enabled = TRUE;
 	ballData_fallStateCounter = 0; // unsure if should init every reset or just at room start
 
+	ballEvents = ballEventsByRoom[roomNumber];
+	startBallCycle();
+
 	initBallPhysics();
 }
 
 
 void Ball_Update(void)
 {
-	dl_u8 terrainTest;
+	dl_u16 updateNumber;
 
 	if (!ballData_enabled)
 		return;
+
+	// this update's number within the period
+	if (ballUpdateNumber == ballEvents->period)
+	{
+		startBallCycle();
+	}
+	updateNumber = ballUpdateNumber;
+	ballUpdateNumber++;
 
 	// we're deactivated, so activate
 	if (!ballData_state)
@@ -120,15 +133,13 @@ void Ball_Update(void)
 	}
 	else
 	{
-		if (TOUCHES_TERRAIN(testTerrainCollision(GET_HIGH_BYTE(ballData_x), 
-												 GET_HIGH_BYTE(ballData_y) + BALL_SPRITE_ROWS, 
-												 ballGroundCollisionMasks)))
+		if (touchesOnUpdate(&nextGroundEvent, updateNumber))
 		{
 			// we've hit the ground. stop our y speed
 			// and set the counter so that we don't move
 			// for a bit.
 			ballData_speedy = 0xff00;
-			ballData_fallStateCounter = BALL_GROUND_FREEZE_TIME; 
+			ballData_fallStateCounter = BALL_GROUND_FREEZE_TIME;
 		}
 		else
 		{
@@ -139,17 +150,13 @@ void Ball_Update(void)
 				ballData_speedy = 0x100;
 		}
 	}
-	
+
 	if ((dl_s8)ballData_fallStateCounter >= 0)
 	{
 		ballData_x += ballData_speedx;
-		ballData_y += ballData_speedy;	
+		ballData_y += ballData_speedy;
 
-		terrainTest = testTerrainCollision(GET_HIGH_BYTE(ballData_x), 
-										   GET_HIGH_BYTE(ballData_y) + BALL_WALL_SENSOR_YOFFSET, 
-										   ballWideCollisionMasks);
-
-		if (TOUCHES_TERRAIN(terrainTest))
+		if (touchesOnUpdate(&nextWallEvent, updateNumber))
 		{
 			ballData_state = 0xff;
 		}

@@ -11,6 +11,12 @@
 #endif
 //#define DISABLE_ENEMIES
 
+// Marks a function the compiler must not copy into its callers. Empty unless the port's
+// build sets it, as the Vectrex does to keep gcc6809 from growing the stack.
+#ifndef NOINLINE
+#define NOINLINE
+#endif
+
 #define TARGET_FPS 60
 
 #define DOWNLAND_ROM_SIZE 8192

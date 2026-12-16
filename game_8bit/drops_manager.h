@@ -15,6 +15,9 @@ void DropsManager_Init(const DropSpawnPositions* dropSpawnPositions,
 
 void DropsManager_Update(dl_u8 gameCompletionCount);
 
+// the bits of each of a byte's four pixels, by x position
+extern const dl_u8 pixelMasks[4];
+
 extern Drop dropData_drops[NUM_DROPS];
 extern const DropSpawnPositions* dropData_dropSpawnPositions;
 extern dl_u8 dropData_activeDropsCount;

@@ -35,8 +35,8 @@ LDFLAGS=$(TARGET) -vn -m -pragma-define:__crt_org_bss=0xB800
 # get project, game, and generated source files
 CS			= $(shell find $(SOURCE_DIR) -name '*.c')
 HEADERS		= $(shell find $(SOURCE_DIR) -name '*.h')
-# game_8bit/tools holds the PC tools that generate shared tables, not game code
-GAME_CS		= $(shell find $(GAME_DIR) -name '*.c' -not -path '$(GAME_DIR)/tools/*')
+# the game and its rooms. Not game_8bit/tools, which holds the PC tools that generate shared tables.
+GAME_CS		= $(wildcard $(GAME_DIR)/*.c) $(wildcard $(GAME_DIR)/rooms/*.c)
 GAME_HEADERS	= $(shell find $(GAME_DIR) -name '*.h')
 GENERATED_CS	= $(wildcard $(GENERATED_DIR)/*.c)
 GENERATED_HEADERS = $(shell find $(GENERATED_DIR) -name '*.h')

@@ -3,8 +3,6 @@
 #include "base_defines.h"
 #include "drop_falls.h"
 
-#ifdef DROP_FALL_TABLE
-
 static const dl_u8 chamber0_area0[26] = { 34, 34, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 34, 34, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, };
 static const dl_u8 chamber0_area1[20] = { 11, 11, 11, 11, 11, 11, 11, 11, 34, 56, 11, 11, 11, 11, 11, 11, 11, 11, 34, 56, };
 static const dl_u8 chamber0_area2[4] = { 34, 34, 34, 34, };
@@ -99,5 +97,3 @@ const dl_u8* const* const dropFallTables[DROP_FALLS_SCREEN_COUNT] =
     NULL,
     getReadyScreen_areas,
 };
-
-#endif

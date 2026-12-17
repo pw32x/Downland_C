@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.14.36401.2 d17.14
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "png2c", "png2c.csproj", "{DE026DE9-79DB-47C9-9119-A412FD1E6F59}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "1bitpng2c", "1bitpng2c.csproj", "{DE026DE9-79DB-47C9-9119-A412FD1E6F59}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

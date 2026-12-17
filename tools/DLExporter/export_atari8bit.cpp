@@ -36,8 +36,8 @@ void writeRomBytes(const dl_u8* bytes, int count, std::ofstream& outFile)
     outFile.write(reinterpret_cast<const char*>(bytes), count);
 }
 
-// The Atari 8-bit ports show the CoCo's screen bytes as they are, so they take the sprites and
-// the font as the rom has them, in one file: sprites.bin, in this order:
+// The Atari 8-bit and 7800 ports take the sprites and the font as the rom has them, in one
+// file: sprites.bin, in this order:
 //   player                10 frames x 16 rows x 2 bytes
 //   player regeneration    8 frames x 16 rows x 2 bytes (4 facing right, 4 facing left)
 //   player splat           9 rows x 3 bytes

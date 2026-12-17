@@ -27,10 +27,11 @@ bool titleScreenTextInTileMap()
     return g_exportTarget == ExportTarget_Nes;
 }
 
-// the Atari shows the CoCo's screen bytes as they are, so it has no tiles
+// the Atari 8-bit shows the CoCo's screen bytes as they are, and the 7800 makes characters
+// from whole screens, so they have no tiles
 bool writesTileMaps()
 {
-    return g_exportTarget != ExportTarget_Atari8bit;
+    return g_exportTarget != ExportTarget_Atari8bit && g_exportTarget != ExportTarget_Atari7800;
 }
 
 bool g_writeBackgroundDrawCommands = false;
@@ -783,12 +784,13 @@ void createFolder(std::string& folder)
 void printHelp()
 {
     std::cout << "DLExporter: run it in a port's folder. It reads downland.rom and writes the generated folder.\n";
-    std::cout << "usage: DLExporter -tms9918 | -sms | -gg | -nes | -atari8bit [-background-draw-commands]\n";
+    std::cout << "usage: DLExporter -tms9918 | -sms | -gg | -nes | -atari8bit | -atari7800 [-background-draw-commands]\n";
     std::cout << "  -tms9918                   1bpp tiles and sprites: MSX, ColecoVision, SG-1000, TI-99, NABU\n";
     std::cout << "  -sms                       Master System: 4bpp sprites\n";
     std::cout << "  -gg                        Game Gear: 4bpp sprites and the small UI font\n";
     std::cout << "  -nes                       NES: one CHR file\n";
     std::cout << "  -atari8bit                 Atari 8-bit: the rom's sprites as they are\n";
+    std::cout << "  -atari7800                 Atari 7800: the rom's sprites as they are, and whole screens\n";
     std::cout << "  -background-draw-commands  also each room's drawing commands, for the ports that draw\n";
     std::cout << "                             the clean background into RAM (TI-99, NABU, Atari 8-bit)\n";
 }
@@ -796,7 +798,7 @@ void printHelp()
 // Run from a port's folder: reads downland.rom there and writes everything into generated\,
 // which it clears first.
 //
-//   DLExporter -tms9918 | -sms | -gg | -nes | -atari8bit [-background-draw-commands]
+//   DLExporter -tms9918 | -sms | -gg | -nes | -atari8bit | -atari7800 [-background-draw-commands]
 int main(int argumentCount, char* arguments[])
 {
     for (int loop = 1; loop < argumentCount; loop++)
@@ -826,6 +828,10 @@ int main(int argumentCount, char* arguments[])
         else if (argument == "-atari8bit")
         {
             g_exportTarget = ExportTarget_Atari8bit;
+        }
+        else if (argument == "-atari7800")
+        {
+            g_exportTarget = ExportTarget_Atari7800;
         }
         else
         {
@@ -912,6 +918,11 @@ int main(int argumentCount, char* arguments[])
     else if (g_exportTarget == ExportTarget_Atari8bit)
     {
         saveRomSprites(resources);
+    }
+    else if (g_exportTarget == ExportTarget_Atari7800)
+    {
+        saveRomSprites(resources);
+        saveScreens(resources);
     }
     else
     {

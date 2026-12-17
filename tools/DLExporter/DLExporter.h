@@ -53,7 +53,8 @@ enum ExportTarget
     ExportTarget_MasterSystem, // -sms: 4bpp sprites
     ExportTarget_GameGear,     // -gg: 4bpp sprites, plus the small UI font
     ExportTarget_Nes,          // -nes: one CHR file, title screen text in the title screen tile map
-    ExportTarget_Atari8bit     // -atari8bit: the rom's sprites as they are (sprites.bin), no tiles
+    ExportTarget_Atari8bit,    // -atari8bit: the rom's sprites as they are (sprites.bin), no tiles
+    ExportTarget_Atari7800     // -atari7800: the same sprites, plus whole screens, no tiles
 };
 
 extern ExportTarget g_exportTarget;
@@ -115,7 +116,10 @@ void saveSprites4bpp(const Resources& resources);
 void drawTitleScreenText(const Resources& resources, TileMap& tileMap, dl_u16 firstFontTile);
 void saveChr(const Resources& resources, const TileSet& tileSet);
 
-// export_atari8bit.cpp: Atari 5200 and 400/800/XL/XE
+// export_atari8bit.cpp: Atari 5200 and 400/800/XL/XE. The 7800 uses these sprites too.
 void saveRomSprites(const Resources& resources);
+
+// export_atari7800.cpp
+void saveScreens(const Resources& resources);
 
 #endif

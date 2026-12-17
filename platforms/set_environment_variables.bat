@@ -54,4 +54,7 @@ setx MSX_TOOLS "C:\development\msx"
 rem Atari 5200 and 400/800: the folder holding llvm-mos\ and the Altirra emulator (altirra\)
 setx ATARI8BIT_TOOLS "C:\development\atari8bit"
 
+rem Atari 7800: the folder holding llvm-mos\ and the A7800 emulator (a7800\)
+setx ATARI7800_TOOLS "C:\development\atari7800"
+
 pause

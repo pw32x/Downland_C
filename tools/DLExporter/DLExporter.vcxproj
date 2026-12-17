@@ -75,6 +75,7 @@
     <ClCompile Include="..\..\game\draw_utils.c" />
     <ClCompile Include="..\..\game\resource_loader_buffer.c" />
     <ClCompile Include="DLExporter.cpp" />
+    <ClCompile Include="export_atari7800.cpp" />
     <ClCompile Include="export_atari8bit.cpp" />
     <ClCompile Include="export_nes.cpp" />
     <ClCompile Include="export_sega.cpp" />

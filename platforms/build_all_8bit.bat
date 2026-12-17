@@ -4,7 +4,7 @@ rem Platforms with generated assets run build\build_gen.bat, the others build\bu
 rem Returns 0 when all of them built, 1 otherwise.
 setlocal enabledelayedexpansion
 
-set "PLATFORMS=atari8bit colecovision gamegear mastersystem msx nabu nabu_tcp nes sg1000 ti99 vectrex"
+set "PLATFORMS=atari7800 atari8bit colecovision gamegear mastersystem msx nabu nabu_tcp nes sg1000 ti99 vectrex"
 set "FAILED="
 
 for %%P in (%PLATFORMS%) do (

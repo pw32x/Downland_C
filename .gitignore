@@ -512,3 +512,6 @@ platforms/msx/downland.rom
 /platforms/atari8bit/out
 /platforms/atari8bit/generated
 platforms/atari8bit/downland.rom
+/platforms/atari7800/out
+/platforms/atari7800/generated
+platforms/atari7800/downland.rom

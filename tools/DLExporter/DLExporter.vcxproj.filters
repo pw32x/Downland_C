@@ -13,6 +13,9 @@
     <ClCompile Include="DLExporter.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="export_atari7800.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="export_atari8bit.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

@@ -45,6 +45,7 @@ Emultor
 - an emulator (there are very many. I used gearcoleco https://github.com/drhelius/Gearcoleco)
 - the built downland.col as a file 
 - load the rom in the emulator and enjoy
+- or set the COLECOVISION_EMULATOR_PATH environment variable to Gearcoleco.exe and run build\run.bat
 
 ## CONTROLS
 

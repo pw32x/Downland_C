@@ -45,6 +45,7 @@ Emultor
 - an emulator (there are very many. I use Emulicious https://emulicious.net/)
 - the built Downland.sg as a file 
 - load the rom in the emulator and enjoy
+- or set the EMULICIOUS_PATH environment variable to Emulicious.exe and run build\run.bat
 
 ## CONTROLS
 

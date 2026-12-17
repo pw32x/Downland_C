@@ -4,10 +4,10 @@ rem Platforms with generated assets run build\reset.bat, the others build\clean.
 rem Returns 0 when all of them cleaned, 1 otherwise.
 setlocal enabledelayedexpansion
 
-set "PLATFORMS=atari7800 atari8bit colecovision gamegear mastersystem msx nabu nabu_tcp nes sg1000 ti99 vectrex"
+call "%~dp0platform_list.bat"
 set "FAILED="
 
-for %%P in (%PLATFORMS%) do (
+for %%P in (%PLATFORMS_8BIT%) do (
     set "SCRIPT=clean.bat"
     if exist "%~dp0%%P\build\reset.bat" set "SCRIPT=reset.bat"
     echo.

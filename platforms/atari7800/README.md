@@ -27,7 +27,7 @@ The game is a 48KB cartridge for NTSC consoles. It has only been tested in emula
 
 Emulation
 - You'll need the A7800 emulator (https://github.com/7800-devtools/a7800).
-- run build\run.bat to build the game and start it
+- run build\run.bat to start the game
 
 Hardware
 - You'll need a flash cartridge that supports 48KB games.

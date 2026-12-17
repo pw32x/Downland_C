@@ -27,7 +27,7 @@ The game is a plain 32KB cartridge. It has only been tested in emulator.
 
 Emulation
 - You'll need the openMSX emulator (https://openmsx.org/). Its free C-BIOS machines are enough.
-- run build\run.bat, which builds the game and starts it in openMSX
+- run build\run.bat to start the game in openMSX
 
 Hardware
 - You'll need 16KB of RAM minimum.

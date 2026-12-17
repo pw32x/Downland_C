@@ -28,8 +28,8 @@ Both versions are cartridges for NTSC machines. They have only been tested in em
 
 Emulation
 - You'll need the Altirra emulator (https://www.virtualdub.org/altirra.html). Its built-in system roms are enough.
-- run build\run_5200.bat to build the 5200 version and start it
-- run build\run_8bit.bat to build the computer version and start it on an Atari 800. Use run_8bit.bat xl for an 800XL.
+- run build\run_5200.bat to start the 5200 version
+- run build\run_8bit.bat to start the computer version on an Atari 800. Use run_8bit.bat xl for an 800XL.
 
 Hardware
 - The 5200 version is a plain 32KB cartridge.

@@ -27,7 +27,7 @@ Since I have no TI-99/4A, I've only been able to test in emulator. The game is a
 
 Emulation
 - You'll need the Classic99 emulator (https://harmlesslion.com/software/classic99). Run it with the 32KB memory expansion activated.
-- run build\run.bat, which builds the game and starts it in Classic99
+- run build\run.bat to start the game in Classic99
 
 Hardware
 - load downland8.bin as a cartridge 

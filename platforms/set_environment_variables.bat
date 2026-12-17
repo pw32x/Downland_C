@@ -19,8 +19,15 @@ setx SDCC_PATH "C:\development\sms\sdcc-4.3.0"
 rem Hands DEV32X to WSL, where the 32X builds
 setx WSLENV "DEV32X"
 
-rem NES: the llvm-mos SDK folder
+rem ColecoVision: the Gearcoleco emulator
+setx COLECOVISION_EMULATOR_PATH "C:\development\coleco\Gearcoleco-1.5.3-windows-x64\Gearcoleco.exe"
+
+rem Game Gear, Master System, SG-1000: the Emulicious emulator
+setx EMULICIOUS_PATH "C:\development\sms\emulicious\Emulicious.exe"
+
+rem NES: the llvm-mos SDK folder, and the Mesen emulator
 setx LLVM_MOS_PATH "C:\development\nes\llvm-mos-windows\llvm-mos"
+setx NES_EMULATOR_PATH "C:\development\nes\emulators\Mesen_2.1.1_Windows\Mesen.exe"
 
 rem Genesis: the SGDK folder
 setx GDK_WIN "C:\development\genesis\SGDK"

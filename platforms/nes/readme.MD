@@ -32,6 +32,7 @@ Emulator
 - an emulator (there are very many. I used Mesen https://www.mesen.ca/)
 - the built downland.nes as a file 
 - load the rom in the emulator and enjoy
+- or set the NES_EMULATOR_PATH environment variable to Mesen.exe and run build\run.bat
 
 ## CONTROLS
 

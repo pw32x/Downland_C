@@ -51,4 +51,7 @@ setx TI99_TOOLS "C:\development\ti99"
 rem MSX: the folder holding the SDCC 4.6 compiler (sdcc\) and the openMSX emulator (openmsx\)
 setx MSX_TOOLS "C:\development\msx"
 
+rem Atari 5200 and 400/800: the folder holding llvm-mos\ and the Altirra emulator (altirra\)
+setx ATARI8BIT_TOOLS "C:\development\atari8bit"
+
 pause

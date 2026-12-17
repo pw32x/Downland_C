@@ -4,7 +4,7 @@ rem Platforms with generated assets run build\reset.bat, the others build\clean.
 rem Returns 0 when all of them cleaned, 1 otherwise.
 setlocal enabledelayedexpansion
 
-set "PLATFORMS=colecovision gamegear mastersystem msx nabu nabu_tcp nes sg1000 ti99 vectrex"
+set "PLATFORMS=atari8bit colecovision gamegear mastersystem msx nabu nabu_tcp nes sg1000 ti99 vectrex"
 set "FAILED="
 
 for %%P in (%PLATFORMS%) do (

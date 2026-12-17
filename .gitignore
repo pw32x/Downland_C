@@ -509,3 +509,6 @@ platforms/ti99/downland.rom
 /platforms/msx/out
 /platforms/msx/generated
 platforms/msx/downland.rom
+/platforms/atari8bit/out
+/platforms/atari8bit/generated
+platforms/atari8bit/downland.rom

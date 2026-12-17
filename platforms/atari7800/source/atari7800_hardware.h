@@ -15,6 +15,9 @@
 #define TIA_AUDIO_VOLUME_0              HARDWARE_REGISTER(0x19)   // AUDV0: 0 to 15
 #define TIA_AUDIO_VOLUME_1              HARDWARE_REGISTER(0x1A)
 #define TIA_BUTTON_PRESSED_BIT          0x80
+#define TIA_AUDIO_REGISTER(offset)      (((volatile dl_u8*)0x15)[offset])   // from AUDC0
+#define TIA_AUDIO_VOLUME_ONLY           0     // for AUDC
+#define TIA_AUDIO_PURE_TONE             4
 
 // MARIA: graphics
 #define MARIA_BACKGROUND_COLOR          HARDWARE_REGISTER(0x20)   // BACKGRND
@@ -39,10 +42,6 @@
 // CTRL: DMA off (the screen shows the background colour)
 #define MARIA_CONTROL_DISPLAY_OFF       0x7F
 
-// first byte of a display list list entry. the low bits are the zone's height - 1
-#define DLL_DISPLAY_LIST_INTERRUPT      0x80
-#define DLL_HOLEY_DMA_16_HIGH_ZONES     0x40
-
 // RIOT: joysticks, console switches and the timer
 #define RIOT_JOYSTICKS                  HARDWARE_REGISTER(0x280)  // SWCHA: a bit clear for each direction held
 #define RIOT_CONSOLE_SWITCHES           HARDWARE_REGISTER(0x282)  // SWCHB: a bit clear for each switch pressed
@@ -60,6 +59,9 @@
 #define JOYSTICK_TWO_DOWN               0x02
 #define JOYSTICK_TWO_UP                 0x01
 #define CONSOLE_SWITCH_PAUSE            0x08
+
+// the display list list, in RAM for the interrupts to change
+extern volatile dl_u8 displayListList[];
 
 // goes up once a frame, when MARIA is done with the visible zones
 extern volatile dl_u8 atari7800_frameCounter;

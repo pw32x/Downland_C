@@ -23,7 +23,7 @@ Instructions:
 
 ## RUNNING THE GAME
 
-The game is a 48KB cartridge for NTSC consoles. It has only been tested in emulator. It has no sound yet.
+The game is a 48KB cartridge for NTSC consoles. It has only been tested in emulator.
 
 Emulation
 - You'll need the A7800 emulator (https://github.com/7800-devtools/a7800).

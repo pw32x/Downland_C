@@ -88,14 +88,19 @@ addSprite:
     lda mos8(GRAPHICS_COLUMN)
     sta (DISPLAY_LIST_LOW),y
     iny
-    lda mos8(WIDTH_AND_PALETTE)
-    sta (DISPLAY_LIST_LOW),y
     iny
     lda mos8(GRAPHICS_PAGE)
     sta (DISPLAY_LIST_LOW),y
     iny
     lda mos8(HORIZONTAL_POSITION)
     sta (DISPLAY_LIST_LOW),y
+    ; the width last. it replaces the end of the list, so MARIA never sees half an entry
+    dey
+    dey
+    lda mos8(WIDTH_AND_PALETTE)
+    sta (DISPLAY_LIST_LOW),y
+    iny
+    iny
     iny
     tya
     sta zoneDisplayListFill,x
@@ -163,12 +168,20 @@ displayListAddresses:
 #define SOURCE_HIGH             __rc3
 #define DESTINATION_LOW         __rc4
 #define DESTINATION_HIGH        __rc5
-#define BYTES_LEFT              __rc6
+#define ENTRIES_SIZE            __rc6
 #define ENTRY_START             __rc7
 #define ENTRY_END               __rc8
 #define ADDRESS_LOW             __rc9
 #define ADDRESS_HIGH            __rc10
-#define FILL                    __rc11
+#define SKIPPED_SIZE            __rc11
+#define FIRST_SHOWN             __rc12
+#define END_SHOWN               __rc13
+#define END_SHOWN_PLUS_ONE      __rc14
+#define WIDTH_BYTE_TWICE        __rc15
+
+; an entry's end is its start + this - its width byte * 2. the width byte is 32 - the width,
+; and a character is two positions
+#define WIDEST_ENTRY_POSITIONS  (MAXIMUM_ENTRY_WIDTH * 2)
 
 ; void copyBackgroundEntries(const dl_u8* source)
 ;
@@ -180,6 +193,12 @@ displayListAddresses:
 .section .text.copyBackgroundEntries,"ax",@progbits
 .global copyBackgroundEntries
 copyBackgroundEntries:
+    lda backgroundFirstHorizontal
+    sta mos8(FIRST_SHOWN)
+    ldy backgroundEndHorizontal
+    sty mos8(END_SHOWN)
+    iny
+    sty mos8(END_SHOWN_PLUS_ONE)
     ldx #0
 
 .LcopyZone:
@@ -191,11 +210,10 @@ copyBackgroundEntries:
     sta mos8(DESTINATION_LOW)
     lda displayListAddresses+1,y
     sta mos8(DESTINATION_HIGH)
-    lda #0
-    sta mos8(FILL)
 
     ; the zone's byte count, or where the entries carry on from
     ldy #0
+    sty mos8(SKIPPED_SIZE)
 .LreadZoneCount:
     lda (SOURCE_LOW),y
     cmp #ZONE_ENTRIES_CONTINUE_AT
@@ -211,57 +229,90 @@ copyBackgroundEntries:
     ldy #0
     beq .LreadZoneCount
 .LzoneCountRead:
-    sta mos8(BYTES_LEFT)
+    sta mos8(ENTRIES_SIZE)
     inc mos8(SOURCE_LOW)
     bne .LcopyEntry
     inc mos8(SOURCE_HIGH)
 
+    ; y is the entry's offset in both the source and the destination
 .LcopyEntry:
-    lda mos8(BYTES_LEFT)
-    bne .LcopyEntryHorizontalSpan
+    cpy mos8(ENTRIES_SIZE)
+    bne .LcopyNextEntry
     jmp .LcopyZoneEntriesDone
+.LcopyNextEntry:
 
-.LcopyEntryHorizontalSpan:
-    ; where the entry starts and ends. a width of 0 means 32, and a character is two positions
-    ldy #3
-    lda #0
-    sec
-    sbc (SOURCE_LOW),y
-    and #DISPLAY_LIST_WIDTH_MASK
-    bne .LcopyEntryWidthKnown
-    lda #MAXIMUM_ENTRY_WIDTH
-.LcopyEntryWidthKnown:
+    iny
+    iny
+    iny
+    lda (SOURCE_LOW),y
     asl
-    ldy #4
+    sta mos8(WIDTH_BYTE_TWICE)
+    iny
+    lda (SOURCE_LOW),y
+    cmp mos8(FIRST_SHOWN)
+    bcc .LcopyPartOfEntry
+    ; carry is set
+    adc #(WIDEST_ENTRY_POSITIONS - 1)
+    sec
+    sbc mos8(WIDTH_BYTE_TWICE)
+    cmp mos8(END_SHOWN_PLUS_ONE)
+    bcs .LcopyPartOfEntry
+
+    ; all of it is shown, so copy it as it is. most are, so this has to be fast
+    lda (SOURCE_LOW),y
+    sta (DESTINATION_LOW),y
+    dey
+    lda (SOURCE_LOW),y
+    sta (DESTINATION_LOW),y
+    dey
+    lda (SOURCE_LOW),y
+    sta (DESTINATION_LOW),y
+    dey
+    lda #DISPLAY_LIST_CHARACTER_MODE
+    sta (DESTINATION_LOW),y
+    dey
+    lda (SOURCE_LOW),y
+    sta (DESTINATION_LOW),y
+    tya
     clc
-    adc (SOURCE_LOW),y
-    sta mos8(ENTRY_END)
+    adc #CHARACTER_ENTRY_SIZE
+    tay
+    bne .LcopyEntry
+
+.LcopyPartOfEntry:
     lda (SOURCE_LOW),y
     sta mos8(ENTRY_START)
+    clc
+    adc #WIDEST_ENTRY_POSITIONS
+    sec
+    sbc mos8(WIDTH_BYTE_TWICE)
+    sta mos8(ENTRY_END)
 
-    ; skip it if none of it is shown
-    lda backgroundFirstHorizontal
+    ; skip it if it's before the part shown
+    lda mos8(FIRST_SHOWN)
     cmp mos8(ENTRY_END)
-    bcs .LcopyNextEntry
+    bcs .LskipEntry
+
+    ; the entries are in order, so if it's after the part shown, so are the rest
     lda mos8(ENTRY_START)
-    cmp backgroundEndHorizontal
-    bcs .LcopyNextEntry
+    cmp mos8(END_SHOWN)
+    bcs .LskipRestOfZone
 
     ; the characters' address
-    ldy #0
-    lda (SOURCE_LOW),y
-    sta mos8(ADDRESS_LOW)
-    ldy #2
+    dey
+    dey
     lda (SOURCE_LOW),y
     sta mos8(ADDRESS_HIGH)
+    dey
+    dey
+    lda (SOURCE_LOW),y
+    sta mos8(ADDRESS_LOW)
 
     ; cut off the characters before what is shown
-    lda mos8(ENTRY_START)
-    cmp backgroundFirstHorizontal
-    bcs .LcopyEntryStartShown
-    lda backgroundFirstHorizontal
+    lda mos8(FIRST_SHOWN)
     sec
     sbc mos8(ENTRY_START)
+    bcc .LcopyEntryStartShown
     lsr
     clc
     adc mos8(ADDRESS_LOW)
@@ -269,19 +320,18 @@ copyBackgroundEntries:
     bcc .LcopyEntryAddressMoved
     inc mos8(ADDRESS_HIGH)
 .LcopyEntryAddressMoved:
-    lda backgroundFirstHorizontal
+    lda mos8(FIRST_SHOWN)
     sta mos8(ENTRY_START)
 .LcopyEntryStartShown:
 
     ; and the characters after it
     lda mos8(ENTRY_END)
-    cmp backgroundEndHorizontal
+    cmp mos8(END_SHOWN)
     bcc .LcopyEntryEndShown
-    lda backgroundEndHorizontal
+    lda mos8(END_SHOWN)
     sta mos8(ENTRY_END)
 .LcopyEntryEndShown:
 
-    ldy mos8(FILL)
     lda mos8(ADDRESS_LOW)
     sta (DESTINATION_LOW),y
     iny
@@ -303,28 +353,35 @@ copyBackgroundEntries:
     lda mos8(ENTRY_START)
     sta (DESTINATION_LOW),y
     iny
-    sty mos8(FILL)
+    jmp .LcopyEntry
 
-.LcopyNextEntry:
-    lda mos8(SOURCE_LOW)
+.LskipEntry:
+    ; move the destination back, so y still works for both
+    iny
+    lda mos8(SKIPPED_SIZE)
     clc
     adc #CHARACTER_ENTRY_SIZE
-    sta mos8(SOURCE_LOW)
-    bcc .LcopyNextEntrySourceMoved
-    inc mos8(SOURCE_HIGH)
-.LcopyNextEntrySourceMoved:
-    lda mos8(BYTES_LEFT)
+    sta mos8(SKIPPED_SIZE)
+    lda mos8(DESTINATION_LOW)
     sec
     sbc #CHARACTER_ENTRY_SIZE
-    sta mos8(BYTES_LEFT)
+    sta mos8(DESTINATION_LOW)
+    bcs .LskipEntryDone
+    dec mos8(DESTINATION_HIGH)
+.LskipEntryDone:
     jmp .LcopyEntry
+
+.LskipRestOfZone:
+    dey
+    dey
+    dey
+    dey
 
 .LcopyZoneEntriesDone:
     ; the wipe's border
     lda backgroundBorderHorizontal
     cmp #NO_POSITION
     beq .LcopyBorderDone
-    ldy mos8(FILL)
     lda #mos16lo(wipeBorderCharacter)
     sta (DESTINATION_LOW),y
     iny
@@ -341,15 +398,16 @@ copyBackgroundEntries:
     lda backgroundBorderHorizontal
     sta (DESTINATION_LOW),y
     iny
-    sty mos8(FILL)
 .LcopyBorderDone:
 
     ; end the display list
-    ldy mos8(FILL)
     iny
     lda #0
     sta (DESTINATION_LOW),y
-    lda mos8(FILL)
+    dey
+    tya
+    sec
+    sbc mos8(SKIPPED_SIZE)
     sta zoneDisplayListFill,x
     sta zoneBackgroundFill,x
     sta zoneStaticFill,x
@@ -357,8 +415,45 @@ copyBackgroundEntries:
     inx
     cpx #VISIBLE_ZONE_COUNT
     bcs .LcopyDone
+
+    ; the next zone's entries
+    lda mos8(SOURCE_LOW)
+    clc
+    adc mos8(ENTRIES_SIZE)
+    sta mos8(SOURCE_LOW)
+    bcc .LcopyNextZone
+    inc mos8(SOURCE_HIGH)
+.LcopyNextZone:
     jmp .LcopyZone
 .LcopyDone:
+    rts
+
+; void hideDisplayLists(void)
+;
+; empties the display lists for a new screen. They're cleared all the way, because drawing a new
+; room runs into the visible zones. Each sprite added then has a 0 after it to end the list.
+.section .text_tail.hideDisplayLists,"ax",@progbits
+.global hideDisplayLists
+hideDisplayLists:
+    lda #0
+    ; end them all first, so MARIA doesn't see them half cleared
+.Lzone = 0
+.rept VISIBLE_ZONE_COUNT
+    sta displayLists + (.Lzone * DISPLAY_LIST_SIZE) + DISPLAY_LIST_END_MARKER_OFFSET
+.Lzone = .Lzone + 1
+.endr
+
+    ldx #(DISPLAY_LIST_SIZE - 1)
+.LhideDisplayListsByte:
+.Lzone = 0
+.rept VISIBLE_ZONE_COUNT
+    sta displayLists + (.Lzone * DISPLAY_LIST_SIZE),x
+.Lzone = .Lzone + 1
+.endr
+    dex
+    bmi .LhideDisplayListsDone
+    jmp .LhideDisplayListsByte
+.LhideDisplayListsDone:
     rts
 
 ; void startStaticSprites(void)

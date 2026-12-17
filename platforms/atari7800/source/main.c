@@ -17,6 +17,7 @@
 #include "chambers.h"
 #include "rooms/titlescreen.h"
 #include "dl_sound.h"
+#include "sound.h"
 #include "joystick_data.h"
 #include "bird.h"
 #include "ball.h"
@@ -39,15 +40,6 @@
 
 // a column's horizontal position, for a display list entry
 #define COLUMN_POSITION(column)         (HORIZONTAL_OFFSET + ((column) * HORIZONTAL_UNITS_PER_CHARACTER))
-
-// blank zones, to cover all the lines MARIA shows: 25 lines above (16 + 9), and plenty below
-#define TOP_BLANK_ZONE_COUNT            2
-#define BOTTOM_BLANK_ZONE_COUNT         3
-#define MAXIMUM_ZONE_HEIGHT             16
-#define FIRST_TOP_BLANK_ZONE_HEIGHT     16
-#define SECOND_TOP_BLANK_ZONE_HEIGHT    9
-#define ZONE_COUNT                      (TOP_BLANK_ZONE_COUNT + VISIBLE_ZONE_COUNT + BOTTOM_BLANK_ZONE_COUNT)
-#define DLL_ENTRY_SIZE                  3
 
 // $4000 to $7FFF is for the code that runs every frame. Screen change code goes at $F000
 #define SCREEN_CHANGE_CODE(name)        __attribute__((section(".text_tail." name)))
@@ -103,7 +95,7 @@ __attribute__((section(".bss.measure"))) dl_u8 measurePreviousFrame;
 
 // MARIA reads these, so they can't be in the zero page
 __attribute__((section(".display_lists"))) dl_u8 displayLists[VISIBLE_ZONE_COUNT][DISPLAY_LIST_SIZE];
-__attribute__((section(".display_lists"))) dl_u8 displayListList[ZONE_COUNT * DLL_ENTRY_SIZE];
+__attribute__((section(".display_lists"))) volatile dl_u8 displayListList[ZONE_COUNT * DLL_ENTRY_SIZE];
 __attribute__((section(".display_lists"))) dl_u8 emptyDisplayList[DISPLAY_LIST_END_SIZE];
 
 // offsets into each zone's display list
@@ -135,6 +127,7 @@ void addSprite(dl_u8 x, dl_u8 y, dl_u8 graphicsColumn, dl_u8 widthInBytes, dl_u8
 void resetSprites(void);
 void finishSprites(void);
 void copyBackgroundEntries(const dl_u8* source);
+void hideDisplayLists(void);
 void startStaticSprites(void);
 void keepStaticSprites(void);
 
@@ -164,27 +157,11 @@ void dl_memset(void* source, dl_u8 value, dl_u16 count)
 	}
 }
 
-// sound: not done yet
-void Sound_Play(dl_u8 soundIndex, dl_u8 loop)
-{
-	UNUSED(soundIndex);
-	UNUSED(loop);
-}
-
-void Sound_Stop(dl_u8 soundIndex)
-{
-	UNUSED(soundIndex);
-}
-
-static void Sound_StopAll(void)
-{
-}
-
 // display lists
 
 static void setDisplayListListEntry(dl_u8 zone, dl_u8 flagsAndHeight, const dl_u8* displayList)
 {
-	dl_u8* entry = &displayListList[zone * DLL_ENTRY_SIZE];
+	volatile dl_u8* entry = &displayListList[zone * DLL_ENTRY_SIZE];
 
 	entry[0] = flagsAndHeight;
 	entry[1] = GET_HIGH_BYTE((dl_u16)displayList);
@@ -201,7 +178,7 @@ static void initDisplayLists(void)
 	emptyDisplayList[1] = 0;
 
 	setDisplayListListEntry(0, FIRST_TOP_BLANK_ZONE_HEIGHT - 1, emptyDisplayList);
-	setDisplayListListEntry(1, SECOND_TOP_BLANK_ZONE_HEIGHT - 1, emptyDisplayList);
+	setDisplayListListEntry(1, PULSE_START_FLAGS_AND_HEIGHT, emptyDisplayList);
 
 	for (zone = 0; zone < VISIBLE_ZONE_COUNT; zone++)
 	{
@@ -213,7 +190,7 @@ static void initDisplayLists(void)
 		zoneBackgroundFill[zone] = 0;
 		zoneStaticFill[zone] = 0;
 
-		flagsAndHeight = DLL_HOLEY_DMA_16_HIGH_ZONES | (ZONE_HEIGHT - 1);
+		flagsAndHeight = VISIBLE_ZONE_FLAGS_AND_HEIGHT;
 
 		// the last visible zone interrupts, so we know MARIA is done with the display lists
 		if (zone == VISIBLE_ZONE_COUNT - 1)
@@ -227,18 +204,6 @@ static void initDisplayLists(void)
 	for (zone = 0; zone < BOTTOM_BLANK_ZONE_COUNT; zone++)
 	{
 		setDisplayListListEntry(TOP_BLANK_ZONE_COUNT + VISIBLE_ZONE_COUNT + zone, MAXIMUM_ZONE_HEIGHT - 1, emptyDisplayList);
-	}
-}
-
-// empties the display lists, so the old screen isn't shown half replaced
-SCREEN_CHANGE_CODE("hideDisplayLists")
-static void hideDisplayLists(void)
-{
-	dl_u8 zone;
-
-	for (zone = 0; zone < VISIBLE_ZONE_COUNT; zone++)
-	{
-		displayLists[zone][DISPLAY_LIST_END_MARKER_OFFSET] = 0;
 	}
 }
 
@@ -1121,6 +1086,7 @@ int main(void)
 	initDisplayLists();
 	resetSprites();
 	finishSprites();
+	Sound_Init();
 
 	// start MARIA in the vertical blank, so it reads the display list list from the start
 	while (!(MARIA_STATUS & MARIA_STATUS_VERTICAL_BLANK))
@@ -1168,6 +1134,7 @@ int main(void)
 		waitForEndOfVisibleZones();
 		MEASURE_WAIT_END();
 		SHOW_CPU_TIME(COLOR_CPU_TIME_DRAW);
+		Sound_Update();
 		resetSprites();
 
 		if (backgroundStale)

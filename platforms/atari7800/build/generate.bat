@@ -1,7 +1,7 @@
 @echo off
 setlocal
 rem Makes generated\ from downland.rom, with DLExporter.
-rem DLExporter empties generated\ first.
+rem DLExporter empties generated\ first. build.bat makes the sounds again.
 
 pushd "%~dp0.."
 call ..\..\tools\DLExporter\build_and_run.bat -atari7800

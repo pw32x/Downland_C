@@ -7,6 +7,24 @@
 #define ZONE_HEIGHT                     8
 #define SCREEN_HEIGHT                   (VISIBLE_ZONE_COUNT * ZONE_HEIGHT)
 
+// blank zones, to cover all the lines MARIA shows: 25 lines above (16 + 9), and plenty below
+#define TOP_BLANK_ZONE_COUNT            2
+#define BOTTOM_BLANK_ZONE_COUNT         3
+#define MAXIMUM_ZONE_HEIGHT             16
+#define FIRST_TOP_BLANK_ZONE_HEIGHT     16
+#define SECOND_TOP_BLANK_ZONE_HEIGHT    9
+#define ZONE_COUNT                      (TOP_BLANK_ZONE_COUNT + VISIBLE_ZONE_COUNT + BOTTOM_BLANK_ZONE_COUNT)
+
+// first byte of a display list list entry. the low bits are the zone's height - 1
+#define DLL_ENTRY_SIZE                  3
+#define DLL_DISPLAY_LIST_INTERRUPT      0x80
+#define DLL_HOLEY_DMA_16_HIGH_ZONES     0x40
+#define VISIBLE_ZONE_FLAGS_AND_HEIGHT   (DLL_HOLEY_DMA_16_HIGH_ZONES | (ZONE_HEIGHT - 1))
+
+// a sound pulse starts at the last blank zone above the visible ones
+#define PULSE_START_DLL_ENTRY           ((TOP_BLANK_ZONE_COUNT - 1) * DLL_ENTRY_SIZE)
+#define PULSE_START_FLAGS_AND_HEIGHT    (SECOND_TOP_BLANK_ZONE_HEIGHT - 1)
+
 // centres the game's 128 pixels in MARIA's 160
 #define HORIZONTAL_OFFSET               16
 

@@ -27,18 +27,20 @@ CFLAGS := --config $(LLVM_MOS)/bin/mos-common.cfg -mcpu=mos6502 -DFIXED_PLAYER_S
 # the assembly goes through the C preprocessor to share constants with the C code
 ASFLAGS := --config $(LLVM_MOS)/bin/mos-common.cfg -mcpu=mos6502 -x assembler-with-cpp \
            -I$(SOURCE_DIR) -I$(GENERATED_DIR)
-LDFLAGS := -mlto-zp=160 -T build/link.ld -Wl,-Map,$(OUT)/$(PROGNAME).map \
+LDFLAGS := -mlto-zp=158 -T build/link.ld -Wl,-Map,$(OUT)/$(PROGNAME).map \
            -linit-stack -lcopy-data -lzero-bss -lexit-loop $(EXTRA_LDFLAGS)
 
 # made by build\generate.bat
 GENERATED_FILES := $(GENERATED_DIR)/graphics.h $(GENERATED_DIR)/resources.h $(GENERATED_DIR)/resources.c \
                    $(GENERATED_DIR)/room_data.c $(GENERATED_DIR)/character_sets.c $(GENERATED_DIR)/sprite_graphics.c
+SOUND_FILES     := $(GENERATED_DIR)/sound_effects.h $(GENERATED_DIR)/sound_effects.c
+SOUNDS_DIR      := ../../sounds
 
 # rebuild everything when a header or this file changes
-HEADERS        := $(wildcard $(SOURCE_DIR)/*.h) $(filter %.h,$(GENERATED_FILES)) build/Makefile
+HEADERS        := $(wildcard $(SOURCE_DIR)/*.h) $(filter %.h,$(GENERATED_FILES) $(SOUND_FILES)) build/Makefile
 SOURCE_OBJS    := $(patsubst $(SOURCE_DIR)/%.c,$(OUT)/source/%.o,$(wildcard $(SOURCE_DIR)/*.c))
 ASM_OBJS       := $(patsubst $(SOURCE_DIR)/%.s,$(OUT)/source/%.o,$(wildcard $(SOURCE_DIR)/*.s))
-GENERATED_OBJS := $(patsubst $(GENERATED_DIR)/%.c,$(OUT)/generated/%.o,$(filter %.c,$(GENERATED_FILES)))
+GENERATED_OBJS := $(patsubst $(GENERATED_DIR)/%.c,$(OUT)/generated/%.o,$(filter %.c,$(GENERATED_FILES) $(SOUND_FILES)))
 GAME_OBJS      := $(patsubst $(GAME_SRC_DIR)/%.c,$(OUT)/game/%.o,$(wildcard $(GAME_SRC_DIR)/*.c))
 ROOMS_OBJS     := $(patsubst $(ROOMS_SRC_DIR)/%.c,$(OUT)/game/rooms/%.o,$(wildcard $(ROOMS_SRC_DIR)/*.c))
 
@@ -48,6 +50,9 @@ all: $(OUT)/$(PROGNAME).a78
 
 $(GENERATED_FILES):
 	$(error $@ is missing: run build\generate.bat first)
+
+$(SOUND_FILES) &: $(wildcard $(SOUNDS_DIR)/*.wav) tools/make_tia_sounds.py
+	$(PYTHON) tools/make_tia_sounds.py $(SOUNDS_DIR) $(GENERATED_DIR)
 
 $(OUT)/source/%.o: $(SOURCE_DIR)/%.c $(HEADERS)
 	@mkdir -p $(dir $@)

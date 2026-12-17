@@ -33,6 +33,8 @@ The project is based on the original Downland, version 1.1. This version was a l
 - Vectrex
 - TI-99/4A
 - MSX
+- Atari 5200
+- Atari 400/800/XL/XE
   
 
 ## GAMEPLAY NOTES

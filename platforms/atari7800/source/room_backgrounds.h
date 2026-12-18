@@ -4,7 +4,8 @@
 #include "base_types.h"
 #include "base_defines.h"
 
-// the display lists are, for each zone, a byte count then that many bytes of character entries.
+// the display lists are, for each zone, a byte count then that many bytes of five byte entries,
+// for characters or graphics.
 // Player two's can carry on in player one's (see ZONE_ENTRIES_CONTINUE_AT).
 typedef struct
 {

@@ -178,6 +178,7 @@ displayListAddresses:
 #define END_SHOWN               __rc13
 #define END_SHOWN_PLUS_ONE      __rc14
 #define WIDTH_BYTE_TWICE        __rc15
+#define ENTRY_MODE              __rc16
 
 ; an entry's end is its start + this - its width byte * 2. the width byte is 32 - the width,
 ; and a character is two positions
@@ -268,7 +269,7 @@ copyBackgroundEntries:
     lda (SOURCE_LOW),y
     sta (DESTINATION_LOW),y
     dey
-    lda #DISPLAY_LIST_CHARACTER_MODE
+    lda (SOURCE_LOW),y
     sta (DESTINATION_LOW),y
     dey
     lda (SOURCE_LOW),y
@@ -298,17 +299,19 @@ copyBackgroundEntries:
     cmp mos8(END_SHOWN)
     bcs .LskipRestOfZone
 
-    ; the characters' address
+    ; the entry's address, and whether it's characters or graphics
     dey
     dey
     lda (SOURCE_LOW),y
     sta mos8(ADDRESS_HIGH)
     dey
+    lda (SOURCE_LOW),y
+    sta mos8(ENTRY_MODE)
     dey
     lda (SOURCE_LOW),y
     sta mos8(ADDRESS_LOW)
 
-    ; cut off the characters before what is shown
+    ; cut off what's before the part shown. a character and a byte of graphics are the same width
     lda mos8(FIRST_SHOWN)
     sec
     sbc mos8(ENTRY_START)
@@ -335,7 +338,7 @@ copyBackgroundEntries:
     lda mos8(ADDRESS_LOW)
     sta (DESTINATION_LOW),y
     iny
-    lda #DISPLAY_LIST_CHARACTER_MODE
+    lda mos8(ENTRY_MODE)
     sta (DESTINATION_LOW),y
     iny
     lda mos8(ADDRESS_HIGH)

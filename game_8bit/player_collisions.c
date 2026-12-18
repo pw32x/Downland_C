@@ -11,45 +11,118 @@
 #include "joystick_data.h"
 #include "drops_manager.h"
 #include "resources.h"
+#include "collision_rows.h"
 
 void playerKill(void);
 
-static dl_u8 playerLeft;
-static dl_u8 playerTop;
-static dl_u8 playerRight;
-static dl_u8 playerBottom;
+#define FIRST_TESTED_ROW			1
+#define SPACE_BETWEEN_TESTED_ROWS	3
+#define TESTED_ROWS_SPAN			12 // rows 1 to 13
+#define SPRITE_WIDTH				8 // pixels, 2 bits each
 
-// The pickups, the ball and the bird are tested on one update, and the drops on the next.
+static dl_u8 playerX;
+static dl_u8 playerY;
+static const PlayerCollisionRow* currentPlayerCollisionRows;
+
+// an enemy overlaps the player, but only where the player's pixels look the same with or
+// without it, so no collision is detected. for example, a ball pixel of 01 over a player
+// pixel of 11 isn't detected, since the player pixel already has that bit set.
+// but in the original game, erasing the enemy then rubs out those player pixels, and a
+// still player isn't redrawn, so its screen test kills the player on the next update.
+// this reproduces the same behavior.
+static BOOL playerErased = FALSE;
+
+// pickups on one update, drops on the next. the ball and bird on every update
 static dl_u8 collisionTickTock = 0;
 
-static inline BOOL touchesPlayer(dl_u8 x, dl_u8 y, dl_u8 width, dl_u8 height)
+// set by touchesPixels: the object overlaps the player, but no collision is detected
+static BOOL touchesHidden;
+
+// is the object close enough to reach one of the tested rows. negative distances wrap
+// around to big ones.
+// a macro, since SDCC keeps an unused copy of an inline function
+#define IS_NEAR_PLAYER(x, y) \
+	((dl_u8)((x) - playerX + SPRITE_WIDTH - 1) < SPRITE_WIDTH * 2 - 1 && \
+	 (dl_u8)((y) - playerY + OBJECT_ROWS - 2) < OBJECT_ROWS + TESTED_ROWS_SPAN)
+
+// negative values mean the object is to the left of the player
+static dl_u8 xDeltaFromPlayer;
+
+// moves a row of an object's bits to where they are on the player
+static NOINLINE dl_u8 lineUpWithPlayer(dl_u8 bits)
 {
-	// cast to dl_u8 to work in 8bits
-	// don't worry about going past 255 because the player + rect never go past it.
-	return (dl_u8)(x + width) > playerLeft &&
-		   x < playerRight &&
-		   (dl_u8)(y + height) > playerTop &&
-		   y < playerBottom;
+	// often there's nothing to move: the diamond only has high bits
+	if (!bits)
+	{
+		return 0;
+	}
+
+	if (xDeltaFromPlayer < SPRITE_WIDTH)
+	{
+		return bits >> xDeltaFromPlayer;
+	}
+
+	// left of the player
+	return (dl_u8)(bits << (dl_u8)-xDeltaFromPlayer);
 }
 
-BOOL dropsManagerCollisionTest(void)
+static NOINLINE BOOL touchesPixels(dl_u8 x, dl_u8 y, const ObjectCollisionRow* objectCollisionRows)
 {
-	const Drop* dropRunner = dropData_drops;
+	const PlayerCollisionRow* playerCollisionRow = currentPlayerCollisionRows;
+	const ObjectCollisionRow* objectCollisionRow;
+	dl_u8 row = (dl_u8)(playerY + FIRST_TESTED_ROW - y); // wraps around when above the object
+	dl_u8 highBits;
+	dl_u8 lowBits;
 	dl_u8 loop;
 
-	for (loop = 0; loop < dropData_activeDropsCount; loop++)
+	xDeltaFromPlayer = (dl_u8)(x - playerX);
+	touchesHidden = FALSE;
+
+	for (loop = PLAYER_TESTED_ROWS; loop; loop--)
 	{
-		// a drop with a timer larger than 1 means its falling. 
-		if ((dl_s8)dropRunner->wiggleTimer > 1 &&
-			touchesPlayer(dropRunner->x, GET_HIGH_BYTE(dropRunner->y), DROP_COLLISION_WIDTH, DROP_HEIGHT))
+		if (row < OBJECT_ROWS)
 		{
-			return TRUE;
+			objectCollisionRow = &objectCollisionRows[row];
+			highBits = lineUpWithPlayer(objectCollisionRow->highBits);
+			lowBits = lineUpWithPlayer(objectCollisionRow->lowBits);
+
+			if ((highBits & playerCollisionRow->highBits) ||
+				(lowBits & playerCollisionRow->lowBits))
+			{
+				return TRUE;
+			}
+
+			if ((highBits | lowBits) & playerCollisionRow->mask)
+			{
+				touchesHidden = TRUE;
+			}
 		}
 
-		dropRunner++;
+		row += SPACE_BETWEEN_TESTED_ROWS;
+		playerCollisionRow++;
 	}
 
 	return FALSE;
+}
+
+// an enemy covered one of the player's 0 bits this update, or playerErased was set last update
+static BOOL enemyHit;
+
+static NOINLINE void collideEnemy(dl_u8 x, dl_u8 y, const ObjectCollisionRow* enemyCollisionRows)
+{
+	if (!IS_NEAR_PLAYER(x, y))
+	{
+		return;
+	}
+
+	if (touchesPixels(x, y, enemyCollisionRows))
+	{
+		enemyHit = TRUE;
+	}
+	else if (touchesHidden)
+	{
+		playerErased = TRUE;
+	}
 }
 
 // Implement this on the platform side.
@@ -59,46 +132,39 @@ void updateScore(void);
 static NOINLINE void collidePickup(Pickup* pickUp)
 {
 	PlayerData* playerData = CURRENT_PLAYER_DATA;
+	dl_u16 points = PICKUP_KEY_POINTS;
 	dl_u8 doorIndex;
 
 	pickUp->state = pickUp->state & ~playerData->playerMask;
 
 	Sound_Play(SOUND_PICKUP, FALSE);
 
-	switch (pickUp->type)
+	if (pickUp->type == PICKUP_TYPE_DIAMOND)
 	{
-		case PICKUP_TYPE_KEY:
+		points = PICKUP_DIAMOND_POINTS;
+	}
+	else if (pickUp->type == PICKUP_TYPE_MONEYBAG)
+	{
+		points = PICKUP_MONEYBAG_POINTS;
+	}
+	else
+	{
+		// activate a door
+		// draw a door if it's in the same room
+
+		doorIndex = pickUp->doorUnlockIndex;
+
+		// a door number with the top bit set means the key opens no door (chamber 8's
+		// second key has 255); the original skips the door then (BMI after LDB 0x4,Y)
+		if (!(doorIndex & 0x80))
 		{
-			playerData->score += PICKUP_KEY_POINTS;
-
-			// activate a door
-			// draw a door if it's in the same room
-
-			doorIndex = pickUp->doorUnlockIndex;
-
-			// a door number with the top bit set means the key opens no door (chamber 8's
-			// second key has 255); the original skips the door then (BMI after LDB 0x4,Y)
-			if (!(doorIndex & 0x80))
-			{
-				gameData_doorStateData[doorIndex] |= playerData->playerMask;
-			}
-
-			break;
-		}
-		case PICKUP_TYPE_DIAMOND:
-		{
-			playerData->score += PICKUP_DIAMOND_POINTS;
-			break;
-		}
-		case PICKUP_TYPE_MONEYBAG:
-		{
-			playerData->score += PICKUP_MONEYBAG_POINTS;
-			break;
+			gameData_doorStateData[doorIndex] |= playerData->playerMask;
 		}
 	}
 
 	// add a random value from 0 to 0x7f (the low 7 bits), as per the original game
-	playerData->score += (dl_rand() & 0x7f);
+	points += dl_rand() & 0x7f;
+	playerData->score += points;
 
 	updateScore();
 }
@@ -106,6 +172,7 @@ static NOINLINE void collidePickup(Pickup* pickUp)
 void Player_PerformCollisions(void)
 {
 	PlayerData* playerData = CURRENT_PLAYER_DATA;
+	const Drop* dropRunner;
 	Pickup* pickUp;
 	dl_u8 playerMask;
 	dl_u8 loop;
@@ -115,16 +182,9 @@ void Player_PerformCollisions(void)
 		return;
 	}
 
-	// The player's box starts one row below the sprite's top. It starts one column in from the
-	// sprite's left side when the player faces right, and two columns in when facing left.
-	playerLeft = (dl_u8)(GET_HIGH_BYTE(playerData->x) + 2);
-	if (playerData->facingDirection)
-	{
-		playerLeft--;
-	}
-	playerTop = (dl_u8)(GET_HIGH_BYTE(playerData->y) + 1);
-	playerRight = (dl_u8)(playerLeft + PLAYER_COLLISION_WIDTH + 1);
-	playerBottom = (dl_u8)(playerTop + PLAYER_COLLISION_HEIGHT);
+	playerX = GET_HIGH_BYTE(playerData->x);
+	playerY = GET_HIGH_BYTE(playerData->y);
+	currentPlayerCollisionRows = playerCollisionRows[playerData->currentSpriteNumber];
 
 	collisionTickTock ^= 1;
 
@@ -138,7 +198,8 @@ void Player_PerformCollisions(void)
 		for (loop = 0; loop < NUM_PICKUPS_PER_ROOM; loop++)
 		{
 			if ((pickUp->state & playerMask) &&
-				touchesPlayer((dl_u8)(pickUp->x + 2), pickUp->y, PICKUP_WIDTH, PICKUP_HEIGHT))
+				IS_NEAR_PLAYER(pickUp->x, pickUp->y) &&
+				touchesPixels(pickUp->x, pickUp->y, pickupCollisionRows[pickUp->type]))
 			{
 				collidePickup(pickUp);
 
@@ -156,30 +217,47 @@ void Player_PerformCollisions(void)
 		return;
 	}
 
+	// in the original game, moving redraws the player, which puts the rubbed out pixels back
+	if (playerData->speedx || playerData->speedy)
+	{
+		playerErased = FALSE;
+	}
+
+	enemyHit = playerErased;
+
+	if (ballData_state == BALL_ACTIVE)
+	{
+		collideEnemy(GET_HIGH_BYTE(ballData_x), GET_HIGH_BYTE(ballData_y),
+					 ((dl_s8)ballData_fallStateCounter < 0) ? ballCollisionRows[1] : ballCollisionRows[0]); // squished on the ground
+	}
+
+	if (birdData_state == BIRD_ACTIVE)
+	{
+		collideEnemy(GET_HIGH_BYTE(birdData_x), GET_HIGH_BYTE(birdData_y),
+					 birdData_animationFrame ? birdCollisionRows[1] : birdCollisionRows[0]);
+	}
+
 	if (!collisionTickTock)
 	{
-		// collide with drops
-		if (dropsManagerCollisionTest())
+		dropRunner = dropData_drops;
+
+		for (loop = 0; loop < dropData_activeDropsCount; loop++)
 		{
-			playerKill();
+			// a drop with a timer larger than 1 means its falling.
+			// the near test is repeated here to skip the call for far drops
+			if ((dl_s8)dropRunner->wiggleTimer > 1 &&
+				IS_NEAR_PLAYER(dropRunner->x, GET_HIGH_BYTE(dropRunner->y)))
+			{
+				collideEnemy(dropRunner->x, GET_HIGH_BYTE(dropRunner->y), dropCollisionRows);
+			}
+
+			dropRunner++;
 		}
-		return;
 	}
 
-	// collide with ball
-	if (ballData_state == BALL_ACTIVE &&
-		touchesPlayer((dl_u8)(GET_HIGH_BYTE(ballData_x) + 1), GET_HIGH_BYTE(ballData_y),
-					  BALL_COLLISION_WIDTH, BALL_SPRITE_ROWS))
+	if (enemyHit)
 	{
-		playerKill();
-		return;
-	}
-
-	// collide with bird
-	if (birdData_state == BIRD_ACTIVE &&
-		touchesPlayer((dl_u8)(GET_HIGH_BYTE(birdData_x) + 1), GET_HIGH_BYTE(birdData_y),
-					  BIRD_COLLISION_WIDTH, BIRD_SPRITE_ROWS))
-	{
+		playerErased = FALSE;
 		playerKill();
 	}
 }

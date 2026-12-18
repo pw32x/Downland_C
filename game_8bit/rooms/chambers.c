@@ -201,13 +201,18 @@ void chamber_update(Room* room)
 	}
 
 #ifndef DISABLE_ENEMIES
-	Ball_Update();
 	Bird_Update(currentTimer);
 #endif
 
 	// compute collisions
 	// pick up item or die
 	Player_PerformCollisions();
+
+#ifndef DISABLE_ENEMIES
+	// move the ball after testing collisions. the original game tests the player against the
+	// ball where it was before it moves
+	Ball_Update();
+#endif
 
 }
 

@@ -43,7 +43,7 @@ REGION_ALIAS("c_readonly", fixed_data)
 
 SECTIONS {
   INCLUDE zp.ld
-  .text : { INCLUDE text-sections.ld } >code
+  .text : { INCLUDE text-sections.ld *(.rodata.playerCollisionRows .rodata.pickupCollisionRows .rodata.ballCollisionRows .rodata.birdCollisionRows .rodata.dropCollisionRows) } >code
   .text_tail : { *(.text_tail .text_tail.*) } >fixed_tail
   INCLUDE rodata.ld
   INCLUDE data.ld

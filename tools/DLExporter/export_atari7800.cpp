@@ -60,12 +60,17 @@ void drawChamberScreen(const Resources& resources, dl_u8 roomNumber, const dl_u8
 // 32 x 192 bytes each:
 //   screens.bin          chambers 0 to 9 without text, the title screen, get ready player one,
 //                        get ready player two
-//   chamber_screens.bin  each chamber with its text, for player one then player two
+//   chamber_screens.bin  each chamber with its text, for player one then player two (7800 only)
 void saveScreens(const Resources& resources)
 {
     std::ofstream screensFile(g_destinationPath + "screens.bin", std::ios::binary);
-    std::ofstream chamberScreensFile(g_destinationPath + "chamber_screens.bin", std::ios::binary);
+    std::ofstream chamberScreensFile;
     dl_u8 screen[SCREEN_SIZE];
+
+    if (g_exportTarget == ExportTarget_Atari7800)
+    {
+        chamberScreensFile.open(g_destinationPath + "chamber_screens.bin", std::ios::binary);
+    }
 
     for (int loop = 0; loop < NUM_ROOMS; loop++)
     {
@@ -74,11 +79,14 @@ void saveScreens(const Resources& resources)
         drawRoomBackground(resources, roomNumber, screen);
         writeScreen(screen, screensFile);
 
-        drawChamberScreen(resources, roomNumber, resources.text_pl1, screen);
-        writeScreen(screen, chamberScreensFile);
+        if (chamberScreensFile.is_open())
+        {
+            drawChamberScreen(resources, roomNumber, resources.text_pl1, screen);
+            writeScreen(screen, chamberScreensFile);
 
-        drawChamberScreen(resources, roomNumber, resources.text_pl2, screen);
-        writeScreen(screen, chamberScreensFile);
+            drawChamberScreen(resources, roomNumber, resources.text_pl2, screen);
+            writeScreen(screen, chamberScreensFile);
+        }
     }
 
     drawTitleScreen(resources, screen);

@@ -25,6 +25,9 @@
     <ClCompile Include="export_sega.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="export_sordm5.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="export_tms9918.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

@@ -79,6 +79,7 @@
     <ClCompile Include="export_atari8bit.cpp" />
     <ClCompile Include="export_nes.cpp" />
     <ClCompile Include="export_sega.cpp" />
+    <ClCompile Include="export_sordm5.cpp" />
     <ClCompile Include="export_tms9918.cpp" />
   </ItemGroup>
   <ItemGroup>

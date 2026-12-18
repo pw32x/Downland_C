@@ -403,21 +403,21 @@ FodyWeavers.xsd
 
 # JetBrains Rider
 *.sln.iml
+# the downland rom, wherever a port wants it
+downland.rom
 downland.bin
+*.ccc
 /tools/builds
 /platforms/dc/out
 /platforms/saturn/out
 /platforms/dreamcast/out
 todo.txt
 todo.txt
-platforms/saturn/cd/data/Downland V1.1 (1983) (26-3046) (Tandy) \[a1\].ccc
 platforms/saturn/cd/data/SDDRVS.TSK
 platforms/saturn/cd/data/SDDRVS.DAT
 platforms/saturn/cd/data/BOOTSND.MAP
 /platforms/gba/out
-platforms/gba/gamedata/downland.rom
 /platforms/playdate/build_vs
-platforms/playdate/Source/downland.rom
 platforms/playdate/Source/pdex.dll
 platforms/playdate/Source/pdex.elf
 /platforms/playdate/Downland.pdx
@@ -426,15 +426,12 @@ platforms/playdate/Source/pdex.elf
 /platforms/3do/out
 
 !platforms/3do/cd_contents/System/Audio/dsp/*.dsp
-platforms/3do/cd_contents/downland.rom
 platforms/3do/cd_contents/LaunchMe
 /platforms/32X/out
-platforms/32X/gamedata/downland.rom
 platforms/gba/test_share/Downland.gba
 /platforms/32X.bak
 /platforms/32X.Works
 /platforms/genesis/out
-platforms/genesis/res/downland.rom
 platforms/genesis/res/tileMaps.c
 platforms/genesis/res/tileMaps.h
 platforms/genesis/res/tileset.png
@@ -457,28 +454,21 @@ platforms/genesis/res/playerLivesTileset.png
 platforms/genesis/res/transitionTileset.png
 /platforms/mastersystem/out
 /platforms/mastersystem/generated
-platforms/mastersystem/downland.rom
 platforms/mastersystem/source_backup.zip
 /platforms/sg1000/out
-platforms/sg1000/downland.rom
 /platforms/sg1000/generated
 /platforms/gamegear/generated
-platforms/gamegear/downland.rom
 /platforms/gamegear/out
 platforms/nes/res/backgroundTileset.chr
-platforms/nes/res/downland.rom
 platforms/nes/res/downlandTileset.chr
-platforms/colecovision/downland.rom
 /platforms/colecovision/generated
 /platforms/colecovision/out
 /platforms/nes/out
 /platforms/nes/generated
-platforms/nes/downland.rom
 /platforms/esp32_cyd/__vm
 platforms/esp32_cyd/esp32_cyd.sln
 platforms/esp32_cyd/esp32_cyd.vcxproj
 platforms/esp32_cyd/esp32_cyd.vcxproj.filters
-platforms/cdi/gamedata/downland.rom
 *.a
 !platforms/cdi/src/*.a
 *.o
@@ -487,15 +477,11 @@ platforms/cdi/gamedata/downland.rom
 /platforms/ios/out
 platforms/ios/gamedata/*.rom
 platforms/ios/gamedata/*.bin
-platforms/ios/gamedata/*.ccc
 /platforms/tvos/out
 platforms/tvos/gamedata/*.rom
 platforms/tvos/gamedata/*.bin
-platforms/tvos/gamedata/*.ccc
 /platforms/nabu/generated
 /platforms/nabu/out
-platforms/nabu/downland.rom
-platforms/nabu_tcp/downland.rom
 /platforms/nabu_tcp/generated
 /platforms/nabu_tcp/out
 /platforms/vectrex/out
@@ -504,17 +490,12 @@ platforms/vectrex/gamedata/*.bin
 /platforms/vectrex/build/mame
 /platforms/ti99/out
 /platforms/ti99/generated
-platforms/ti99/downland.rom
 /platforms/ti99/build/classic99
 /platforms/msx/out
 /platforms/msx/generated
-platforms/msx/downland.rom
 /platforms/atari8bit/out
 /platforms/atari8bit/generated
-platforms/atari8bit/downland.rom
 /platforms/atari7800/out
 /platforms/atari7800/generated
-platforms/atari7800/downland.rom
 /platforms/sordm5/out
 /platforms/sordm5/generated
-platforms/sordm5/downland.rom

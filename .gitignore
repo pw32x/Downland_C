@@ -515,3 +515,6 @@ platforms/atari8bit/downland.rom
 /platforms/atari7800/out
 /platforms/atari7800/generated
 platforms/atari7800/downland.rom
+/platforms/sordm5/out
+/platforms/sordm5/generated
+platforms/sordm5/downland.rom

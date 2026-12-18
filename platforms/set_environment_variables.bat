@@ -48,8 +48,10 @@ setx PLAYDATE_ARM_GCC_PATH "C:\Program Files (x86)\Arm GNU Toolchain arm-none-ea
 rem Dreamcast: the Redream emulator
 setx DREAMCAST_EMULATOR_PATH "C:\Dropbox\DreamcastDev\Emulators\redream.x86_64-windows-v1.5.0\redream.exe"
 
-rem Vectrex: the VIDE folder (for its gcc6809 compiler and its emulator), and MAME
+rem Vectrex: the VIDE folder (for its gcc6809 compiler and its emulator)
 setx VECTREX_VIDE_FOLDER "C:\development\vectrex\vide\Vide.java"
+
+rem Vectrex and Sord M5: MAME
 setx MAME_EXE "C:\development\emulators\mame\mame.exe"
 
 rem TI-99/4A: the folder holding the tms9900-gcc compiler (tms9900-gcc\) and the Classic99 emulator (classic99\)
@@ -63,5 +65,8 @@ setx ATARI8BIT_TOOLS "C:\development\atari8bit"
 
 rem Atari 7800: the folder holding llvm-mos\ and the A7800 emulator (a7800\)
 setx ATARI7800_TOOLS "C:\development\atari7800"
+
+rem Sord M5: the SDCC 4.6 folder
+setx M5_SDCC_PATH "C:\development\msx\sdcc"
 
 pause

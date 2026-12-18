@@ -1,0 +1,237 @@
+#include "drops_manager.h"
+
+#include "base_defines.h"
+#include "dl_rand.h"
+#include "game_data.h"
+#include "draw_utils.h"
+#include "physics_utils.h"
+
+// The M5 port leaves out draw_utils.c (it has no framebuffer), so the drops' rope check keeps its
+// pixel masks here: for an x position, the two bits of its pixel in a byte.
+const dl_u8 pixelMasks[4] =
+{
+	0xc0, // 11000000b,
+	0x30, // 00110000b,
+	0x0C, // 00001100b,
+	0x03  // 00000011b,
+};
+
+#define DROP_FALL_SPEED 0x200
+#define DROP_WIGGLE_START_TIME 0xa8 // wiggle timer starts at 168 which signed is -40. The value is decremented
+								    // until it reaches 127 which then gets treated as a positive number. At that
+									// point the drop falls.
+#define DROP_WIGGLE_UP_SPEED 0xff80
+#define DROP_WIGGLE_DOWN_SPEED 0x80
+#define DROP_SPRITE_FRAME_SIZE_IN_BYTES 0xc
+
+Drop dropData_drops[NUM_DROPS];
+const DropSpawnPositions* dropData_dropSpawnPositions;
+dl_u8 dropData_activeDropsCount;
+
+
+dl_u8 g_dropTickTockTimer;
+
+const dl_u8 drop_CollisionMasks[4] = 
+{
+    0xf0, // 11110000b
+    0x3c, // 00111100b
+    0x0f, // 00001111b
+    0x03, // 00000011b
+};
+
+
+void DropsManager_Init(const DropSpawnPositions* dropSpawnPositions, dl_u8 roomNumber, dl_u8 gameCompletionCount)
+{
+	dropData_dropSpawnPositions = dropSpawnPositions;
+
+	dl_u8 loop;
+	dl_u8 dropsToInitCount = 10; // always 10 drops after finishing a cycle
+
+	g_dropTickTockTimer = 0;
+
+	for (loop = 0; loop < NUM_DROPS; loop++)
+		dropData_drops[loop].wiggleTimer = 0;
+
+
+
+	if (!gameCompletionCount)
+	{
+		// the number of drops is always room_number + 1,
+		// except the first four rooms, where it's always 6
+
+		if (roomNumber < 5)
+			dropsToInitCount = 5;
+		else 
+			dropsToInitCount = roomNumber;
+
+		dropsToInitCount++; // always one more
+	}
+
+	dropData_activeDropsCount = dropsToInitCount;
+
+	for (loop = 0; loop < dropsToInitCount; loop++)
+		dropData_drops[loop].wiggleTimer = 1;
+}
+
+void wiggleDrop(Drop* drop)
+{
+	drop->wiggleTimer--;
+	drop->speedY = (drop->wiggleTimer & 2) == 0 ? DROP_WIGGLE_UP_SPEED : DROP_WIGGLE_DOWN_SPEED;
+}
+
+// The same as value % divisor, using long division in binary, as the Vectrex version does.
+// Double the divisor as far as it'll go without passing the value, then work back down,
+// subtracting each doubled amount that still fits. What's left is the remainder.
+// Also known as shift-and-subtract division:
+// https://en.wikipedia.org/wiki/Division_algorithm#Long_division
+// It takes at most eight doublings and eight subtractions. Subtracting the divisor over and
+// over takes up to 255 subtractions for a divisor of 1 (a drop spawn area with one position),
+// and SDCC's % for the Z80 is slower on average.
+static dl_u8 modulo(dl_u8 value, dl_u8 divisor)
+{
+	dl_u8 multiple = divisor;
+
+	// double up until one more doubling would pass the value.
+	// comparing against half the value keeps us from overflowing 8 bits.
+	while (multiple <= (dl_u8)(value >> 1))
+	{
+		multiple <<= 1;
+	}
+
+	// now work back down to the divisor, taking away whatever fits.
+	// what's left at the end is the remainder.
+	for (;;)
+	{
+		if (value >= multiple)
+		{
+			value -= multiple;
+		}
+		if (multiple == divisor)
+		{
+			return value;
+		}
+		multiple >>= 1;
+	}
+}
+
+void initDrop(Drop* drop,
+			  dl_u8 gameCompletionCount)
+{
+	dl_u8 value;
+	dl_u8 pixelMask;
+	dl_u8 dropX;
+
+	// randomly pick a drop spawn area
+	dl_u8 randValue = dl_rand();
+
+	dl_u8 dropSpawnAreaIndex = modulo(randValue, dropData_dropSpawnPositions->spawnAreasCount);
+
+	const DropSpawnArea* dropSpawnArea = &dropData_dropSpawnPositions->dropSpawnAreas[dropSpawnAreaIndex];
+
+	// randomly pick a position in the drop spawn area, with a random number of its own as the
+	// original does: reusing the area's number leaves some positions never picked
+	dl_u8 dropSpawnPointX = dl_rand();
+
+	dl_u8 dropSpawnsPointCount = (dropSpawnArea->dropSpawnPointsCount + 1); // spawn points count is inclusive in the original
+	dropSpawnPointX = modulo(dropSpawnPointX, dropSpawnsPointCount);
+
+	dropSpawnPointX <<= 3; // spacing between drops. 8 pixels, not 8 bytes.
+
+
+	// init drop
+	drop->wiggleTimer = DROP_WIGGLE_START_TIME;
+
+
+	dropX = dropSpawnPointX + dropSpawnArea->x;
+	drop->y = dropSpawnArea->y << 8;
+
+	// if the player completed the game at least three times
+	// (I'd like to see that!), adjust the drops so that they're
+	// closer to the player.
+	if (gameCompletionCount >= 3)
+		dropX &= 0xFE; // 11111110b to make the x position even
+
+	// here, check if there's a collision with the background 6 pixels down and 
+	// 4 to the right. If so, then move the drop's x position to the left.
+	// See address 0xcfeb in the disassembly
+	value = cleanBackground_read(GET_FRAMEBUFFER_LOCATION(dropX + 4, GET_HIGH_BYTE(drop->y) + 6));
+	pixelMask = pixelMasks[dropX & 3];
+
+	// check for a rope. If there is one, then move the
+	// drop one pixel to the left, to leave clearance
+	// for the player.
+	if ((value & pixelMask) == pixelMask)
+	{
+		dropX--;
+	}
+
+	drop->collisionMask = drop_CollisionMasks[dropX & 3];
+	drop->x = dropX;
+
+	wiggleDrop(drop);
+}
+
+void DropsManager_Update(dl_u8 gameCompletionCount)
+{
+	Drop* dropsRunner = dropData_drops;
+
+	if (g_dropTickTockTimer)
+		dropsRunner++; // move to the second drop every other frame
+
+	g_dropTickTockTimer = !g_dropTickTockTimer;
+
+	// only process a max five drops per frame. 
+	// alternating which five.
+
+	dl_u8 createdDrop = FALSE;
+
+	dl_u8 count = 5;
+	while (count--)
+	{
+		if (!dropsRunner->wiggleTimer) // we've hit an inactive drop, we've hit the end of
+			return;					   // the active drops.
+
+		if (dropsRunner->wiggleTimer == 1) // drop initialization
+		{
+			if (!createdDrop)
+			{
+				initDrop(dropsRunner, gameCompletionCount);
+				createdDrop = TRUE;
+			}
+			else
+			{
+				dropsRunner->speedY = 0;
+			}
+		}
+		else if ((dl_s8)dropsRunner->wiggleTimer < 0)
+		{
+			// wiggling
+			wiggleDrop(dropsRunner);
+		}
+		else
+		{
+			// falling
+
+			dl_u8 y = GET_HIGH_BYTE(dropsRunner->y);
+			dl_u16 cleanBackgroundLocation = GET_FRAMEBUFFER_LOCATION(dropsRunner->x, y);
+			dl_u8 collisionMask = dropsRunner->collisionMask;
+
+			// only terrain pixels stop a drop, so drops fall through ropes
+			if (TOUCHES_TERRAIN(terrainTest(cleanBackground_read(cleanBackgroundLocation + 0xc0) & collisionMask)) || // 6 pixels down
+				TOUCHES_TERRAIN(terrainTest(cleanBackground_read(cleanBackgroundLocation + 0xe0) & collisionMask)))   // 7 pixels down
+			{
+				//initDrop(dropsRunner, 
+				//		 gameCompletionCount);
+				dropsRunner->wiggleTimer = 1;
+				dropsRunner->speedY = 0;
+			}
+		}
+
+		// update y
+		dropsRunner->y += dropsRunner->speedY;
+		dropsRunner->speedY = DROP_FALL_SPEED;
+
+		dropsRunner += 2; // skip to the second drop
+	}
+}
+

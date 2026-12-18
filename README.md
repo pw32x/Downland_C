@@ -12,6 +12,10 @@ Downland_C is intended to be a faithful reproduction of the game's graphics, phy
 
 The project is based on the original Downland, version 1.1. This version was a later release to support the Tandy Color Computer 3.
 
+## Articles About Downland_C
+
+Articles about my findings of the original Downland code and the ports to the different platforms can be found here: https://puffweet.com/downland-unearthed/
+
 ## SUPPORTED PLATFORMS
 
 - Windows ("classic" and "new")

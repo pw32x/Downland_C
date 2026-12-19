@@ -13,7 +13,7 @@ You will need:
 - This repository
 - The z88dk compiler https://github.com/z88dk/z88dk (tested with version 2.3)
 - Visual Studio 2022 and the .NET 9 SDK
-- A copy of the Downland V1.1 rom placed in the base folder
+- A copy of the Downland V1.1 rom placed in the Downland_C root folder as downland.rom
 
 
 Instructions:

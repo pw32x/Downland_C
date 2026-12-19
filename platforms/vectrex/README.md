@@ -12,7 +12,7 @@ You will need:
 - VIDE (https://vide.malban.de, tested with 2.6 RC3), for its gcc6809 compiler
 - Python 3
 - WSL with gcc, for the tools that convert the game data
-- A copy of the Downland V1.1 rom placed in the gamedata folder
+- A copy of the Downland V1.1 rom placed in the Downland_C root folder as downland.rom
 
 Instructions:
 

@@ -11,7 +11,7 @@ You will need:
 - This repository
 - An install of llvm-mos sdk https://github.com/llvm-mos/llvm-mos-sdk
 - Visual Studio 2022
-- A copy of the Downland V1.1 rom placed in the base folder as downland.rom
+- A copy of the Downland V1.1 rom placed in the Downland_C root folder as downland.rom
 
 Instructions:
 

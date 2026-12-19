@@ -13,7 +13,7 @@ You will need:
 - The SDCC - Small Device C Compiler https://sdcc.sourceforge.net/
 - MSYS2 (https://www.msys2.org), with make, on the PATH
 - Visual Studio 2022 and the .NET 9 SDK
-- A copy of the Downland V1.1 rom placed in the base folder
+- A copy of the Downland V1.1 rom placed in the Downland_C root folder as downland.rom
 
 Instructions:
 

@@ -1,9 +1,10 @@
 """Builds Downland for the Vectrex: out/downland.vec, a 32KB cartridge.
 
 Steps:
-  1. tools/vectrex_exporter.c is compiled (with gcc in WSL) and reads the Downland rom: the
-     game's tables (resources.c/h) and the screens' clean backgrounds; tools/coco2ay.py makes the
-     sound effects from the recordings in the repository's sounds folder (sound_data.c/h).
+  1. tools/vectrex_exporter.c is compiled (with gcc in WSL) and reads the root folder's
+     downland.rom: the game's tables (resources.c/h) and the screens' clean backgrounds;
+     tools/coco2ay.py makes the sound effects from the recordings in the repository's sounds
+     folder (sound_data.c/h).
   2. tools/make_vectrex_data.py makes the rooms' vector lists and the chambers' collision maps.
   3. the game (the repository's game_8bit), source/ and the generated C files are compiled
      with gcc6809 (VIDE's PeerC setup), assembled with as6809 and linked with aslink, as VIDE
@@ -69,11 +70,10 @@ def wsl_path(path):
 
 
 def find_rom():
-    for pattern in ("*.rom", "*.bin"):
-        found = sorted(glob.glob(os.path.join(PLATFORM_FOLDER, "gamedata", pattern)))
-        if found:
-            return found[0]
-    fail("no Downland rom (downland.rom or downland.bin) in the gamedata folder")
+    rom = os.path.join(ROOT_FOLDER, "downland.rom")
+    if not os.path.isfile(rom):
+        fail("no downland.rom in " + ROOT_FOLDER)
+    return rom
 
 
 def make_data(output_folder, generated_folder):

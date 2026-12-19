@@ -1,4 +1,4 @@
-// DLExporter: run from a port's folder, it reads downland.rom and writes the port's generated
+// DLExporter: run from a port's folder, it reads the rom and writes the port's generated
 // folder. This file has what every port uses: the tile maps, the terrain tiles, the resources, the
 // strings and the background drawing commands, and main. Each machine's own graphics are in an
 // export_*.cpp file.
@@ -879,8 +879,9 @@ void createFolder(std::string& folder)
 
 void printHelp()
 {
-    std::cout << "DLExporter: run it in a port's folder. It reads downland.rom and writes the generated folder.\n";
-    std::cout << "usage: DLExporter -tms9918 | -sms | -gg | -nes | -atari8bit | -atari7800 | -sordm5 [-background-draw-commands]\n";
+    std::cout << "DLExporter: run it in a port's folder. It reads the rom and writes the generated folder.\n";
+    std::cout << "usage: DLExporter -rom <downland.rom> -tms9918 | -sms | -gg | -nes | -atari8bit | -atari7800 | -sordm5 [-background-draw-commands]\n";
+    std::cout << "  -rom <path>                the Downland V1.1 rom. build_and_run.bat passes the one in the root folder\n";
     std::cout << "  -tms9918                   1bpp tiles and sprites: MSX, ColecoVision, SG-1000, TI-99, NABU\n";
     std::cout << "  -sms                       Master System: 4bpp sprites\n";
     std::cout << "  -gg                        Game Gear: 4bpp sprites and the small UI font\n";
@@ -892,17 +893,24 @@ void printHelp()
     std::cout << "                             the clean background into RAM (TI-99, NABU, Atari 8-bit)\n";
 }
 
-// Run from a port's folder: reads downland.rom there and writes everything into generated\,
-// which it clears first.
+// Run from a port's folder: reads the rom and writes everything into generated\, which it
+// clears first.
 //
-//   DLExporter -tms9918 | -sms | -gg | -nes | -atari8bit | -atari7800 | -sordm5 [-background-draw-commands]
+//   DLExporter -rom <downland.rom> -tms9918 | -sms | -gg | -nes | -atari8bit | -atari7800 | -sordm5 [-background-draw-commands]
 int exportPort(int argumentCount, char* arguments[])
 {
+    std::string romPath;
+
     for (int loop = 1; loop < argumentCount; loop++)
     {
         std::string argument = arguments[loop];
 
-        if (argument == "-background-draw-commands")
+        if (argument == "-rom" && loop + 1 < argumentCount)
+        {
+            loop++;
+            romPath = arguments[loop];
+        }
+        else if (argument == "-background-draw-commands")
         {
             g_writeBackgroundDrawCommands = true;
         }
@@ -942,7 +950,7 @@ int exportPort(int argumentCount, char* arguments[])
         }
     }
 
-    if (g_exportTarget == ExportTarget_None)
+    if (g_exportTarget == ExportTarget_None || romPath.empty())
     {
         printHelp();
         return 1;
@@ -951,19 +959,19 @@ int exportPort(int argumentCount, char* arguments[])
     std::cout << "**** DLExporter START\n";
 
     // check the rom before clearing the generated folder
-    if (!std::filesystem::exists("downland.rom"))
+    if (!std::filesystem::exists(romPath))
     {
-        std::cerr << "DLExporter: no downland.rom in " << std::filesystem::current_path().string() << "\n";
+        std::cerr << "DLExporter: no rom at " << std::filesystem::absolute(romPath).lexically_normal().string() << "\n";
         return 1;
     }
 
-    auto downlandRom = load_binary_file("downland.rom");
+    auto downlandRom = load_binary_file(romPath);
 
     Resources resources;
 
     if (!ResourceLoaderBuffer_Init(downlandRom.data(), static_cast<dl_u32>(downlandRom.size()), &resources))
     {
-        std::cerr << "DLExporter: downland.rom is the wrong size for the Downland V1.1 rom\n";
+        std::cerr << "DLExporter: " << romPath << " is the wrong size for the Downland V1.1 rom\n";
         return 1;
     }
 

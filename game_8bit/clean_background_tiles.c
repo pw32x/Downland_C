@@ -1,8 +1,9 @@
 #include "base_defines.h"
 #include "game_data.h"
-#include "terrain_tiles.h"
 
 #ifdef CLEAN_BACKGROUND_FROM_TILES
+
+#include "terrain_tiles.h" // made by DLExporter
 
 // A framebuffer location is row * 32 + column. Its high byte is the tile row, and its low
 // byte holds the row within the tile (top 3 bits) and the column (low 5 bits).

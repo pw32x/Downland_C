@@ -39,7 +39,7 @@ COMPILER_FLAGS = ["-O3", "-quiet", "-fomit-frame-pointer", "-msoft-reg-count=0",
 # inlined, which would take too much stack
 GAME_FLAGS = ["-DCLEAN_BACKGROUND_FROM_PORT", "-DNOINLINE=__attribute__((noinline))"]
 # game_8bit files the Vectrex doesn't use: it draws with vectors and keeps no tile maps
-UNUSED_GAME_SOURCES = {"draw_utils.c", "clean_background_tiles.c", "terrain_tiles.c"}
+UNUSED_GAME_SOURCES = {"draw_utils.c", "clean_background_tiles.c"}
 # files compiled for size (-Os) rather than speed: code that doesn't run every frame (the score
 # and timer texts are made when they change), where -O3's copies of loops only take room
 SIZE_OPTIMISED_SOURCES = {"string_utils.c"}

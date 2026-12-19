@@ -1,6 +1,6 @@
 @echo off
 rem Cleans every platform, then lists the ones that failed.
-rem Platforms with generated assets run build\reset.bat, the others build\clean.bat.
+rem Each platform's build\clean.bat removes its build output and keeps its generated assets.
 rem Returns 0 when all of them cleaned, 1 otherwise.
 setlocal enabledelayedexpansion
 
@@ -8,13 +8,11 @@ call "%~dp0platform_list.bat"
 set "FAILED="
 
 for %%P in (%PLATFORMS%) do (
-    set "SCRIPT=clean.bat"
-    if exist "%~dp0%%P\build\reset.bat" set "SCRIPT=reset.bat"
     echo.
     echo ===== Cleaning %%P =====
     pushd "%~dp0%%P\build"
     rem its own cmd, so variables a platform script sets do not reach the next platform
-    cmd /c .\!SCRIPT!
+    cmd /c .\clean.bat
     if errorlevel 1 set "FAILED=!FAILED! %%P"
     popd
 )

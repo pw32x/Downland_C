@@ -32,7 +32,7 @@ LDFLAGS := -mlto-zp=158 -T build/link.ld -Wl,-Map,$(OUT)/$(PROGNAME).map \
 
 # made by build\generate.bat
 GENERATED_FILES := $(GENERATED_DIR)/graphics.h $(GENERATED_DIR)/resources.h $(GENERATED_DIR)/resources.c \
-                   $(GENERATED_DIR)/room_data.c $(GENERATED_DIR)/character_sets.c $(GENERATED_DIR)/sprite_graphics.c
+                   $(GENERATED_DIR)/terrain_tiles.h $(GENERATED_DIR)/room_data.c $(GENERATED_DIR)/character_sets.c $(GENERATED_DIR)/sprite_graphics.c
 SOUND_FILES     := $(GENERATED_DIR)/sound_effects.h $(GENERATED_DIR)/sound_effects.c
 SOUNDS_DIR      := ../../sounds
 

@@ -1,8 +1,8 @@
 """Makes the 7800's graphics and room data from DLExporter's -atari7800 files.
 
-Usage:  python make_atari7800_data.py <generated folder> <terrain_tiles.c>
+Usage:  python make_atari7800_data.py <generated folder>
 
-Reads screens.bin, chamber_screens.bin, sprites.bin and resources.c, and writes:
+Reads screens.bin, chamber_screens.bin, sprites.bin, resources.c and terrain_tiles.c, and writes:
   character_sets.c   the chambers' characters, and the title and get ready screens'
   sprite_graphics.c  the sprites, with a page for each row, and the zones drawn as graphics
   room_data.c        each room's display lists and collision tile map, and the terrain tiles
@@ -673,9 +673,10 @@ def write_room_data(folder, screens, chamber_screens, chamber_set, title_set, te
 
 
 def main():
-    if len(sys.argv) != 3:
-        fail("usage: make_atari7800_data.py <generated folder> <terrain_tiles.c>")
-    generated_folder, terrain_tiles_path = sys.argv[1:]
+    if len(sys.argv) != 2:
+        fail("usage: make_atari7800_data.py <generated folder>")
+    generated_folder = sys.argv[1]
+    terrain_tiles_path = os.path.join(generated_folder, "terrain_tiles.c")
 
     screen_data = read_file(os.path.join(generated_folder, "screens.bin"))
     if len(screen_data) != SCREEN_COUNT * SCREEN_SIZE:

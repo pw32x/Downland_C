@@ -54,7 +54,7 @@ enum ExportTarget
     ExportTarget_GameGear,     // -gg: 4bpp sprites, plus the small UI font
     ExportTarget_Nes,          // -nes: one CHR file, title screen text in the title screen tile map
     ExportTarget_Atari8bit,    // -atari8bit: the rom's sprites as they are (sprites.bin), no tiles
-    ExportTarget_Atari7800,    // -atari7800: the same sprites, plus whole screens, no tiles
+    ExportTarget_Atari7800,    // -atari7800: the same sprites, plus whole screens and the terrain tiles
     ExportTarget_SordM5        // -sordm5: the 7800's sprites and screens, plus the title screen without its text
 };
 
@@ -68,6 +68,7 @@ bool isSegaTarget();
 bool stringsInResources();
 bool titleScreenTextInTileMap();
 bool writesTileMaps();
+bool writesTerrainTiles();
 
 #define TILE_WIDTH 8
 #define TILE_HEIGHT 8
@@ -77,6 +78,7 @@ bool writesTileMaps();
 using Tile = std::array<dl_u8, TILE_SIZE>;
 using TileSet = std::vector<Tile>;
 using TileMap = std::vector<dl_u16>;
+using TerrainTile = std::array<dl_u8, TILE_HEIGHT>; // the clean background byte under each row of a tile
 
 #define TILE_MAP_WIDTH (FRAMEBUFFER_WIDTH / 8)
 #define TILE_MAP_HEIGHT (FRAMEBUFFER_HEIGHT / 8)

@@ -1,6 +1,7 @@
 // DLExporter: run from a port's folder, it reads downland.rom and writes the port's generated
-// folder. This file has what every port uses: the tile maps, the resources, the strings and the
-// background drawing commands, and main. Each machine's own graphics are in an export_*.cpp file.
+// folder. This file has what every port uses: the tile maps, the terrain tiles, the resources, the
+// strings and the background drawing commands, and main. Each machine's own graphics are in an
+// export_*.cpp file.
 
 #include "DLExporter.h"
 
@@ -33,6 +34,12 @@ bool writesTileMaps()
 {
     return g_exportTarget != ExportTarget_Atari8bit && g_exportTarget != ExportTarget_Atari7800 &&
            g_exportTarget != ExportTarget_SordM5;
+}
+
+// the 7800 makes its own tile maps, but from the same terrain tiles
+bool writesTerrainTiles()
+{
+    return writesTileMaps() || g_exportTarget == ExportTarget_Atari7800;
 }
 
 bool g_writeBackgroundDrawCommands = false;
@@ -223,6 +230,94 @@ void buildTileMap(const dl_u8* background, TileMap& tileMap, TileSet& tileSet)
             tileMap.push_back(tileIndex);
         }
     }
+}
+
+// keep the clean background bytes under each of the screen's tiles. game_8bit reads the terrain
+// from these on the ports without a 6k clean background.
+void addTerrainTiles(const dl_u8* background, const TileMap& tileMap, std::vector<TerrainTile>& terrainTiles)
+{
+    for (int tileMapY = 0; tileMapY < TILE_MAP_HEIGHT; tileMapY++)
+    {
+        for (int tileMapX = 0; tileMapX < TILE_MAP_WIDTH; tileMapX++)
+        {
+            dl_u16 tileIndex = tileMap[tileMapX + (tileMapY * TILE_MAP_WIDTH)];
+
+            TerrainTile terrainTile;
+            for (int rowLoop = 0; rowLoop < TILE_HEIGHT; rowLoop++)
+            {
+                // a tile is 8 pixels wide, so one byte of the clean background
+                terrainTile[rowLoop] = background[(((tileMapY * TILE_HEIGHT) + rowLoop) * FRAMEBUFFER_PITCH) + tileMapX];
+            }
+
+            // tiles are numbered in the order they're first seen
+            if (tileIndex == terrainTiles.size())
+            {
+                terrainTiles.push_back(terrainTile);
+            }
+            else if (terrainTiles[tileIndex] != terrainTile)
+            {
+                throw std::runtime_error("a tile covers two different sets of clean background bytes");
+            }
+        }
+    }
+}
+
+// stored row by row instead of tile by tile: terrainTileRows[row][tile]
+void saveTerrainTiles(const std::vector<TerrainTile>& terrainTiles)
+{
+    const int bytesPerLine = 16;
+
+    std::ostringstream header;
+
+    header << "#ifndef TERRAIN_TILES_INCLUDE_H\n";
+    header << "#define TERRAIN_TILES_INCLUDE_H\n";
+    header << "\n";
+    header << "#include \"base_types.h\"\n";
+    header << "\n";
+    header << "#define TERRAIN_TILE_HEIGHT " << TILE_HEIGHT << "\n";
+    header << "#define TERRAIN_TILE_ROW_LENGTH " << terrainTiles.size() << " // a byte for each tile\n";
+    header << "extern const dl_u8 terrainTileRows[TERRAIN_TILE_HEIGHT][TERRAIN_TILE_ROW_LENGTH];\n";
+    header << "\n";
+    header << "#endif\n";
+
+    std::ofstream headerFile(g_destinationPath + "terrain_tiles.h");
+    headerFile << header.str();
+
+    std::ostringstream source;
+
+    source << "#include \"base_defines.h\"\n";
+    source << "#include \"terrain_tiles.h\"\n";
+    source << "\n";
+    source << "#ifdef CLEAN_BACKGROUND_FROM_TILES\n";
+    source << "\n";
+    source << "const dl_u8 terrainTileRows[TERRAIN_TILE_HEIGHT][TERRAIN_TILE_ROW_LENGTH] =\n";
+    source << "{\n";
+
+    for (int rowLoop = 0; rowLoop < TILE_HEIGHT; rowLoop++)
+    {
+        // the 7800's make_atari7800_data.py looks for these row comments
+        source << "    // row " << rowLoop << "\n";
+        source << "    {";
+
+        for (size_t tileLoop = 0; tileLoop < terrainTiles.size(); tileLoop++)
+        {
+            if (tileLoop % bytesPerLine == 0)
+            {
+                source << "\n        ";
+            }
+
+            source << WriteByteAsHex(terrainTiles[tileLoop][rowLoop]) << ", ";
+        }
+
+        source << "\n    },\n";
+    }
+
+    source << "};\n";
+    source << "\n";
+    source << "#endif\n";
+
+    std::ofstream sourceFile(g_destinationPath + "terrain_tiles.c");
+    sourceFile << source.str();
 }
 
 
@@ -791,7 +886,7 @@ void printHelp()
     std::cout << "  -gg                        Game Gear: 4bpp sprites and the small UI font\n";
     std::cout << "  -nes                       NES: one CHR file\n";
     std::cout << "  -atari8bit                 Atari 8-bit: the rom's sprites as they are\n";
-    std::cout << "  -atari7800                 Atari 7800: the rom's sprites as they are, and whole screens\n";
+    std::cout << "  -atari7800                 Atari 7800: the rom's sprites as they are, whole screens and the terrain tiles\n";
     std::cout << "  -sordm5                    Sord M5: the 7800's, and the title screen without its text\n";
     std::cout << "  -background-draw-commands  also each room's drawing commands, for the ports that draw\n";
     std::cout << "                             the clean background into RAM (TI-99, NABU, Atari 8-bit)\n";
@@ -801,7 +896,7 @@ void printHelp()
 // which it clears first.
 //
 //   DLExporter -tms9918 | -sms | -gg | -nes | -atari8bit | -atari7800 | -sordm5 [-background-draw-commands]
-int main(int argumentCount, char* arguments[])
+int exportPort(int argumentCount, char* arguments[])
 {
     for (int loop = 1; loop < argumentCount; loop++)
     {
@@ -853,7 +948,24 @@ int main(int argumentCount, char* arguments[])
         return 1;
     }
 
+    std::cout << "**** DLExporter START\n";
+
+    // check the rom before clearing the generated folder
+    if (!std::filesystem::exists("downland.rom"))
+    {
+        std::cerr << "DLExporter: no downland.rom in " << std::filesystem::current_path().string() << "\n";
+        return 1;
+    }
+
+    auto downlandRom = load_binary_file("downland.rom");
+
     Resources resources;
+
+    if (!ResourceLoaderBuffer_Init(downlandRom.data(), static_cast<dl_u32>(downlandRom.size()), &resources))
+    {
+        std::cerr << "DLExporter: downland.rom is the wrong size for the Downland V1.1 rom\n";
+        return 1;
+    }
 
     createFolder(g_destinationPath);
 
@@ -865,21 +977,16 @@ int main(int argumentCount, char* arguments[])
         createFolder(g_spritesPath);
     }
 
-    std::cout << "**** DLExporter START\n";
-
-    auto downlandRom = load_binary_file("downland.rom");
-
-    ResourceLoaderBuffer_Init(downlandRom.data(), DOWNLAND_ROM_SIZE, &resources);
-
     dl_u8 background[FRAMEBUFFER_PITCH * FRAMEBUFFER_HEIGHT];
     dl_u8 background8bpp[FRAMEBUFFER_WIDTH * FRAMEBUFFER_HEIGHT];
 
     std::vector<Tile> tileSet;
     std::vector<TileMap> tileMaps;
+    std::vector<TerrainTile> terrainTiles;
 
     for (int loop = 0; loop < NUM_ROOMS_PLUS_TITLESCREN; loop++)
     {
-        if (writesTileMaps())
+        if (writesTerrainTiles())
         {
             drawBackground(&resources.roomResources[loop].backgroundDrawData,
                            &resources,
@@ -894,6 +1001,7 @@ int main(int argumentCount, char* arguments[])
             TileMap tileMap;
 
             buildTileMap(background8bpp, tileMap, tileSet);
+            addTerrainTiles(background, tileMap, terrainTiles);
 
             tileMaps.push_back(tileMap);
         }
@@ -954,10 +1062,29 @@ int main(int argumentCount, char* arguments[])
         saveTileMapSource(tileMaps);
     }
 
+    if (writesTerrainTiles())
+    {
+        saveTerrainTiles(terrainTiles);
+    }
+
     saveResourcesHeader(resources);
     saveResourcesSource(resources);
 
     std::cout << "**** DLExporter END\n";
 
     return 0;
+}
+
+// print what went wrong instead of crashing without a word
+int main(int argumentCount, char* arguments[])
+{
+    try
+    {
+        return exportPort(argumentCount, arguments);
+    }
+    catch (const std::exception& exception)
+    {
+        std::cerr << "DLExporter: " << exception.what() << "\n";
+        return 1;
+    }
 }

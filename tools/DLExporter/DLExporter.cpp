@@ -1060,6 +1060,7 @@ int exportPort(int argumentCount, char* arguments[])
         saveCursor1bpp();
 
         saveTileSet(tileSet);
+        saveSprites1bpp(resources);
 
         saveStringsHeader();
         saveStringsSource(resources);

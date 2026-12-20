@@ -28,6 +28,9 @@
     <ClCompile Include="export_sordm5.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="export_sprites_1bpp.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="export_tms9918.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -43,6 +46,9 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="DLExporter.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="sprite_edits_1bpp.h">
       <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\game\base_defines.h">

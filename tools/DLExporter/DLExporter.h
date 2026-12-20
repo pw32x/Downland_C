@@ -9,6 +9,8 @@
 #include <fstream>
 #include <filesystem>
 #include <vector>
+#include <map>
+#include <algorithm>
 #include <cstddef> // for std::byte
 #include <stdexcept>
 #include <string>
@@ -103,6 +105,7 @@ void convert1bppImageTo8bppCrtEffectImage(const dl_u8* originalImage,
                                           enum CrtColor crtColor);
 void writeStringDeclarations(std::ostringstream& oss);
 void writeStrings(const Resources& resources, std::ostringstream& oss);
+void createFolder(std::string& folder);
 
 // export_tms9918.cpp: MSX, ColecoVision, SG-1000, TI-99 and NABU
 void saveCharacterFont1bpp(const dl_u8* characterFont);
@@ -111,6 +114,9 @@ void saveCursor1bpp();
 void saveTileSet(std::vector<Tile>& tileSet);
 void saveStringsHeader();
 void saveStringsSource(const Resources& resources);
+
+// export_sprites_1bpp.cpp: the TMS9918 ports' sprites
+void saveSprites1bpp(const Resources& resources);
 
 // export_sega.cpp: Master System and Game Gear
 void saveSprites4bpp(const Resources& resources);

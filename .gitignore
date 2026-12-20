@@ -451,6 +451,7 @@ platforms/genesis/res/cursorTileset.png
 platforms/genesis/res/regenTileset.png
 platforms/genesis/res/playerSplatTileset.png
 platforms/genesis/res/playerLivesTileset.png
+platforms/genesis/res/playerLivesRegenTileset.png
 platforms/genesis/res/transitionTileset.png
 /platforms/mastersystem/out
 /platforms/mastersystem/generated

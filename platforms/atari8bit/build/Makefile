@@ -47,28 +47,30 @@ ASFLAGS := --config $(LLVM_MOS)/bin/mos-common.cfg -mcpu=mos6502 -x assembler-wi
 LDFLAGS := -mlto-zp=192 -T $(LINKER_SCRIPT) -linit-stack -lcopy-data -lzero-bss -lexit-loop
 READELF := $(LLVM_MOS)/bin/llvm-readelf
 
-# made by build\generate.bat. get ready uses the title screen's background
-ROOM_BACKGROUND_NAMES := chamber0 chamber1 chamber2 chamber3 chamber4 chamber5 chamber6 chamber7 chamber8 chamber9 titleScreen
-GENERATED_FILES := $(GENERATED_DIR)/resources.h $(GENERATED_DIR)/resources.c \
-                   $(foreach name,$(ROOM_BACKGROUND_NAMES),$(GENERATED_DIR)/$(name)_backgroundDrawData.c) \
-                   $(GENERATED_DIR)/sprite_graphics.h $(GENERATED_DIR)/sprite_graphics.c $(GENERATED_DIR)/character_font.c
 SOUND_FILES     := $(GENERATED_DIR)/sound_effects.h $(GENERATED_DIR)/sound_effects.c
 SOUNDS_DIR      := ../../sounds
 
+# made by build\generate.bat, and the sounds by the rule below
+GENERATED_CS      := $(sort $(wildcard $(GENERATED_DIR)/*.c) $(filter %.c,$(SOUND_FILES)))
+GENERATED_HEADERS := $(sort $(wildcard $(GENERATED_DIR)/*.h) $(filter %.h,$(SOUND_FILES)))
+
+ifeq ($(filter clean,$(MAKECMDGOALS)),)
+ifeq ($(wildcard $(GENERATED_DIR)/resources.h),)
+$(error $(GENERATED_DIR) is missing: run build\generate.bat first)
+endif
+endif
+
 # rebuild everything when a header or this file changes
-HEADERS        := $(wildcard $(SOURCE_DIR)/*.h) $(filter %.h,$(GENERATED_FILES) $(SOUND_FILES)) build/Makefile
+HEADERS        := $(wildcard $(SOURCE_DIR)/*.h) $(GENERATED_HEADERS) build/Makefile
 SOURCE_OBJS    := $(patsubst $(SOURCE_DIR)/%.c,$(OUT)/source/%.o,$(wildcard $(SOURCE_DIR)/*.c))
 ASM_OBJS       := $(patsubst $(SOURCE_DIR)/%.s,$(OUT)/source/%.o,$(wildcard $(SOURCE_DIR)/*.s))
-GENERATED_OBJS := $(patsubst $(GENERATED_DIR)/%.c,$(OUT)/generated/%.o,$(filter %.c,$(GENERATED_FILES) $(SOUND_FILES)))
+GENERATED_OBJS := $(patsubst $(GENERATED_DIR)/%.c,$(OUT)/generated/%.o,$(GENERATED_CS))
 GAME_OBJS      := $(patsubst $(GAME_SRC_DIR)/%.c,$(OUT)/game/%.o,$(wildcard $(GAME_SRC_DIR)/*.c))
 ROOMS_OBJS     := $(patsubst $(ROOMS_SRC_DIR)/%.c,$(OUT)/game/rooms/%.o,$(wildcard $(ROOMS_SRC_DIR)/*.c))
 
 OBJS := $(SOURCE_OBJS) $(ASM_OBJS) $(GENERATED_OBJS) $(GAME_OBJS) $(ROOMS_OBJS)
 
 all: $(OUT)/$(CARTRIDGE_NAME).car
-
-$(GENERATED_FILES):
-	$(error $@ is missing: run build\generate.bat first)
 
 $(SOUND_FILES) &: $(wildcard $(SOUNDS_DIR)/*.wav) tools/make_pokey_sounds.py
 	$(PYTHON) tools/make_pokey_sounds.py $(SOUNDS_DIR) $(GENERATED_DIR)

@@ -169,8 +169,12 @@ void applySpriteEdits(SpriteSheet& sheet, const SpriteEdits& edits, const std::s
     }
 }
 
-// the byte size of each saved sheet, for sprites.h
-using SavedSheets = std::map<std::string, int>;
+// where the sheets go, and each saved sheet's byte size for sprites.h
+struct SavedSheets
+{
+    std::string folder;
+    std::map<std::string, int> sizes;
+};
 
 // 8 x 8 tiles, left to right then top to bottom
 void saveSpriteSheet1bpp(const SpriteSheet& sheet, const std::string& name, SavedSheets& savedSheets)
@@ -214,10 +218,10 @@ void saveSpriteSheet1bpp(const SpriteSheet& sheet, const std::string& name, Save
 
     oss << "};\n";
 
-    std::ofstream outFile(g_destinationPath + name + "1bpp.c");
+    std::ofstream outFile(savedSheets.folder + name + "1bpp.c");
     outFile << oss.str();
 
-    savedSheets[name] = tileCount * TILE_HEIGHT;
+    savedSheets.sizes[name] = tileCount * TILE_HEIGHT;
 }
 
 void saveSpritesHeader(const SavedSheets& savedSheets)
@@ -230,7 +234,7 @@ void saveSpritesHeader(const SavedSheets& savedSheets)
     oss << "#include \"base_types.h\"\n";
     oss << "\n";
 
-    for (const auto& savedSheet : savedSheets)
+    for (const auto& savedSheet : savedSheets.sizes)
     {
         oss << "extern const dl_u8 " << savedSheet.first << "1bpp[" << savedSheet.second << "];\n";
     }
@@ -238,7 +242,7 @@ void saveSpritesHeader(const SavedSheets& savedSheets)
     oss << "\n";
     oss << "#endif // SPRITES_H\n";
 
-    std::ofstream outFile(g_destinationPath + "sprites.h");
+    std::ofstream outFile(savedSheets.folder + "sprites.h");
     outFile << oss.str();
 }
 
@@ -252,6 +256,9 @@ void saveSprites1bpp(const Resources& resources)
 {
     SpriteEdits edits = readSpriteEdits();
     SavedSheets savedSheets;
+
+    // the M5 packs them with tools\pack_sprites.py
+    savedSheets.folder = (g_exportTarget == ExportTarget_SordM5) ? g_tempPath : g_destinationPath;
 
     dl_srand(REGEN_STATIC_SEED);
 

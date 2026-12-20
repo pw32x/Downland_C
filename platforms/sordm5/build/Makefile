@@ -27,8 +27,13 @@ CFLAGS  = -mz80 --opt-code-size --peep-file build/peep-rules.txt $(ALLOCATION_SE
 LDFLAGS := -mz80 --no-std-crt0 --code-loc 0x2005 --data-loc 0x7008
 
 # made by build\generate.bat
-GENERATED_FILES := $(GENERATED_DIR)/graphics.h $(GENERATED_DIR)/graphics.c $(GENERATED_DIR)/resources.h \
-                   $(GENERATED_DIR)/resources.c $(GENERATED_DIR)/packed_sprites.h $(GENERATED_DIR)/packed_sprites.c
+GENERATED_HEADERS := $(wildcard $(GENERATED_DIR)/*.h)
+
+ifeq ($(filter clean,$(MAKECMDGOALS)),)
+ifeq ($(wildcard $(GENERATED_DIR)/resources.h),)
+$(error $(GENERATED_DIR) is missing: run build\generate.bat first)
+endif
+endif
 
 CRT0 := $(OUT)/crt0_m5.rel
 
@@ -36,7 +41,7 @@ CRT0 := $(OUT)/crt0_m5.rel
 GAME_SOURCES := $(filter-out $(GAME_SRC_DIR)/draw_utils.c,$(wildcard $(GAME_SRC_DIR)/*.c))
 
 SOURCE_OBJS    := $(patsubst $(SOURCE_DIR)/%.c,$(OUT)/source/%.rel,$(wildcard $(SOURCE_DIR)/*.c))
-GENERATED_OBJS := $(patsubst $(GENERATED_DIR)/%.c,$(OUT)/generated/%.rel,$(filter %.c,$(GENERATED_FILES)))
+GENERATED_OBJS := $(patsubst $(GENERATED_DIR)/%.c,$(OUT)/generated/%.rel,$(wildcard $(GENERATED_DIR)/*.c))
 GAME_OBJS      := $(patsubst $(GAME_SRC_DIR)/%.c,$(OUT)/game/%.rel,$(GAME_SOURCES))
 ROOMS_OBJS     := $(patsubst $(ROOMS_SRC_DIR)/%.c,$(OUT)/game/rooms/%.rel,$(wildcard $(ROOMS_SRC_DIR)/*.c))
 
@@ -53,28 +58,25 @@ $(DEEP_SEARCH_OBJS): ALLOCATION_SEARCH := --max-allocs-per-node 200000
 
 all: $(OUT)/$(PROGNAME).rom
 
-$(GENERATED_FILES):
-	$(error $@ is missing: run build\generate.bat first)
-
 # sdasz80 writes the object file next to the source, so assemble a copy in the output folder
 $(CRT0): $(SOURCE_DIR)/crt0_m5.s
 	@mkdir -p $(dir $@)
 	cp $< $(OUT)/crt0_m5.s
 	$(AS) -g -o $(OUT)/crt0_m5.s
 
-$(OUT)/source/%.rel: $(SOURCE_DIR)/%.c $(GENERATED_FILES)
+$(OUT)/source/%.rel: $(SOURCE_DIR)/%.c $(GENERATED_HEADERS)
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-$(OUT)/generated/%.rel: $(GENERATED_DIR)/%.c $(GENERATED_FILES)
+$(OUT)/generated/%.rel: $(GENERATED_DIR)/%.c $(GENERATED_HEADERS)
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-$(OUT)/game/%.rel: $(GAME_SRC_DIR)/%.c $(GENERATED_FILES)
+$(OUT)/game/%.rel: $(GAME_SRC_DIR)/%.c $(GENERATED_HEADERS)
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-$(OUT)/game/rooms/%.rel: $(ROOMS_SRC_DIR)/%.c $(GENERATED_FILES)
+$(OUT)/game/rooms/%.rel: $(ROOMS_SRC_DIR)/%.c $(GENERATED_HEADERS)
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 

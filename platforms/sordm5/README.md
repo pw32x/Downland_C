@@ -12,7 +12,7 @@ You will need:
 - SDCC 4.6 (https://sdcc.sourceforge.net)
 - MSYS2 (https://www.msys2.org), with make, on the PATH
 - Python 3
-- Visual Studio 2022 and the .NET 9 SDK for the tools
+- Visual Studio 2022 for the tools
 - A copy of the Downland V1.1 rom placed in the Downland_C root folder as downland.rom
 
 Instructions:

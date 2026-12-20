@@ -12,7 +12,7 @@ You will need:
 - An install of devkitSMS https://github.com/sverx/devkitSMS
 - The SDCC - Small Device C Compiler https://sdcc.sourceforge.net/
 - MSYS2 (https://www.msys2.org), with make, on the PATH
-- Visual Studio 2022 and the .NET 9 SDK
+- Visual Studio 2022
 - A copy of the Downland V1.1 rom placed in the Downland_C root folder as downland.rom
 
 Instructions:

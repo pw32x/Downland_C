@@ -2,7 +2,8 @@
 
 Usage:  python make_atari7800_data.py <generated folder>
 
-Reads screens.bin, chamber_screens.bin, sprites.bin, resources.c and terrain_tiles.c, and writes:
+Reads screens.bin, chamber_screens.bin, sprites.bin and terrain_tiles.c from generated/temp, and
+resources.c, and writes:
   character_sets.c   the chambers' characters, and the title and get ready screens'
   sprite_graphics.c  the sprites, with a page for each row, and the zones drawn as graphics
   room_data.c        each room's display lists and collision tile map, and the terrain tiles
@@ -676,19 +677,20 @@ def main():
     if len(sys.argv) != 2:
         fail("usage: make_atari7800_data.py <generated folder>")
     generated_folder = sys.argv[1]
-    terrain_tiles_path = os.path.join(generated_folder, "terrain_tiles.c")
+    temp_folder = os.path.join(generated_folder, "temp")
+    terrain_tiles_path = os.path.join(temp_folder, "terrain_tiles.c")
 
-    screen_data = read_file(os.path.join(generated_folder, "screens.bin"))
+    screen_data = read_file(os.path.join(temp_folder, "screens.bin"))
     if len(screen_data) != SCREEN_COUNT * SCREEN_SIZE:
         fail("screens.bin is not the size the exporter writes")
     screens = [screen_data[screen * SCREEN_SIZE: (screen + 1) * SCREEN_SIZE] for screen in range(SCREEN_COUNT)]
 
-    chamber_screen_data = read_file(os.path.join(generated_folder, "chamber_screens.bin"))
+    chamber_screen_data = read_file(os.path.join(temp_folder, "chamber_screens.bin"))
     if len(chamber_screen_data) != CHAMBER_COUNT * 2 * SCREEN_SIZE:
         fail("chamber_screens.bin is not the size the exporter writes")
     chamber_screens = [chamber_screen_data[screen * SCREEN_SIZE: (screen + 1) * SCREEN_SIZE] for screen in range(CHAMBER_COUNT * 2)]
 
-    sprites, digit_tiles = make_sprites(read_file(os.path.join(generated_folder, "sprites.bin")))
+    sprites, digit_tiles = make_sprites(read_file(os.path.join(temp_folder, "sprites.bin")))
 
     wipe_border_tile = bytes(WIPE_BORDER_ROWS)
     chamber_set = CharacterSet("chamber", digit_tiles, wipe_border_tile)

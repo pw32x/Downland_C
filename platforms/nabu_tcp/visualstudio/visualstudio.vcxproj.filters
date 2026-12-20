@@ -287,9 +287,6 @@
     <ClCompile Include="..\generated\drop1bpp.c">
       <Filter>Source Files\generated</Filter>
     </ClCompile>
-    <ClCompile Include="..\generated\getReadyScreen_backgroundDrawData.c">
-      <Filter>Source Files\generated</Filter>
-    </ClCompile>
     <ClCompile Include="..\generated\key1bpp.c">
       <Filter>Source Files\generated</Filter>
     </ClCompile>

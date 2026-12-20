@@ -1,4 +1,5 @@
-"""Makes sprite_graphics.c/.h and character_font.c from the sprites.bin DLExporter -atari8bit writes.
+"""Makes sprite_graphics.c/.h and character_font.c from the sprites.bin DLExporter -atari8bit writes
+into generated/temp.
 
 Usage:  python make_atari8bit_data.py <generated folder>
 
@@ -305,7 +306,7 @@ def main():
         fail("usage: make_atari8bit_data.py <generated folder>")
     generated_folder = sys.argv[1]
 
-    sprite_sets, font_data = make_sprites(read_file(os.path.join(generated_folder, "sprites.bin")))
+    sprite_sets, font_data = make_sprites(read_file(os.path.join(generated_folder, "temp", "sprites.bin")))
     write_sprite_graphics(generated_folder, sprite_sets)
     write_character_font(generated_folder, font_data)
 

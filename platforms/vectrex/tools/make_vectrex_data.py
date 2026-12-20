@@ -1,6 +1,7 @@
-"""Makes the Vectrex port's data from the Downland rom and the exporter's clean backgrounds.
+"""Makes the Vectrex port's data from the Downland rom and what DLExporter -vectrex writes
+into generated/temp (screens.bin and sprites.bin).
 
-Writes, into the output folder:
+Writes, into the generated folder:
 
   room_vectors.c, room_vectors.h
       The vector lists of the 10 chambers and the title screen (see vector_lists.py), in the
@@ -27,7 +28,7 @@ Writes, into the output folder:
       scale that fits them. A path without moves is drawn with the BIOS's Draw_VLcs ([line count
       - 1][scale] then (y, x) per line), which is faster; one with moves with Draw_VL_mode.
       The player's 10 frames (playerShapes) are the outlines of the rom's sprites
-      (player_sprites.bin, from the exporter), traced here: see player_outline. While it
+      (from sprites.bin), traced here: see player_outline. While it
       regenerates, the original draws the player as static; here that is a random zigzag across
       the standing frame's silhouette, a different one each frame (playerRegenShapes: see
       player_static).
@@ -38,7 +39,7 @@ Writes, into the output folder:
       5 pixels wide and 8 rows high, drawn at scale FONT_SCALE from where its path starts to
       where it ends, as steps from the cell's bottom left corner.
 
-Usage:  python make_vectrex_data.py <downland.rom> <clean_backgrounds.bin> <player_sprites.bin> <output folder>
+Usage:  python make_vectrex_data.py <downland.rom> <generated folder>
 """
 
 import math
@@ -51,9 +52,10 @@ import vector_lists
 
 ROM_SIZE = 8192
 
-# the clean backgrounds the exporter writes: chambers 0 to 9, the title screen, the get ready
-# screen, 32 bytes x 192 rows each
+# the clean backgrounds used, the first screens of screens.bin: chambers 0 to 9, the title screen,
+# the get ready screen, 32 bytes x 192 rows each
 SCREEN_NAMES = ["chamber %d" % chamber for chamber in range(10)] + ["title screen", "get ready screen"]
+SCREENS_FILE_COUNT = len(SCREEN_NAMES) + 1 # then get ready player two, which the Vectrex doesn't need
 BACKGROUND_PITCH = 32
 BACKGROUND_ROWS = 192
 BACKGROUND_SIZE = BACKGROUND_PITCH * BACKGROUND_ROWS
@@ -404,7 +406,7 @@ def write_font(folder):
         output.write("\n".join(header) + "\n")
 
 
-# The player's sprite frames (the exporter's player_sprites.bin): 16 rows of 2 bytes each. The
+# The player's sprite frames (the start of sprites.bin): 16 rows of 2 bytes each. The
 # Color Computer shows each pair of bits as one pixel of colour, and the sprite is drawn in
 # stripes of colour (bit patterns like 1010), so its silhouette is made of those pairs: a pair is
 # filled if either of its bits is.
@@ -614,25 +616,30 @@ def write_object_shapes(folder, sprites):
 
 
 def main():
-    if len(sys.argv) != 5:
+    if len(sys.argv) != 3:
         sys.exit(__doc__)
 
     with open(sys.argv[1], "rb") as source:
         rom = source.read()
     if len(rom) != ROM_SIZE:
         fail("%s is %d bytes, not the %d of the Downland V1.1 rom" % (sys.argv[1], len(rom), ROM_SIZE))
-    with open(sys.argv[2], "rb") as source:
+
+    folder = sys.argv[2]
+    screens_path = os.path.join(folder, "temp", "screens.bin")
+    with open(screens_path, "rb") as source:
         backgrounds = source.read()
-    if len(backgrounds) != BACKGROUND_SIZE * len(SCREEN_NAMES):
-        fail("%s is not the exporter's %d clean backgrounds" % (sys.argv[2], len(SCREEN_NAMES)))
+    if len(backgrounds) != BACKGROUND_SIZE * SCREENS_FILE_COUNT:
+        fail("%s is not DLExporter's %d screens" % (screens_path, SCREENS_FILE_COUNT))
+    backgrounds = backgrounds[:BACKGROUND_SIZE * len(SCREEN_NAMES)]
 
-    with open(sys.argv[3], "rb") as source:
+    sprites_path = os.path.join(folder, "temp", "sprites.bin")
+    with open(sprites_path, "rb") as source:
         sprites = source.read()
-    if len(sprites) != PLAYER_FRAME_COUNT * PLAYER_ROWS * PLAYER_BYTES_PER_ROW:
-        fail("%s is not the exporter's %d player sprite frames" % (sys.argv[3], PLAYER_FRAME_COUNT))
+    player_sprites_size = PLAYER_FRAME_COUNT * PLAYER_ROWS * PLAYER_BYTES_PER_ROW
+    if len(sprites) < player_sprites_size:
+        fail("%s is too short for the %d player sprite frames" % (sprites_path, PLAYER_FRAME_COUNT))
+    sprites = sprites[:player_sprites_size]
 
-    folder = sys.argv[4]
-    os.makedirs(folder, exist_ok=True)
     write_room_vectors(rom, folder)
     write_object_shapes(folder, sprites)
     write_font(folder)

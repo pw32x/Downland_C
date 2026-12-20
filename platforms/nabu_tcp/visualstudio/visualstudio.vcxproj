@@ -170,7 +170,6 @@
     <ClCompile Include="..\generated\diamond1bpp.c" />
     <ClCompile Include="..\generated\door1bpp.c" />
     <ClCompile Include="..\generated\drop1bpp.c" />
-    <ClCompile Include="..\generated\getReadyScreen_backgroundDrawData.c" />
     <ClCompile Include="..\generated\key1bpp.c" />
     <ClCompile Include="..\generated\moneyBag1bpp.c" />
     <ClCompile Include="..\generated\player1bpp.c" />

@@ -7,7 +7,7 @@
 // from its background without the text: title_screen_background.bin, 32 x 192 bytes
 void saveTitleScreenBackground(const Resources& resources)
 {
-    std::ofstream outFile(g_destinationPath + "title_screen_background.bin", std::ios::binary);
+    std::ofstream outFile(g_tempPath + "title_screen_background.bin", std::ios::binary);
     dl_u8 screen[FRAMEBUFFER_PITCH * FRAMEBUFFER_HEIGHT];
 
     drawBackground(&resources.roomResources[TITLESCREEN_ROOM_INDEX].backgroundDrawData, &resources, screen);

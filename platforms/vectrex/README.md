@@ -11,13 +11,13 @@ You will need:
 - This repository
 - VIDE (https://vide.malban.de, tested with 2.6 RC3), for its gcc6809 compiler
 - Python 3
-- WSL with gcc, for the tools that convert the game data
+- Visual Studio 2022, for DLExporter, which converts the game data
 - A copy of the Downland V1.1 rom placed in the Downland_C root folder as downland.rom
 
 Instructions:
 
 - set the VECTREX_VIDE_FOLDER environment variable to the VIDE folder (the folder containing Vide.jar)
-- run build\build.bat
+- run build\build_gen.bat (or build\generate.bat once, then build\build.bat)
 - downland.vec will be found in the out folder
 
 ## RUNNING THE GAME

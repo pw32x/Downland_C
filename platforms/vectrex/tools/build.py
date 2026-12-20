@@ -1,15 +1,10 @@
 """Builds Downland for the Vectrex: out/downland.vec, a 32KB cartridge.
 
 Steps:
-  1. tools/vectrex_exporter.c is compiled (with gcc in WSL) and reads the root folder's
-     downland.rom: the game's tables (resources.c/h) and the screens' clean backgrounds;
-     tools/coco2ay.py makes the sound effects from the recordings in the repository's sounds
-     folder (sound_data.c/h).
-  2. tools/make_vectrex_data.py makes the rooms' vector lists and the chambers' collision maps.
-  3. the game (the repository's game_8bit), source/ and the generated C files are compiled
-     with gcc6809 (VIDE's PeerC setup), assembled with as6809 and linked with aslink, as VIDE
-     does.
-  4. The cartridge: the program (code, read-only data, then the initial values of the RAM
+  1. the game (the repository's game_8bit), source/ and the generated C files (from
+     build/generate.bat) are compiled with gcc6809 (VIDE's PeerC setup), assembled with as6809
+     and linked with aslink, as VIDE does.
+  2. The cartridge: the program (code, read-only data, then the initial values of the RAM
      variables, which the startup code copies), padded up to the collision maps, which end the
      32KB (COLLISION_REGION_ADDRESS, worked out from their size, is passed to the compiler).
 
@@ -25,6 +20,7 @@ import sys
 
 PLATFORM_FOLDER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT_FOLDER = os.path.dirname(os.path.dirname(PLATFORM_FOLDER))
+GENERATED_FOLDER = os.path.join(PLATFORM_FOLDER, "generated")
 VIDE_FOLDER = os.environ.get("VECTREX_VIDE_FOLDER")
 if not VIDE_FOLDER:
     sys.exit("build: set the VECTREX_VIDE_FOLDER environment variable to VIDE's folder")
@@ -44,8 +40,6 @@ UNUSED_GAME_SOURCES = {"draw_utils.c", "clean_background_tiles.c"}
 # files compiled for size (-Os) rather than speed: code that doesn't run every frame (the score
 # and timer texts are made when they change), where -O3's copies of loops only take room
 SIZE_OPTIMISED_SOURCES = {"string_utils.c"}
-EXPORTER_SOURCES = ["platforms/vectrex/tools/vectrex_exporter.c", "game/resource_loader_buffer.c", "game/draw_utils.c",
-                    "game/dl_rand.c", "game/checksum_utils.c"]
 
 
 def fail(message):
@@ -62,32 +56,6 @@ def run(command):
     if result.returncode != 0:
         fail("failed: " + " ".join(command[:2]))
     return output
-
-
-def wsl_path(path):
-    path = os.path.abspath(path)
-    return "/mnt/" + path[0].lower() + path[2:].replace("\\", "/")
-
-
-def find_rom():
-    rom = os.path.join(ROOT_FOLDER, "downland.rom")
-    if not os.path.isfile(rom):
-        fail("no downland.rom in " + ROOT_FOLDER)
-    return rom
-
-
-def make_data(output_folder, generated_folder):
-    exporter = os.path.join(output_folder, "vectrex_exporter")
-    sources = " ".join(wsl_path(os.path.join(ROOT_FOLDER, source)) for source in EXPORTER_SOURCES)
-    run(["wsl", "-e", "bash", "-c", "gcc -O1 -std=gnu11 -w -I%s -o %s %s" % (wsl_path(os.path.join(ROOT_FOLDER, "game")), wsl_path(exporter), sources)])
-    run(["wsl", "-e", wsl_path(exporter), wsl_path(find_rom()), wsl_path(generated_folder)])
-    # the sound effects, from the recordings in the repository's sounds folder
-    run([sys.executable, os.path.join(PLATFORM_FOLDER, "tools", "coco2ay.py"),
-         os.path.join(ROOT_FOLDER, "sounds"), generated_folder])
-    # -B: no __pycache__ folder for the vector_lists.py it imports
-    run([sys.executable, "-B", os.path.join(PLATFORM_FOLDER, "tools", "make_vectrex_data.py"), find_rom(),
-         os.path.join(generated_folder, "clean_backgrounds.bin"),
-         os.path.join(generated_folder, "player_sprites.bin"), generated_folder])
 
 
 def compile_sources(generated_folder, object_folder, collision_region_address):
@@ -146,20 +114,20 @@ def ram_used(object_folder):
 
 def main():
     output_folder = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(PLATFORM_FOLDER, "out"))
-    generated_folder = os.path.join(output_folder, "generated")
     object_folder = os.path.join(output_folder, "objects")
-    for folder in (output_folder, generated_folder, object_folder):
+    collision_region_path = os.path.join(GENERATED_FOLDER, "collision_maps.bin")
+    if not os.path.isfile(collision_region_path):
+        fail(collision_region_path + " is missing: run build\\generate.bat first")
+    for folder in (output_folder, object_folder):
         os.makedirs(folder, exist_ok=True)
-    # start both from empty, so files an older build made don't get compiled in
-    for folder in (generated_folder, object_folder):
-        for old_file in glob.glob(os.path.join(folder, "*")):
-            os.remove(old_file)
+    # start from empty, so objects an older build made don't get linked in
+    for old_file in glob.glob(os.path.join(object_folder, "*")):
+        os.remove(old_file)
 
-    make_data(output_folder, generated_folder)
     # the collision maps end the cartridge; the program goes below them
-    collision_region = open(os.path.join(generated_folder, "collision_maps.bin"), "rb").read()
+    collision_region = open(collision_region_path, "rb").read()
     collision_region_address = CARTRIDGE_SIZE - len(collision_region)
-    image = link(compile_sources(generated_folder, object_folder, collision_region_address), object_folder)
+    image = link(compile_sources(GENERATED_FOLDER, object_folder, collision_region_address), object_folder)
     if len(image) > collision_region_address:
         fail("the program is %d bytes, more than the %d below the collision maps" % (len(image), collision_region_address))
 

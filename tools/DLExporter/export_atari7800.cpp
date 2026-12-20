@@ -57,19 +57,19 @@ void drawChamberScreen(const Resources& resources, dl_u8 roomNumber, const dl_u8
 }
 
 // The 7800 shows whole screens as characters, so it takes the screens as the CoCo draws them,
-// 32 x 192 bytes each:
+// 32 x 192 bytes each (the Sord M5 and the Vectrex use them too):
 //   screens.bin          chambers 0 to 9 without text, the title screen, get ready player one,
 //                        get ready player two
 //   chamber_screens.bin  each chamber with its text, for player one then player two (7800 only)
 void saveScreens(const Resources& resources)
 {
-    std::ofstream screensFile(g_destinationPath + "screens.bin", std::ios::binary);
+    std::ofstream screensFile(g_tempPath + "screens.bin", std::ios::binary);
     std::ofstream chamberScreensFile;
     dl_u8 screen[SCREEN_SIZE];
 
     if (g_exportTarget == ExportTarget_Atari7800)
     {
-        chamberScreensFile.open(g_destinationPath + "chamber_screens.bin", std::ios::binary);
+        chamberScreensFile.open(g_tempPath + "chamber_screens.bin", std::ios::binary);
     }
 
     for (int loop = 0; loop < NUM_ROOMS; loop++)

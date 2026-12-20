@@ -31,6 +31,9 @@
     <ClCompile Include="export_sprites_1bpp.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="export_collision_rows.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="export_tms9918.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

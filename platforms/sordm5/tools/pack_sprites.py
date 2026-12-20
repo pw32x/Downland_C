@@ -2,7 +2,7 @@
 
 Usage:  python pack_sprites.py <generated folder>
 
-The sheets are the C files DLExporter writes (<name>1bpp.c). They're packed one after
+The sheets are the C files DLExporter writes into generated/temp (<name>1bpp.c). They're packed one after
 another with the LZ scheme in make_m5_data.py, and the M5 unpacks them into RAM at startup, loads
 them into the video chip, then uses the RAM for the background tiles.
 
@@ -29,7 +29,7 @@ def fail(message):
 
 
 def read_sheet(generated_folder, name):
-    path = os.path.join(generated_folder, name + "1bpp.c")
+    path = os.path.join(generated_folder, "temp", name + "1bpp.c")
     if not os.path.isfile(path):
         fail("the sprite sheet was not found: " + path)
     with open(path) as file:

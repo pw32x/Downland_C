@@ -485,6 +485,7 @@ platforms/tvos/gamedata/*.bin
 /platforms/nabu_tcp/generated
 /platforms/nabu_tcp/out
 /platforms/vectrex/out
+/platforms/vectrex/generated
 platforms/vectrex/gamedata/*.rom
 platforms/vectrex/gamedata/*.bin
 /platforms/vectrex/build/mame

@@ -10,7 +10,7 @@ You will need:
 
 - This repository
 - tms9900-gcc 1.35 (https://github.com/mburkley/tms9900-gcc)
-- Visual Studio 2022 and the .NET 9 SDK for the tools
+- Visual Studio 2022 for the tools
 - MSYS2 (https://www.msys2.org), with make, on the PATH
 - Python 3
 - A copy of the Downland V1.1 rom placed in the Downland_C root folder as downland.rom

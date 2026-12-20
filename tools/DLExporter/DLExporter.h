@@ -42,10 +42,12 @@ extern "C"
 // the Sega ports keep their tile maps and sprites in sub folders
 #define TILE_MAPS_FOLDER_NAME "tile_maps"
 #define SPRITES_FOLDER_NAME "sprites"
+#define TEMP_FOLDER_NAME "temp" // files the port's own tools turn into game files
 
 extern std::string g_destinationPath;
 extern std::string g_tileMapsPath;
 extern std::string g_spritesPath;
+extern std::string g_tempPath;
 
 // which machine's graphics to write
 enum ExportTarget
@@ -57,7 +59,8 @@ enum ExportTarget
     ExportTarget_Nes,          // -nes: one CHR file, title screen text in the title screen tile map
     ExportTarget_Atari8bit,    // -atari8bit: the rom's sprites as they are (sprites.bin), no tiles
     ExportTarget_Atari7800,    // -atari7800: the same sprites, plus whole screens and the terrain tiles
-    ExportTarget_SordM5        // -sordm5: the 7800's sprites and screens, plus the title screen without its text
+    ExportTarget_SordM5,       // -sordm5: the 7800's sprites and screens, plus the title screen without its text
+    ExportTarget_Vectrex       // -vectrex: the 7800's sprites and screens, which tools\make_vectrex_data.py turns into vectors
 };
 
 extern ExportTarget g_exportTarget;
@@ -71,6 +74,7 @@ bool stringsInResources();
 bool titleScreenTextInTileMap();
 bool writesTileMaps();
 bool writesTerrainTiles();
+bool writesToolInputs();
 
 #define TILE_WIDTH 8
 #define TILE_HEIGHT 8
@@ -114,6 +118,9 @@ void saveCursor1bpp();
 void saveTileSet(std::vector<Tile>& tileSet);
 void saveStringsHeader();
 void saveStringsSource(const Resources& resources);
+
+// export_collision_rows.cpp
+void saveCollisionRows(const Resources& resources);
 
 // export_sprites_1bpp.cpp: the TMS9918 ports' sprites
 void saveSprites1bpp(const Resources& resources);

@@ -36,8 +36,8 @@ void writeRomBytes(const dl_u8* bytes, int count, std::ofstream& outFile)
     outFile.write(reinterpret_cast<const char*>(bytes), count);
 }
 
-// The Atari 8-bit and 7800 ports take the sprites and the font as the rom has them, in one
-// file: sprites.bin, in this order:
+// The Atari 8-bit, 7800, Sord M5 and Vectrex ports take the sprites and the font as the rom has
+// them, in one file: sprites.bin, in this order:
 //   player                10 frames x 16 rows x 2 bytes
 //   player regeneration    8 frames x 16 rows x 2 bytes (4 facing right, 4 facing left)
 //   player splat           9 rows x 3 bytes
@@ -49,7 +49,7 @@ void writeRomBytes(const dl_u8* bytes, int count, std::ofstream& outFile)
 //   character font        39 characters x 7 rows x 1 byte
 void saveRomSprites(const Resources& resources)
 {
-    std::ofstream outFile(g_destinationPath + "sprites.bin", std::ios::binary);
+    std::ofstream outFile(g_tempPath + "sprites.bin", std::ios::binary);
 
     writeRomBytes(resources.sprites_player, PLAYER_FRAME_SIZE * PLAYER_SPRITE_COUNT, outFile);
     writePlayerRegenerationFrames(resources, outFile);

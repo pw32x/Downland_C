@@ -8,6 +8,7 @@
 std::string g_destinationPath = "generated" PATH_SEPARATOR;
 std::string g_tileMapsPath = g_destinationPath;
 std::string g_spritesPath = g_destinationPath + SPRITES_FOLDER_NAME + PATH_SEPARATOR;
+std::string g_tempPath = g_destinationPath + TEMP_FOLDER_NAME + PATH_SEPARATOR;
 
 ExportTarget g_exportTarget = ExportTarget_None;
 
@@ -28,18 +29,25 @@ bool titleScreenTextInTileMap()
     return g_exportTarget == ExportTarget_Nes;
 }
 
-// the Atari 8-bit shows the CoCo's screen bytes as they are, and the 7800 and the Sord M5 make
-// their own tiles from whole screens
+// the Atari 8-bit shows the CoCo's screen bytes as they are, the 7800 and the Sord M5 make
+// their own tiles from whole screens, and the Vectrex draws vectors
 bool writesTileMaps()
 {
     return g_exportTarget != ExportTarget_Atari8bit && g_exportTarget != ExportTarget_Atari7800 &&
-           g_exportTarget != ExportTarget_SordM5;
+           g_exportTarget != ExportTarget_SordM5 && g_exportTarget != ExportTarget_Vectrex;
 }
 
 // the 7800 makes its own tile maps, but from the same terrain tiles
 bool writesTerrainTiles()
 {
     return writesTileMaps() || g_exportTarget == ExportTarget_Atari7800;
+}
+
+// these ports make their graphics with their own tools, from what DLExporter puts in the temp folder
+bool writesToolInputs()
+{
+    return g_exportTarget == ExportTarget_Atari8bit || g_exportTarget == ExportTarget_Atari7800 ||
+           g_exportTarget == ExportTarget_SordM5 || g_exportTarget == ExportTarget_Vectrex;
 }
 
 bool g_writeBackgroundDrawCommands = false;
@@ -316,7 +324,9 @@ void saveTerrainTiles(const std::vector<TerrainTile>& terrainTiles)
     source << "\n";
     source << "#endif\n";
 
-    std::ofstream sourceFile(g_destinationPath + "terrain_tiles.c");
+    // the 7800 puts the tiles in its room data, with tools\make_atari7800_data.py
+    std::string sourceFolder = (g_exportTarget == ExportTarget_Atari7800) ? g_tempPath : g_destinationPath;
+    std::ofstream sourceFile(sourceFolder + "terrain_tiles.c");
     sourceFile << source.str();
 }
 
@@ -755,12 +765,6 @@ void saveResourcesSource(Resources& resources)
         oss << "\n";
     }
 
-    if (g_writeBackgroundDrawCommands)
-    {
-        oss << "extern const BackgroundDrawData getReadyScreen_backgroundDrawData;\n";
-        oss << "\n";
-    }
-
     for (int loop = 0; loop < NUM_ROOMS_PLUS_TITLESCREN; loop++)
     {
         std::string dropSpawnPositionsName = roomNames[loop];
@@ -880,7 +884,7 @@ void createFolder(std::string& folder)
 void printHelp()
 {
     std::cout << "DLExporter: run it in a port's folder. It reads the rom and writes the generated folder.\n";
-    std::cout << "usage: DLExporter -rom <downland.rom> -tms9918 | -sms | -gg | -nes | -atari8bit | -atari7800 | -sordm5 [-background-draw-commands]\n";
+    std::cout << "usage: DLExporter -rom <downland.rom> -tms9918 | -sms | -gg | -nes | -atari8bit | -atari7800 | -sordm5 | -vectrex [-background-draw-commands]\n";
     std::cout << "  -rom <path>                the Downland V1.1 rom. build_and_run.bat passes the one in the root folder\n";
     std::cout << "  -tms9918                   1bpp tiles and sprites: MSX, ColecoVision, SG-1000, TI-99, NABU\n";
     std::cout << "  -sms                       Master System: 4bpp sprites\n";
@@ -889,6 +893,7 @@ void printHelp()
     std::cout << "  -atari8bit                 Atari 8-bit: the rom's sprites as they are\n";
     std::cout << "  -atari7800                 Atari 7800: the rom's sprites as they are, whole screens and the terrain tiles\n";
     std::cout << "  -sordm5                    Sord M5: the 7800's, and the title screen without its text\n";
+    std::cout << "  -vectrex                   Vectrex: the 7800's, for its vectors and collision maps\n";
     std::cout << "  -background-draw-commands  also each room's drawing commands, for the ports that draw\n";
     std::cout << "                             the clean background into RAM (TI-99, NABU, Atari 8-bit)\n";
 }
@@ -896,7 +901,7 @@ void printHelp()
 // Run from a port's folder: reads the rom and writes everything into generated\, which it
 // clears first.
 //
-//   DLExporter -rom <downland.rom> -tms9918 | -sms | -gg | -nes | -atari8bit | -atari7800 | -sordm5 [-background-draw-commands]
+//   DLExporter -rom <downland.rom> -tms9918 | -sms | -gg | -nes | -atari8bit | -atari7800 | -sordm5 | -vectrex [-background-draw-commands]
 int exportPort(int argumentCount, char* arguments[])
 {
     std::string romPath;
@@ -942,6 +947,10 @@ int exportPort(int argumentCount, char* arguments[])
         {
             g_exportTarget = ExportTarget_SordM5;
         }
+        else if (argument == "-vectrex")
+        {
+            g_exportTarget = ExportTarget_Vectrex;
+        }
         else
         {
             std::cout << "unknown option: " << argument << "\n";
@@ -976,6 +985,11 @@ int exportPort(int argumentCount, char* arguments[])
     }
 
     createFolder(g_destinationPath);
+
+    if (writesToolInputs())
+    {
+        createFolder(g_tempPath);
+    }
 
     if (isSegaTarget())
     {
@@ -1020,12 +1034,6 @@ int exportPort(int argumentCount, char* arguments[])
         }
     }
 
-    if (g_writeBackgroundDrawCommands)
-    {
-        // the get ready screen uses the title screen's background
-        saveBackgroundDrawData(&resources.roomResources[TITLESCREEN_ROOM_INDEX].backgroundDrawData, GET_READY_ROOM_INDEX);
-    }
-
     if (isSegaTarget())
     {
         // the terrain tiles are built at startup, so no tile set here
@@ -1051,7 +1059,12 @@ int exportPort(int argumentCount, char* arguments[])
         saveRomSprites(resources);
         saveScreens(resources);
         saveTitleScreenBackground(resources);
-        saveSprites1bpp(resources); // packed by tools\pack_sprites.py
+        saveSprites1bpp(resources);
+    }
+    else if (g_exportTarget == ExportTarget_Vectrex)
+    {
+        saveRomSprites(resources);
+        saveScreens(resources);
     }
     else
     {
@@ -1079,6 +1092,8 @@ int exportPort(int argumentCount, char* arguments[])
 
     saveResourcesHeader(resources);
     saveResourcesSource(resources);
+
+    saveCollisionRows(resources);
 
     std::cout << "**** DLExporter END\n";
 

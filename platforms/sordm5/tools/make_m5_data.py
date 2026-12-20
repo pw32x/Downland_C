@@ -407,17 +407,18 @@ def main():
     if len(sys.argv) != 2:
         fail("usage: make_m5_data.py <generated folder>")
     generated_folder = sys.argv[1]
+    temp_folder = os.path.join(generated_folder, "temp")
 
-    screen_data = read_file(os.path.join(generated_folder, "screens.bin"))
+    screen_data = read_file(os.path.join(temp_folder, "screens.bin"))
     if len(screen_data) != SCREEN_COUNT * SCREEN_SIZE:
         fail("screens.bin is not the size the exporter writes")
     screens = [screen_data[screen * SCREEN_SIZE:(screen + 1) * SCREEN_SIZE] for screen in range(SCREEN_COUNT)]
 
-    title_background = read_file(os.path.join(generated_folder, "title_screen_background.bin"))
+    title_background = read_file(os.path.join(temp_folder, "title_screen_background.bin"))
     if len(title_background) != SCREEN_SIZE:
         fail("title_screen_background.bin is not the size the exporter writes")
 
-    sprite_data = read_file(os.path.join(generated_folder, "sprites.bin"))
+    sprite_data = read_file(os.path.join(temp_folder, "sprites.bin"))
     if len(sprite_data) != sum(size for _, size in SPRITE_PARTS):
         fail("sprites.bin is not the size the exporter writes")
     sprite_parts = {}

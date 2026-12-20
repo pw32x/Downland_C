@@ -2,7 +2,7 @@
 
 Usage:  python pack_sprites.py <generated folder>
 
-The sheets are the C files the shared 1bitpng2c writes (<name>1bpp.c). They're packed one after
+The sheets are the C files DLExporter writes (<name>1bpp.c). They're packed one after
 another with the LZ scheme in make_m5_data.py, and the M5 unpacks them into RAM at startup, loads
 them into the video chip, then uses the RAM for the background tiles.
 

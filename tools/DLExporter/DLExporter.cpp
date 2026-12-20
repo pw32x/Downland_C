@@ -1051,6 +1051,7 @@ int exportPort(int argumentCount, char* arguments[])
         saveRomSprites(resources);
         saveScreens(resources);
         saveTitleScreenBackground(resources);
+        saveSprites1bpp(resources); // packed by tools\pack_sprites.py
     }
     else
     {

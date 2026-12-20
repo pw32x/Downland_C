@@ -1,8 +1,6 @@
-// The TMS9918 ports' 1bpp sprites, made from the rom. Each sprite goes through the CRT artifact
-// colours, every coloured pixel is turned on, then the hand edits in sprite_edits_1bpp.h are
-// applied.
-//
-// Experimental: written to generated\sprites_from_rom\ to compare with platforms\res\sprites\1bit.
+// 1bpp sprites made from the rom, for the TMS9918 ports and the Sord M5. Each sprite goes through
+// the CRT artifact colours, every coloured pixel is turned on, then the hand edits in
+// sprite_edits_1bpp.h are applied.
 
 #include "DLExporter.h"
 #include "sprite_edits_1bpp.h"
@@ -10,6 +8,7 @@
 extern "C"
 {
 #include "player_types.h"
+#include "dl_rand.h"
 }
 
 #define SPRITE_SHEET_WIDTH 16 // a TMS9918 sprite, so the splat loses its right 8 pixels
@@ -20,6 +19,7 @@ extern "C"
 #define SPLAT_BYTES_PER_ROW (PLAYER_SPLAT_SPRITE_WIDTH / 8)
 #define SPLAT_HIDDEN_ROWS 5 // the second splat frame is the first without its top five rows
 #define LIVES_ICON_SLOT_HEIGHT 8
+#define REGEN_STATIC_SEED 1 // dl_rand's starting seed, so other targets' regen sprites don't change ours
 
 // frames stacked top to bottom, a byte a pixel, 1 is on
 struct SpriteSheet
@@ -169,8 +169,11 @@ void applySpriteEdits(SpriteSheet& sheet, const SpriteEdits& edits, const std::s
     }
 }
 
-// 8 x 8 tiles, left to right then top to bottom, as 1bitpng2c writes them
-void saveSpriteSheet1bpp(const SpriteSheet& sheet, const std::string& folder, const std::string& name)
+// the byte size of each saved sheet, for sprites.h
+using SavedSheets = std::map<std::string, int>;
+
+// 8 x 8 tiles, left to right then top to bottom
+void saveSpriteSheet1bpp(const SpriteSheet& sheet, const std::string& name, SavedSheets& savedSheets)
 {
     int tileColumns = sheet.width / TILE_WIDTH;
     int tileRows = sheet.height / TILE_HEIGHT;
@@ -180,7 +183,7 @@ void saveSpriteSheet1bpp(const SpriteSheet& sheet, const std::string& folder, co
 
     oss << "#include \"base_types.h\"\n";
     oss << "\n";
-    oss << "const dl_u8 const " << name << "1bpp[" << tileCount * TILE_HEIGHT << "] = // " << tileCount << " tiles\n";
+    oss << "const dl_u8 " << name << "1bpp[" << tileCount * TILE_HEIGHT << "] = // " << tileCount << " tiles\n";
     oss << "{\n";
 
     for (int tileRowLoop = 0; tileRowLoop < tileRows; tileRowLoop++)
@@ -211,54 +214,78 @@ void saveSpriteSheet1bpp(const SpriteSheet& sheet, const std::string& folder, co
 
     oss << "};\n";
 
-    std::ofstream outFile(folder + name + "1bpp.c");
+    std::ofstream outFile(g_destinationPath + name + "1bpp.c");
+    outFile << oss.str();
+
+    savedSheets[name] = tileCount * TILE_HEIGHT;
+}
+
+void saveSpritesHeader(const SavedSheets& savedSheets)
+{
+    std::ostringstream oss;
+
+    oss << "#ifndef SPRITES_H\n";
+    oss << "#define SPRITES_H\n";
+    oss << "\n";
+    oss << "#include \"base_types.h\"\n";
+    oss << "\n";
+
+    for (const auto& savedSheet : savedSheets)
+    {
+        oss << "extern const dl_u8 " << savedSheet.first << "1bpp[" << savedSheet.second << "];\n";
+    }
+
+    oss << "\n";
+    oss << "#endif // SPRITES_H\n";
+
+    std::ofstream outFile(g_destinationPath + "sprites.h");
     outFile << oss.str();
 }
 
-void saveEditedSheet(SpriteSheet& sheet, const SpriteEdits& edits, const std::string& folder, const std::string& name)
+void saveEditedSheet(SpriteSheet& sheet, const SpriteEdits& edits, const std::string& name, SavedSheets& savedSheets)
 {
     applySpriteEdits(sheet, edits, name);
-    saveSpriteSheet1bpp(sheet, folder, name);
+    saveSpriteSheet1bpp(sheet, name, savedSheets);
 }
 
 void saveSprites1bpp(const Resources& resources)
 {
     SpriteEdits edits = readSpriteEdits();
+    SavedSheets savedSheets;
 
-    std::string folder = g_destinationPath + "sprites_from_rom" + PATH_SEPARATOR;
-    createFolder(folder);
+    dl_srand(REGEN_STATIC_SEED);
 
     SpriteSheet ball = { SPRITE_SHEET_WIDTH, 0 };
     addFrames(ball, resources.sprites_bouncyBall, BALL_SPRITE_WIDTH, BALL_SPRITE_ROWS, BALL_SPRITE_COUNT, 8);
-    saveEditedSheet(ball, edits, folder, "ball");
+    saveEditedSheet(ball, edits, "ball", savedSheets);
 
     SpriteSheet bird = { SPRITE_SHEET_WIDTH, 0 };
     addFrames(bird, resources.sprites_bird, BIRD_SPRITE_WIDTH, BIRD_SPRITE_ROWS, BIRD_SPRITE_COUNT, 8);
-    saveEditedSheet(bird, edits, folder, "bird");
+    saveEditedSheet(bird, edits, "bird", savedSheets);
 
     SpriteSheet diamond = { SPRITE_SHEET_WIDTH, 0 };
     addFrame(diamond, resources.sprite_diamond, PICKUPS_NUM_SPRITE_WIDTH, PICKUPS_NUM_SPRITE_ROWS, 16);
-    saveEditedSheet(diamond, edits, folder, "diamond");
+    saveEditedSheet(diamond, edits, "diamond", savedSheets);
 
     SpriteSheet key = { SPRITE_SHEET_WIDTH, 0 };
     addFrame(key, resources.sprite_key, PICKUPS_NUM_SPRITE_WIDTH, PICKUPS_NUM_SPRITE_ROWS, 16);
-    saveEditedSheet(key, edits, folder, "key");
+    saveEditedSheet(key, edits, "key", savedSheets);
 
     SpriteSheet moneyBag = { SPRITE_SHEET_WIDTH, 0 };
     addFrame(moneyBag, resources.sprite_moneyBag, PICKUPS_NUM_SPRITE_WIDTH, PICKUPS_NUM_SPRITE_ROWS, 16);
-    saveEditedSheet(moneyBag, edits, folder, "moneyBag");
+    saveEditedSheet(moneyBag, edits, "moneyBag", savedSheets);
 
     SpriteSheet door = { SPRITE_SHEET_WIDTH, 0 };
     addFrame(door, resources.sprite_door, DOOR_SPRITE_WIDTH, DOOR_SPRITE_ROWS, 16);
-    saveEditedSheet(door, edits, folder, "door");
+    saveEditedSheet(door, edits, "door", savedSheets);
 
     SpriteSheet player = { SPRITE_SHEET_WIDTH, 0 };
     addFrames(player, resources.sprites_player, PLAYER_SPRITE_WIDTH, PLAYER_SPRITE_ROWS, PLAYER_SPRITE_COUNT, PLAYER_SPRITE_ROWS);
-    saveEditedSheet(player, edits, folder, "player");
+    saveEditedSheet(player, edits, "player", savedSheets);
 
     // the lives icons are the top of each edited player frame
     SpriteSheet playerLives = makeTopsSheet(player, PLAYER_SPRITE_ROWS, PLAYERICON_NUM_SPRITE_ROWS, LIVES_ICON_SLOT_HEIGHT);
-    saveEditedSheet(playerLives, edits, folder, "playerLives");
+    saveEditedSheet(playerLives, edits, "playerLives", savedSheets);
 
     // regen: the standing frames broken up with static, four of each facing direction
     SpriteSheet playerRegen = { SPRITE_SHEET_WIDTH, 0 };
@@ -278,10 +305,10 @@ void saveSprites1bpp(const Resources& resources)
         }
     }
 
-    saveEditedSheet(playerRegen, edits, folder, "playerRegen");
+    saveEditedSheet(playerRegen, edits, "playerRegen", savedSheets);
 
     SpriteSheet playerLivesRegen = makeTopsSheet(playerRegen, PLAYER_SPRITE_ROWS, PLAYERICON_NUM_SPRITE_ROWS, LIVES_ICON_SLOT_HEIGHT);
-    saveEditedSheet(playerLivesRegen, edits, folder, "playerLivesRegen");
+    saveEditedSheet(playerLivesRegen, edits, "playerLivesRegen", savedSheets);
 
     // splat, then splat without its top rows
     SpriteSheet playerSplat = { SPRITE_SHEET_WIDTH, 0 };
@@ -291,5 +318,7 @@ void saveSprites1bpp(const Resources& resources)
     memcpy(lowerSplat, resources.sprite_playerSplat, sizeof(lowerSplat));
     memset(lowerSplat, 0, SPLAT_BYTES_PER_ROW * SPLAT_HIDDEN_ROWS);
     addFrame(playerSplat, lowerSplat, PLAYER_SPLAT_SPRITE_WIDTH, PLAYER_SPLAT_SPRITE_ROWS, 16);
-    saveEditedSheet(playerSplat, edits, folder, "playerSplat");
+    saveEditedSheet(playerSplat, edits, "playerSplat", savedSheets);
+
+    saveSpritesHeader(savedSheets);
 }

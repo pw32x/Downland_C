@@ -37,13 +37,13 @@
     <ClCompile Include="export_tms9918.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\game\draw_utils.c">
+    <ClCompile Include="..\..\..\..\game\draw_utils.c">
       <Filter>Game</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\game\resource_loader_buffer.c">
+    <ClCompile Include="..\..\..\..\game\resource_loader_buffer.c">
       <Filter>Game</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\game\dl_rand.c">
+    <ClCompile Include="..\..\..\..\game\dl_rand.c">
       <Filter>Game</Filter>
     </ClCompile>
   </ItemGroup>
@@ -54,31 +54,31 @@
     <ClInclude Include="sprite_edits_1bpp.h">
       <Filter>Source Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\game\base_defines.h">
+    <ClInclude Include="..\..\..\..\game\base_defines.h">
       <Filter>Game</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\game\base_types.h">
+    <ClInclude Include="..\..\..\..\game\base_types.h">
       <Filter>Game</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\game\dl_platform.h">
+    <ClInclude Include="..\..\..\..\game\dl_platform.h">
       <Filter>Game</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\game\dl_rand.h">
+    <ClInclude Include="..\..\..\..\game\dl_rand.h">
       <Filter>Game</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\game\draw_utils.h">
+    <ClInclude Include="..\..\..\..\game\draw_utils.h">
       <Filter>Game</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\game\drops_manager.h">
+    <ClInclude Include="..\..\..\..\game\drops_manager.h">
       <Filter>Game</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\game\drops_types.h">
+    <ClInclude Include="..\..\..\..\game\drops_types.h">
       <Filter>Game</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\game\resource_loader_buffer.h">
+    <ClInclude Include="..\..\..\..\game\resource_loader_buffer.h">
       <Filter>Game</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\game\resource_types.h">
+    <ClInclude Include="..\..\..\..\game\resource_types.h">
       <Filter>Game</Filter>
     </ClInclude>
   </ItemGroup>

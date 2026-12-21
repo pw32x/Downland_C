@@ -3,6 +3,6 @@ rem Generates the assets into generated\ from downland.rom (the shared DLExporte
 
 pushd "%~dp0.."
 
-call ..\..\tools\DLExporter\build_and_run.bat -gg
+call ..\shared\tools\DLExporter\build_and_run.bat -gg
 
 popd

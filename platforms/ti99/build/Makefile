@@ -15,19 +15,24 @@ HARDWARE_DIRECTORY = source/ti99_hw
 GENERATED_DIRECTORY = generated
 GAME_DIRECTORY = ../../game_8bit
 GAME_ROOMS_DIRECTORY = ../../game_8bit/rooms
+SOUND_DIRECTORY = ../shared/sound_8bit/sn76489
+SOUND_PLAYER_DIRECTORY = $(SOUND_DIRECTORY)/player
 OUTPUT_DIRECTORY = out
 
 # -fno-peephole2: libTi99All turns it off because of an old peephole2 bug in the compiler patches
 # ENABLE_CLEAN_BACKGROUND_DRAW: the collision background is drawn into RAM, as on the NABU
 CFLAGS = -O2 -std=gnu99 -fno-builtin -fno-peephole2 -DENABLE_CLEAN_BACKGROUND_DRAW -MMD -MP \
-	-I$(SOURCE_DIRECTORY) -I$(HARDWARE_DIRECTORY) -I$(GENERATED_DIRECTORY) -I$(GAME_DIRECTORY) -I$(GAME_ROOMS_DIRECTORY)
+	-I$(SOURCE_DIRECTORY) -I$(HARDWARE_DIRECTORY) -I$(GENERATED_DIRECTORY) -I$(GAME_DIRECTORY) -I$(GAME_ROOMS_DIRECTORY) \
+	-I$(SOUND_DIRECTORY) -I$(SOUND_PLAYER_DIRECTORY)
 
 ASSEMBLY_SOURCES = $(HARDWARE_DIRECTORY)/bank_header.asm $(HARDWARE_DIRECTORY)/crt0.asm
 C_SOURCES = $(wildcard $(SOURCE_DIRECTORY)/*.c) \
 	$(wildcard $(HARDWARE_DIRECTORY)/*.c) \
 	$(wildcard $(GENERATED_DIRECTORY)/*.c) \
 	$(wildcard $(GAME_DIRECTORY)/*.c) \
-	$(wildcard $(GAME_ROOMS_DIRECTORY)/*.c)
+	$(wildcard $(GAME_ROOMS_DIRECTORY)/*.c) \
+	$(wildcard $(SOUND_DIRECTORY)/*.c) \
+	$(wildcard $(SOUND_PLAYER_DIRECTORY)/*.c)
 
 # every object goes in out/, keeping the source folder name (the linker script picks the
 # tile maps out by file name)

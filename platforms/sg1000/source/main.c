@@ -1,7 +1,6 @@
 
 #include <stdio.h>
 #include <SGlib.h>
-#include <PSGLib.h>
 
 #include "base_types.h"
 #include "game_data.h"
@@ -9,6 +8,7 @@
 #include "chambers.h"
 #include "rooms/titlescreen.h"
 #include "dl_sound.h"
+#include "sound_player.h"
 #include "string.h"
 #include "joystick_data.h"
 #include "bird.h"
@@ -16,8 +16,6 @@
 #include "resources.h"
 #include "../generated/sprites.h"
 #include "../generated/strings.h"
-
-#include "sounds/sounds.h"
 
 dl_u8 g_regenSpriteIndex;
 #define REGEN_NUM_FRAMES 4
@@ -45,72 +43,6 @@ void dl_memset(void* source, dl_u8 value, dl_u16 count)
 		src++;
 	}
 }
-
-const dl_u8* sounds[SOUND_NUM_SOUNDS] = 
-{
-	jump_psg, // SOUND_JUMP				
-	land_psg, // SOUND_LAND				
-	transition_psg, // SOUND_SCREEN_TRANSITION	
-	splat_psg, // SOUND_SPLAT				
-	pickup_psg, // SOUND_PICKUP			
-	run_psg, // SOUND_RUN				
-	climb_up_psg, // SOUND_CLIMB_UP			
-	climb_down_psg, // SOUND_CLIMB_DOWN		
-};
-
-
-dl_u8 isPlaying[SOUND_NUM_SOUNDS];
-
-const dl_u8 isLooped[SOUND_NUM_SOUNDS] = 
-{
-	FALSE, // SOUND_JUMP				
-	FALSE, // SOUND_LAND				
-	FALSE, // SOUND_SCREEN_TRANSITION	
-	FALSE, // SOUND_SPLAT				
-	FALSE, // SOUND_PICKUP			
-	TRUE, // SOUND_RUN				
-	TRUE, // SOUND_CLIMB_UP			
-	TRUE, // SOUND_CLIMB_DOWN		
-};
-
-const dl_u8 channels[SOUND_NUM_SOUNDS] = 
-{
-	SFX_CHANNEL2,
-	SFX_CHANNELS2AND3,
-	SFX_CHANNEL2,
-	SFX_CHANNELS2AND3,
-	SFX_CHANNEL2,
-	SFX_CHANNELS2AND3,
-	SFX_CHANNELS2AND3,
-	SFX_CHANNELS2AND3,
-};
-
-void Sound_Play(dl_u8 soundIndex, dl_u8 loop)
-{
-	if (loop)
-	{
-		if (isPlaying[soundIndex])
-			return;
-
-		PSGSFXPlayLoop(sounds[soundIndex], channels[soundIndex]);
-		isPlaying[soundIndex] = TRUE;
-	}
-	else
-		PSGSFXPlay(sounds[soundIndex], channels[soundIndex]);
-}
-
-void Sound_Stop(dl_u8 soundIndex)
-{
-	if (isLooped[soundIndex] && isPlaying[soundIndex])
-		PSGSFXStop();
-
-	isPlaying[soundIndex] = FALSE;
-}
-
-void Sound_StopAll(void)
-{
-}
-
 
 void Ball_Draw(void)
 {
@@ -440,11 +372,6 @@ void load16x16SpriteTiles(const dl_u8* src, dl_u16 tilefrom, dl_u8 frames)
 	}
 }
 
-void PSGUpdate(void)
-{
-	PSGSFXFrame();
-}
-
 const dl_u8 blueTileColors[] = 
 {
 	0x50, 0x50, 0x50, 0x50, 0x50, 0x50, 0x50, 0x50
@@ -588,7 +515,7 @@ void main(void)
 
 	dl_u8 controllerIndex = 0;
 
-	SG_setFrameInterruptHandler(PSGUpdate);
+	SG_setFrameInterruptHandler(Sound_PlayFrame);
 
 	dl_u8 counter=0;
 

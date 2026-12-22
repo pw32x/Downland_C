@@ -17,16 +17,13 @@ SDCC_BASE=$(subst \,/,$(SDCC_PATH))
 CC=$(SDCC_BASE)/bin/sdcc
 IHX2SMS=$(DEVKITSMS_BASE)/ihx2sms/Windows/ihx2sms.exe
 SMSLIB_BASE=$(DEVKITSMS_BASE)/SMSlib
-PSGLIB_BASE=$(DEVKITSMS_BASE)/PSGlib
 SMSLIB_INCDIR=$(SMSLIB_BASE)/src
-PSGLIB_INCDIR=$(PSGLIB_BASE)/src
 PEEP_RULES=$(SMSLIB_BASE)/src/peep-rules.txt
 CRT0=$(DEVKITSMS_BASE)/crt0/crt0_sms.rel
 SMSLIB_LIB=$(SMSLIB_BASE)/SMSlib.lib          # Use distributed lib
-PSGLIB_LIB=$(PSGLIB_BASE)/PSGlib.lib          # Use distributed lib
 #SMSLIB_LIB=$(SMSLIB_BASE)/src/SMSlib.lib      # Use locally compiled lib
 
-CFLAGS=-mz80 -DFIXED_PLAYER_SLOT -DCLEAN_BACKGROUND_FROM_TILES -I$(SMSLIB_INCDIR) -I$(PSGLIB_INCDIR) -I$(GENERATED_DIR) -I$(SOURCE_DIR) -I$(GAME_SRC_DIR) -I$(GAME_ROOMS_SRC_DIR) --peep-file $(PEEP_RULES) \
+CFLAGS=-mz80 -DFIXED_PLAYER_SLOT -DCLEAN_BACKGROUND_FROM_TILES -I$(SMSLIB_INCDIR) -I$(GENERATED_DIR) -I$(SOURCE_DIR) -I$(GAME_SRC_DIR) -I$(GAME_ROOMS_SRC_DIR) -I$(SOUNDS_DIR) -I$(SOUNDS_PLAYER_DIR) --peep-file $(PEEP_RULES) \
 		--opt-code-speed --peep-asm
 
 LDFLAGS=-mz80 --no-std-crt0 --data-loc 0xC000
@@ -41,6 +38,10 @@ GAME_ROOMS_SRC_DIR = ../../game_8bit/rooms
 GENERATED_TILE_MAPS_DIR = generated/tile_maps
 GENERATED_SPRITES_DIR = generated/sprites
 
+# the sound effects and their player, shared with the other SN76489 ports
+SOUNDS_DIR = ../shared/sound_8bit/sn76489
+SOUNDS_PLAYER_DIR = $(SOUNDS_DIR)/player
+
 # A 32 KB cartridge that never switches banks. Everything fits below the ROM header at $7FF0.
 
 OUTPUT_DIR = out
@@ -49,6 +50,7 @@ SOURCE_OUTPUT_DIR = $(OUTPUT_DIR)/$(SOURCE_DIR)
 GENERATED_OUTPUT_DIR = $(OUTPUT_DIR)/$(GENERATED_DIR)
 GENERATED_TILE_MAPS_OUTPUT_DIR = $(OUTPUT_DIR)/$(GENERATED_TILE_MAPS_DIR)
 GENERATED_SPRITES_OUTPUT_DIR = $(OUTPUT_DIR)/$(GENERATED_SPRITES_DIR)
+SOUNDS_OUTPUT_DIR = $(OUTPUT_DIR)/sounds
 GAME_OUTPUT_DIR   = $(OUTPUT_DIR)/$(SOURCE_DIR)/game
 ROOMS_OUTPUT_DIR  = $(OUTPUT_DIR)/$(SOURCE_DIR)/game/rooms
 
@@ -57,6 +59,7 @@ CS					= $(wildcard $(SOURCE_DIR)/*.c)
 GENERATED_CS		= $(wildcard $(GENERATED_DIR)/*.c)
 GENERATED_TILE_MAPS_CS  = $(wildcard $(GENERATED_TILE_MAPS_DIR)/*.c)
 GENERATED_SPRITES_CS  = $(wildcard $(GENERATED_SPRITES_DIR)/*.c)
+SOUNDS_CS			= $(wildcard $(SOUNDS_DIR)/*.c) $(wildcard $(SOUNDS_PLAYER_DIR)/*.c)
 GAME_CS				= $(wildcard $(GAME_SRC_DIR)/*.c)
 ROOMS_CS			= $(wildcard $(GAME_ROOMS_SRC_DIR)/*.c)
 
@@ -65,11 +68,12 @@ SOURCE_OBJS				= $(patsubst $(SOURCE_DIR)/%.c,$(SOURCE_OUTPUT_DIR)/%.rel,$(CS))
 GENERATED_OBJS			= $(patsubst $(GENERATED_DIR)/%.c,$(GENERATED_OUTPUT_DIR)/%.rel,$(GENERATED_CS))
 GENERATED_TILE_MAPS_OBJS	= $(patsubst $(GENERATED_TILE_MAPS_DIR)/%.c,$(GENERATED_TILE_MAPS_OUTPUT_DIR)/%.rel,$(GENERATED_TILE_MAPS_CS))
 GENERATED_SPRITES_OBJS	= $(patsubst $(GENERATED_SPRITES_DIR)/%.c,$(GENERATED_SPRITES_OUTPUT_DIR)/%.rel,$(GENERATED_SPRITES_CS))
+SOUNDS_OBJS				= $(patsubst %.c,$(SOUNDS_OUTPUT_DIR)/%.rel,$(notdir $(SOUNDS_CS)))
 GAME_OBJS				= $(patsubst $(GAME_SRC_DIR)/%.c,$(GAME_OUTPUT_DIR)/%.rel,$(GAME_CS))
 ROOMS_OBJS				= $(patsubst $(GAME_ROOMS_SRC_DIR)/%.c,$(ROOMS_OUTPUT_DIR)/%.rel,$(ROOMS_CS))
 
 OBJS = $(SOURCE_OBJS) $(GENERATED_OBJS) $(GAME_OBJS) $(ROOMS_OBJS) \
-       $(GENERATED_TILE_MAPS_OBJS) $(GENERATED_SPRITES_OBJS)
+       $(GENERATED_TILE_MAPS_OBJS) $(GENERATED_SPRITES_OBJS) $(SOUNDS_OBJS)
 
 all: directories $(OUTPUT_DIR)/$(PROGNAME).sms
 
@@ -78,6 +82,7 @@ directories:
 	mkdir -p $(GENERATED_OUTPUT_DIR)
 	mkdir -p $(GENERATED_TILE_MAPS_OUTPUT_DIR)
 	mkdir -p $(GENERATED_SPRITES_OUTPUT_DIR)
+	mkdir -p $(SOUNDS_OUTPUT_DIR)
 	mkdir -p $(GAME_OUTPUT_DIR)
 	mkdir -p $(ROOMS_OUTPUT_DIR)
 
@@ -94,6 +99,12 @@ $(GENERATED_TILE_MAPS_OUTPUT_DIR)/%.rel: $(GENERATED_TILE_MAPS_DIR)/%.c
 $(GENERATED_SPRITES_OUTPUT_DIR)/%.rel: $(GENERATED_SPRITES_DIR)/%.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
+$(SOUNDS_OUTPUT_DIR)/%.rel: $(SOUNDS_DIR)/%.c
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(SOUNDS_OUTPUT_DIR)/%.rel: $(SOUNDS_PLAYER_DIR)/%.c
+	$(CC) $(CFLAGS) -c $< -o $@
+
 $(GAME_OUTPUT_DIR)/%.rel: $(GAME_SRC_DIR)/%.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
@@ -102,7 +113,7 @@ $(ROOMS_OUTPUT_DIR)/%.rel: $(GAME_ROOMS_SRC_DIR)/%.c
 
 $(OUTPUT_DIR)/$(PROGNAME).ihx: $(OBJS)
 	$(CC) -o $@ $(LDFLAGS) \
-	$(CRT0) $(SMSLIB_LIB) $(PSGLIB_LIB) $^
+	$(CRT0) $(SMSLIB_LIB) $^
 
 $(OUTPUT_DIR)/$(PROGNAME).sms: $(OUTPUT_DIR)/$(PROGNAME).ihx
 	$(IHX2SMS) $< $@
@@ -124,6 +135,10 @@ clean:
 	rm -f $(GENERATED_SPRITES_OUTPUT_DIR)/*.asm
 	rm -f $(GENERATED_SPRITES_OUTPUT_DIR)/*.sym
 	rm -f $(GENERATED_SPRITES_OUTPUT_DIR)/*.lst
+	rm -f $(SOUNDS_OUTPUT_DIR)/*.rel
+	rm -f $(SOUNDS_OUTPUT_DIR)/*.asm
+	rm -f $(SOUNDS_OUTPUT_DIR)/*.sym
+	rm -f $(SOUNDS_OUTPUT_DIR)/*.lst
 	rm -f $(GAME_OUTPUT_DIR)/*.rel
 	rm -f $(GAME_OUTPUT_DIR)/*.asm
 	rm -f $(GAME_OUTPUT_DIR)/*.sym

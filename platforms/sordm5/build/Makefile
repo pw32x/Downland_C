@@ -18,12 +18,15 @@ SOURCE_DIR    := source
 GENERATED_DIR := generated
 GAME_SRC_DIR  := game_m5
 ROOMS_SRC_DIR := game_m5/rooms
+SOUND_DIR     := ../shared/sound_8bit/sn76489
+SOUND_PLAYER_DIR := $(SOUND_DIR)/player
 OUT           := out
 
 # The cartridge is at $2000: its 5 byte header, then the code and data. The RAM is $7000-$7FFF:
 # the interrupt vector table at $7000, the variables from $7008 and the stack at the top.
 CFLAGS  = -mz80 --opt-code-size --peep-file build/peep-rules.txt $(ALLOCATION_SEARCH) \
-          -I$(GENERATED_DIR) -I$(SOURCE_DIR) -I$(GAME_SRC_DIR) -I$(ROOMS_SRC_DIR) $(EXTRA_CFLAGS)
+          -I$(GENERATED_DIR) -I$(SOURCE_DIR) -I$(GAME_SRC_DIR) -I$(ROOMS_SRC_DIR) \
+          -I$(SOUND_DIR) -I$(SOUND_PLAYER_DIR) $(EXTRA_CFLAGS)
 LDFLAGS := -mz80 --no-std-crt0 --code-loc 0x2005 --data-loc 0x7008
 
 # made by build\generate.bat
@@ -44,12 +47,13 @@ SOURCE_OBJS    := $(patsubst $(SOURCE_DIR)/%.c,$(OUT)/source/%.rel,$(wildcard $(
 GENERATED_OBJS := $(patsubst $(GENERATED_DIR)/%.c,$(OUT)/generated/%.rel,$(wildcard $(GENERATED_DIR)/*.c))
 GAME_OBJS      := $(patsubst $(GAME_SRC_DIR)/%.c,$(OUT)/game/%.rel,$(GAME_SOURCES))
 ROOMS_OBJS     := $(patsubst $(ROOMS_SRC_DIR)/%.c,$(OUT)/game/rooms/%.rel,$(wildcard $(ROOMS_SRC_DIR)/*.c))
+SOUND_OBJS     := $(patsubst $(SOUND_DIR)/%.c,$(OUT)/sound/%.rel,$(wildcard $(SOUND_DIR)/*.c $(SOUND_PLAYER_DIR)/*.c))
 
-OBJS := $(SOURCE_OBJS) $(GENERATED_OBJS) $(GAME_OBJS) $(ROOMS_OBJS)
+OBJS := $(SOURCE_OBJS) $(GENERATED_OBJS) $(GAME_OBJS) $(ROOMS_OBJS) $(SOUND_OBJS)
 
 # SDCC's register allocator finds smaller code for these with a deeper search (the cartridge is
 # 16 KB); for the others it finds the same code, or larger
-DEEP_SEARCH_OBJS := $(OUT)/source/room_map.rel $(OUT)/source/main.rel $(OUT)/source/sound.rel \
+DEEP_SEARCH_OBJS := $(OUT)/source/room_map.rel $(OUT)/source/main.rel $(OUT)/sound/player/sound_player.rel \
                     $(OUT)/game/player.rel $(OUT)/game/player_collisions.rel \
                     $(OUT)/game/physics_utils.rel $(OUT)/game/string_utils.rel \
                     $(OUT)/game/drops_manager.rel $(OUT)/game/bird.rel \
@@ -77,6 +81,10 @@ $(OUT)/game/%.rel: $(GAME_SRC_DIR)/%.c $(GENERATED_HEADERS)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(OUT)/game/rooms/%.rel: $(ROOMS_SRC_DIR)/%.c $(GENERATED_HEADERS)
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(OUT)/sound/%.rel: $(SOUND_DIR)/%.c $(GENERATED_HEADERS)
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 

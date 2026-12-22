@@ -2,6 +2,7 @@
 // SGlib from devkitSMS, github.com/sverx/devkitSMS), with the M5's ports.
 
 #include "m5_hardware.h"
+#include "sound_player.h"
 
 // the video chip
 __sfr __at 0x10 VideoDataPort;
@@ -228,7 +229,7 @@ void sprites_copyToVideo(void)
 void m5_frameInterrupt(void)
 {
     frameHasStarted = 1;
-    m5_playSoundFrame();
+    Sound_PlayFrame();
 }
 
 static dl_u8 joystickControls(dl_u8 joystick)

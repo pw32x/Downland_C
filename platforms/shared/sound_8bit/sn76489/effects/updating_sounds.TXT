@@ -1,0 +1,14 @@
+The sound effects of the SN76489 ports (ColecoVision, SG-1000, Master System, Game Gear,
+Sord M5, TI-99). The ports build ..\sounds.c, so a change here reaches all of them.
+
+to tweak a sound effect:
+- open the sound in deflemask
+- tweak the sound
+- save
+- save as VGM to the same folder
+- run vgm2c.bat
+- ..\sounds.c and ..\sounds.h will be updated
+
+
+to add/remove/change a sound effect:
+- update the PSGTool section of the vgm2c.bat file

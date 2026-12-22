@@ -123,7 +123,6 @@
   <ItemDefinitionGroup>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\..\..\..\..\SMSDev\devkitSMS-master\PSGlib\src\PSGlib.c" />
     <ClCompile Include="..\..\..\..\..\..\SMSDev\devkitSMS-master\SMSlib\src\SMSlib.c" />
     <ClCompile Include="..\..\..\game_8bit\ball.c" />
     <ClCompile Include="..\..\..\game_8bit\bird.c" />
@@ -162,10 +161,10 @@
     <ClCompile Include="..\generated\sprites\playerSplat1bpp.c" />
     <ClCompile Include="..\generated\sprites\tileSet1bpp.c" />
     <ClCompile Include="..\source\main.c" />
-    <ClCompile Include="..\source\sounds\sounds.c" />
+    <ClCompile Include="..\..\shared\sound_8bit\sn76489\sounds.c" />
+    <ClCompile Include="..\..\shared\sound_8bit\sn76489\player\sound_player.c" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\..\..\..\..\SMSDev\devkitSMS-master\PSGlib\src\PSGlib.h" />
     <ClInclude Include="..\..\..\..\..\..\SMSDev\devkitSMS-master\SMSlib\src\SMSlib.h" />
     <ClInclude Include="..\..\..\game_8bit\background_types.h" />
     <ClInclude Include="..\..\..\game_8bit\ball.h" />
@@ -194,7 +193,9 @@
     <ClInclude Include="..\generated\bank8\strings.h" />
     <ClInclude Include="..\generated\resources.h" />
     <ClInclude Include="..\generated\sprites\sprites.h" />
-    <ClInclude Include="..\source\sounds\sounds.h" />
+    <ClInclude Include="..\..\shared\sound_8bit\sn76489\sounds.h" />
+    <ClInclude Include="..\..\shared\sound_8bit\sn76489\player\sound_player.h" />
+    <ClInclude Include="..\source\sound_chip.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="..\build\build.bat" />

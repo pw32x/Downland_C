@@ -110,7 +110,4 @@ void Cartridge_SelectBank(dl_u8 bankNumber);
 // joystickNumber is 0 or 1; returns JOYSTICK_ bits for what is pressed
 dl_u8 Joystick_Read(dl_u8 joystickNumber);
 
-// Waits roughly loopCount * 9.3 microseconds (the loop runs from the memory expansion).
-void Cpu_Wait(dl_u16 loopCount);
-
 #endif

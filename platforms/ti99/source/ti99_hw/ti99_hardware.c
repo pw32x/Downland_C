@@ -283,21 +283,3 @@ dl_u8 Joystick_Read(dl_u8 joystickNumber)
     // the rows land in the high byte: fire, left, right, down, up from the lowest bit
     return (dl_u8)(~(rowBits >> 8)) & JOYSTICK_BITS_MASK;
 }
-
-void Cpu_Wait(dl_u16 loopCount)
-{
-    if (!loopCount)
-    {
-        return;
-    }
-
-    __asm__ volatile
-    (
-        "cpu_wait%=:\n\t"
-        "dec %0\n\t"
-        "jne cpu_wait%="
-        : "+r" (loopCount)
-        :
-        : "cc"
-    );
-}

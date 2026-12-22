@@ -82,8 +82,4 @@ extern dl_u8 controls_playerTwo;
 // the frame interrupt's work (called from crt0_m5.s)
 void m5_frameInterrupt(void);
 
-// plays one frame of the sound effects; the game provides it and the frame interrupt calls it
-// at the start of every frame
-void m5_playSoundFrame(void);
-
 #endif

@@ -34,10 +34,10 @@
     <ClCompile Include="..\generated\resources.c">
       <Filter>Source Files\generated</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\SMSDev\devkitSMS-master\PSGlib\src\PSGlib.c">
-      <Filter>SMSLib</Filter>
+    <ClCompile Include="..\..\shared\sound_8bit\sn76489\sounds.c">
+      <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\source\sounds.c">
+    <ClCompile Include="..\..\shared\sound_8bit\sn76489\player\sound_player.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\..\..\SMSDev\devkitSMS-master\SGlib\src\SGlib.c">
@@ -156,10 +156,13 @@
     <ClInclude Include="..\generated\resources.h">
       <Filter>Source Files\generated</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\..\..\..\..\SMSDev\devkitSMS-master\PSGlib\src\PSGlib.h">
-      <Filter>SMSLib</Filter>
+    <ClInclude Include="..\..\shared\sound_8bit\sn76489\sounds.h">
+      <Filter>Source Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\source\sounds.h">
+    <ClInclude Include="..\..\shared\sound_8bit\sn76489\player\sound_player.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\source\sound_chip.h">
       <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\..\..\SMSDev\devkitSMS-master\SGlib\src\SGlib.h">

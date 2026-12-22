@@ -25,9 +25,7 @@
 #include "strings.h"
 
 #include "ti99_hardware.h"
-
-void Sound_Silence(void);
-void Sound_PlayFrame(void);
+#include "sound_player.h"
 
 // Cartridge banks: 0 to 2 hold the program, 3 the chambers' tile maps, which stay shown
 // once the game starts. The title screen's tile map and all the patterns are in the program.
@@ -546,7 +544,7 @@ int main(void)
 {
     dl_u8 joystickNumber = 0;
 
-    Sound_Silence();
+    Sound_StopAll();
 
     Vdp_Init();
     Vdp_DisplayOn();

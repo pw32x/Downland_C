@@ -34,9 +34,6 @@
     <ClCompile Include="..\generated\resources.c">
       <Filter>Source Files\generated</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\..\SMSDev\devkitSMS-master\PSGlib\src\PSGlib.c">
-      <Filter>SMSLib</Filter>
-    </ClCompile>
     <ClCompile Include="..\generated\bank2\chamber0_tileMap.c">
       <Filter>Source Files\generated\bank2_chamber0</Filter>
     </ClCompile>
@@ -142,7 +139,10 @@
     <ClCompile Include="..\generated\bank2\chamber0_backgroundData.c">
       <Filter>Source Files\generated\bank2_chamber0</Filter>
     </ClCompile>
-    <ClCompile Include="..\source\sounds\sounds.c">
+    <ClCompile Include="..\..\shared\sound_8bit\sn76489\sounds.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\shared\sound_8bit\sn76489\player\sound_player.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\..\..\SMSDev\devkitSMS-master\SMSlib\src\SMSlib.c">
@@ -152,9 +152,6 @@
   <ItemGroup>
     <ClInclude Include="..\generated\resources.h">
       <Filter>Source Files\generated</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\..\..\..\..\SMSDev\devkitSMS-master\PSGlib\src\PSGlib.h">
-      <Filter>SMSLib</Filter>
     </ClInclude>
     <ClInclude Include="..\generated\sprites\sprites.h">
       <Filter>Source Files\generated\bank8</Filter>
@@ -234,7 +231,9 @@
     <ClInclude Include="..\generated\bank8\strings.h">
       <Filter>Source Files\generated\bank8</Filter>
     </ClInclude>
-    <ClInclude Include="..\source\sounds\sounds.h" />
+    <ClInclude Include="..\..\shared\sound_8bit\sn76489\sounds.h" />
+    <ClInclude Include="..\..\shared\sound_8bit\sn76489\player\sound_player.h" />
+    <ClInclude Include="..\source\sound_chip.h" />
     <ClInclude Include="..\..\..\..\..\..\SMSDev\devkitSMS-master\SMSlib\src\SMSlib.h">
       <Filter>SMSLib</Filter>
     </ClInclude>

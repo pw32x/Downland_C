@@ -18,15 +18,12 @@ CC=$(SDCC_BASE)/bin/sdcc
 MAKEBIN=$(SDCC_BASE)/bin/makebin
 SGLIB_BASE=$(DEVKITSMS_BASE)/SGlib
 SMSLIB_BASE=$(DEVKITSMS_BASE)/SMSlib
-PSGLIB_BASE=$(DEVKITSMS_BASE)/PSGlib
 SGLIB_INCDIR=$(SGLIB_BASE)/src
-PSGLIB_INCDIR=$(PSGLIB_BASE)/src
 PEEP_RULES=$(SMSLIB_BASE)/src/peep-rules.txt
 CRT0=$(DEVKITSMS_BASE)/crt0/crt0_cv.rel 
 SGLIB_LIB=$(SGLIB_BASE)/SGlib_CV.lib          # Use distributed lib
-PSGLIB_LIB=$(PSGLIB_BASE)/PSGlib_CV.lib          # Use distributed lib
 
-CFLAGS=-mz80 -DFIXED_PLAYER_SLOT -DCLEAN_BACKGROUND_FROM_TILES -I$(SGLIB_INCDIR) -I$(PSGLIB_INCDIR) -I$(GENERATED_DIR) -I$(SOURCE_DIR) -I$(GAME_SRC_DIR) -I$(GAME_ROOMS_SRC_DIR) -DTARGET_CV --peep-file $(PEEP_RULES) --opt-code-size --peep-asm
+CFLAGS=-mz80 -DFIXED_PLAYER_SLOT -DCLEAN_BACKGROUND_FROM_TILES -I$(SGLIB_INCDIR) -I$(GENERATED_DIR) -I$(SOURCE_DIR) -I$(GAME_SRC_DIR) -I$(GAME_ROOMS_SRC_DIR) -I$(SOUNDS_DIR) -I$(SOUNDS_PLAYER_DIR) -DTARGET_CV --peep-file $(PEEP_RULES) --opt-code-size --peep-asm
 
 #--opt-code-speed --peep-asm --fomit-frame-pointer --max-allocs-per-node 200000
 
@@ -39,27 +36,29 @@ GENERATED_DIR = generated
 GAME_SRC_DIR   = ../../game_8bit
 GAME_ROOMS_SRC_DIR = ../../game_8bit/rooms
 
-SOUNDS_DIR = $(SOURCE_DIR)/sounds
+# the sound effects and their player, shared with the other SN76489 ports
+SOUNDS_DIR = ../shared/sound_8bit/sn76489
+SOUNDS_PLAYER_DIR = $(SOUNDS_DIR)/player
 
 OUTPUT_DIR = out
 
 SOURCE_OUTPUT_DIR = $(OUTPUT_DIR)/$(SOURCE_DIR)
 GENERATED_OUTPUT_DIR = $(OUTPUT_DIR)/$(GENERATED_DIR)
-SOUNDS_OUTPUT_DIR = $(OUTPUT_DIR)/$(SOUNDS_DIR)
+SOUNDS_OUTPUT_DIR = $(OUTPUT_DIR)/sounds
 GAME_OUTPUT_DIR   = $(OUTPUT_DIR)/$(SOURCE_DIR)/game
 ROOMS_OUTPUT_DIR  = $(OUTPUT_DIR)/$(SOURCE_DIR)/game/rooms
 
 # collect sources
 CS					= $(wildcard $(SOURCE_DIR)/*.c)
 GENERATED_CS		= $(wildcard $(GENERATED_DIR)/*.c)
-SOUNDS_CS			= $(wildcard $(SOUNDS_DIR)/*.c)
+SOUNDS_CS			= $(wildcard $(SOUNDS_DIR)/*.c) $(wildcard $(SOUNDS_PLAYER_DIR)/*.c)
 GAME_CS				= $(wildcard $(GAME_SRC_DIR)/*.c)
 ROOMS_CS			= $(wildcard $(GAME_ROOMS_SRC_DIR)/*.c)
 
 # map sources to objects
 SOURCE_OBJS				= $(patsubst $(SOURCE_DIR)/%.c,$(SOURCE_OUTPUT_DIR)/%.rel,$(CS))
 GENERATED_OBJS			= $(patsubst $(GENERATED_DIR)/%.c,$(GENERATED_OUTPUT_DIR)/%.rel,$(GENERATED_CS))
-SOUNDS_OBJS				= $(patsubst $(SOUNDS_DIR)/%.c,$(SOUNDS_OUTPUT_DIR)/%.rel,$(SOUNDS_CS))
+SOUNDS_OBJS				= $(patsubst %.c,$(SOUNDS_OUTPUT_DIR)/%.rel,$(notdir $(SOUNDS_CS)))
 GAME_OBJS				= $(patsubst $(GAME_SRC_DIR)/%.c,$(GAME_OUTPUT_DIR)/%.rel,$(GAME_CS))
 ROOMS_OBJS				= $(patsubst $(GAME_ROOMS_SRC_DIR)/%.c,$(ROOMS_OUTPUT_DIR)/%.rel,$(ROOMS_CS))
 
@@ -82,7 +81,10 @@ $(GENERATED_OUTPUT_DIR)/%.rel: $(GENERATED_DIR)/%.c
 	$(CC) $(CFLAGS) -c $< -o $@ 
 
 $(SOUNDS_OUTPUT_DIR)/%.rel: $(SOUNDS_DIR)/%.c
-	$(CC) $(CFLAGS) -c $< -o $@ 
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(SOUNDS_OUTPUT_DIR)/%.rel: $(SOUNDS_PLAYER_DIR)/%.c
+	$(CC) $(CFLAGS) -c $< -o $@
 
 $(GAME_OUTPUT_DIR)/%.rel: $(GAME_SRC_DIR)/%.c
 	$(CC) $(CFLAGS) -c $< -o $@
@@ -92,7 +94,7 @@ $(ROOMS_OUTPUT_DIR)/%.rel: $(GAME_ROOMS_SRC_DIR)/%.c
 
 $(OUTPUT_DIR)/$(PROGNAME).ihx: $(OBJS)
 	$(CC) -o $@ $(LDFLAGS) \
-	$(CRT0) $(SGLIB_LIB) $(PSGLIB_LIB) $^
+	$(CRT0) $(SGLIB_LIB) $^
 
 # the cartridge is the 32 KB at $$8000-$$FFFF: a 64 KB image without its first 32 KB
 $(OUTPUT_DIR)/$(PROGNAME).col: $(OUTPUT_DIR)/$(PROGNAME).ihx

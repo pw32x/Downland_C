@@ -1,21 +1,20 @@
 #!/usr/bin/env python3
-"""Makes the Downland sound effects for the AY-3-8910 ports from recordings of the original.
+"""Makes the Downland sound effects for the AY-3-8910 ports from DLSoundGenerator's .wav files.
 
-usage: coco2ay.py -z80|-vectrex sounds_folder output_folder [rattle|tone|tone60] [-generatedsource]
+usage: coco2ay.py -z80|-vectrex sounds_folder output_folder [rattle|tone|tone60]
 
 writes sound_data.c and sound_data.h. -z80 is for the MSX and the NABU, -vectrex for the Vectrex.
-The last argument picks how the Z80 ports play the jump (rattle if left out). -generatedsource is for
-DLSoundGenerator's .wav files instead of the recordings.
+The last argument picks how the Z80 ports play the jump (rattle if left out).
 
 The original game on the Tandy Color Computer has no sampled sound. Its program writes values
 straight to the computer's 6 bit DAC, and the sounds are the result: software square waves (the
 pickup, the splat, the screen wipe) and single pulses a few milliseconds long (footsteps, landing,
-climbing, and one a frame for the jump). The .wav files in the sounds folder are recordings of that
-DAC, so they're made of flat levels and sharp edges.
+climbing, and one a frame for the jump). The .wav files are that DAC's output, so they're made of
+flat levels and sharp edges.
 
 The AY has no DAC, but with a channel's tone and noise both switched off in the mixer, the
 channel's output stays on and its volume register (4 bits) works as one. The chip is changed 60
-times a second, and each effect is worked out from its recording update by update.
+times a second, and each effect is worked out from its .wav update by update.
 
 On both:
 - a long tone (the pickup, the screen wipe) plays on channel B at its own pitch. The screen wipe's
@@ -46,9 +45,10 @@ import wave
 
 WAV_RATE = 44100.0
 
-# The recordings' raw 8 bit units per step of the CoCo's 6 bit DAC. The splat's pulses are
+# The .wav files' raw 8 bit units per step of the CoCo's 6 bit DAC. The splat's pulses are
 # 63 steps (the DAC's full swing: 0xFF then 0x02 written to it) and 87 raw units high.
 RAW_PER_STEP = 87.0 / 63.0
+SILENCE = 128
 
 # The AY's volume setting n (1 to 15, 0 is off) is about 3dB down from setting n+1. A CoCo pulse of the
 # DAC's full 63 steps would be LOUDNESS times the loudest setting; the footsteps are 16 steps.
@@ -59,16 +59,7 @@ TONE_LOUDNESS = 8.0        # the long tones have no sharp edges to be heard by, 
 CPU_TO_AY_STEPS = 63.0
 DB_PER_STEP = 3.0
 
-MIN_PULSE_RAW = 5          # raw units above silence that count as a pulse
-
-# -generatedsource: DLSoundGenerator's .wav files have no noise and sit at exactly 128 when silent. the
-# screen wipe's staircase dips to 3 units above it, so it needs a lower pulse level to stay whole
-GENERATED_SOURCE = False
-GENERATED_SOURCE_SILENCE = 128
-GENERATED_SOURCE_MIN_PULSE_RAW = 1
 MIN_BURST_PULSES = 4       # equal pulses in a row that make a tone burst
-MIN_SINGLE_PULSE = 22      # samples (0.5ms): shorter pulses on their own are recording noise
-MIN_ANY_PULSE = 3          # samples: anything shorter is recording noise
 
 TONE_MIN_MS = 12.0         # bursts at least this long play on channel B
 
@@ -134,7 +125,7 @@ JUMP_MODE = "rattle"       # Z80: "rattle", "tone" or "tone60"
 
 
 #
-# Finding the pulses in a recording
+# Finding the pulses in a .wav
 #
 
 def read_wav(path):
@@ -144,29 +135,17 @@ def read_wav(path):
     return list(w.readframes(w.getnframes())), w.getframerate()
 
 
-def silence_level(samples):
-    """The lowest level the sound sits at for a while (the DAC's resting value)."""
-    if GENERATED_SOURCE:
-        return GENERATED_SOURCE_SILENCE
-    counts = {}
-    for v in samples:
-        counts[v] = counts.get(v, 0) + 1
-    long_levels = [v for v, c in counts.items() if c >= max(40, len(samples) // 40)]
-    return min(long_levels) if long_levels else min(samples)
-
-
-def find_pulses(samples, base):
-    """Spans where the sound is above the silence level: (start, length, median level above silence)."""
+def find_pulses(samples):
+    """Spans where the sound is above silence: (start, length, median level above silence)."""
     pulses = []
     i, n = 0, len(samples)
     while i < n:
-        if samples[i] - base >= MIN_PULSE_RAW:
+        if samples[i] > SILENCE:
             j = i
-            while j < n and samples[j] - base >= MIN_PULSE_RAW:
+            while j < n and samples[j] > SILENCE:
                 j += 1
             inside = sorted(samples[i:j])
-            if j - i >= MIN_ANY_PULSE:
-                pulses.append((i, j - i, inside[len(inside) // 2] - base))
+            pulses.append((i, j - i, inside[len(inside) // 2] - SILENCE))
             i = j
         else:
             i += 1
@@ -229,8 +208,7 @@ def find_bursts(pulses, samples):
             i = j
         else:
             start, length, level = pulses[i]
-            if length >= MIN_SINGLE_PULSE:
-                items.append(("pulse", start, start + length, level))
+            items.append(("pulse", start, start + length, level))
             i += 1
 
     merged = []
@@ -312,8 +290,7 @@ def ms(samples):
 
 
 def build_effect(target, name, samples):
-    base = silence_level(samples)
-    items = find_bursts(find_pulses(samples, base), samples)
+    items = find_bursts(find_pulses(samples), samples)
     update_ms = target.update_ms
 
     # the actions, in order: ("dac", start ms, width ms, level, raw), ("square", start, width, period ms, level, raw),
@@ -350,7 +327,7 @@ def build_effect(target, name, samples):
             start_update = int(round(first[0] / update_ms))
             end_update = max(start_update + 2, int(round(last[1] / update_ms)))
             if name == "transition":
-                # the ports' wipes run longer than the recording's; the stutter follows them to the end
+                # the ports' wipes run longer than the original's; the stutter follows them to the end
                 end_update = max(end_update, target.wipe_end_update)
             for update in range(start_update, end_update):
                 if (update - start_update) % 2 == 0:
@@ -422,10 +399,15 @@ def build_effect(target, name, samples):
         # a step of channel A's volume (as a DAC) each update a pulse falls in, at the pulse's level,
         # which the player ends after the pulse's length
         update_pulses = {}    # update -> [width ms, raw level]
+        loop_updates = int(round(ms(len(samples)) / update_ms))
         for action in actions:
             if action[0] != "dac":
                 continue
-            update = int(action[1] / update_ms)
+            # nearest update. the jump's pulses come every 14 and 19ms, so cutting them off puts
+            # two in one update
+            update = int(round(action[1] / update_ms))
+            if name in LOOPED:
+                update %= loop_updates    # a pulse at the very end is the next loop's first
             if update not in update_pulses or action[4] > update_pulses[update][1]:
                 update_pulses[update] = [action[2], action[4]]
         if name not in LOOPED:
@@ -505,12 +487,9 @@ def camel(name):
 
 
 def main():
-    global JUMP_MODE, GENERATED_SOURCE, MIN_PULSE_RAW
+    global JUMP_MODE
     targets = {"-z80": Z80, "-vectrex": VECTREX}
-    arguments = [argument for argument in sys.argv if argument != "-generatedsource"]
-    if len(arguments) != len(sys.argv):
-        GENERATED_SOURCE = True
-        MIN_PULSE_RAW = GENERATED_SOURCE_MIN_PULSE_RAW
+    arguments = sys.argv
     if len(arguments) not in (4, 5) or arguments[1] not in targets:
         print(__doc__)
         return 1

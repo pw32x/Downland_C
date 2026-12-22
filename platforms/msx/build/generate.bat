@@ -7,6 +7,6 @@ pushd "%~dp0.."
 
 call ..\shared\tools\DLExporter\build_and_run.bat -tms9918
 call ..\shared\tools\DLSoundGenerator\build_and_run.bat -out generated\sounds
-python ..\shared\sound_8bit\ay\coco2ay.py -z80 generated\sounds generated -generatedsource
+python ..\shared\sound_8bit\ay\coco2ay.py -z80 generated\sounds generated
 
 popd

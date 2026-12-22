@@ -1,5 +1,5 @@
-// The sound effects: lists of sound chip register writes made from recordings of the Color
-// Computer's DAC by platforms/shared/sound_8bit/ay/coco2ay.py -vectrex (generated as
+// The sound effects: lists of sound chip register writes made from DLSoundGenerator's .wav
+// files by platforms/shared/sound_8bit/ay/coco2ay.py -vectrex (generated as
 // sound_data.c), 60 updates a second, two in each frame (see sound.h).
 //
 // One effect plays at a time; a one-shot effect (jump, land...) plays over a looping one (running,

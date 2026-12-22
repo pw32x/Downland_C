@@ -122,8 +122,9 @@
     <ClInclude Include="..\source\mini_nabu.h" />
     <ClInclude Include="..\source\nabu_lib.h" />
     <ClInclude Include="..\source\retro_net.h" />
-    <ClInclude Include="..\source\sound\nabu_sound.h" />
-    <ClInclude Include="..\source\sound\sound_data.h" />
+    <ClInclude Include="..\..\shared\sound_8bit\ay\player\sound_player.h" />
+    <ClInclude Include="..\source\sound_chip.h" />
+    <ClInclude Include="..\generated\sound_data.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\..\..\game_8bit\ball.c" />
@@ -187,9 +188,9 @@
     <ClCompile Include="..\source\mini_nabu.c" />
     <ClCompile Include="..\source\nabu_lib.c" />
     <ClCompile Include="..\source\retro_net.c" />
-    <ClCompile Include="..\source\sound\nabu_sound.c" />
+    <ClCompile Include="..\..\shared\sound_8bit\ay\player\sound_player.c" />
     <ClCompile Include="..\source\sound\psgdac.c" />
-    <ClCompile Include="..\source\sound\sound_data.c" />
+    <ClCompile Include="..\generated\sound_data.c" />
   </ItemGroup>
   <ItemGroup>
     <None Include="..\build\build.bat" />

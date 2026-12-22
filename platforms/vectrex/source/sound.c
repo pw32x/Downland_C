@@ -1,10 +1,9 @@
-// The sound effects: the original's sounds as the NABU and MSX ports play them (lists of sound
-// chip register writes made from recordings of the Color Computer's DAC by tools/coco2ay.py,
-// generated as sound_data.c), 60 updates a second, two in each frame (see sound.h).
+// The sound effects: lists of sound chip register writes made from recordings of the Color
+// Computer's DAC by platforms/shared/sound_8bit/ay/coco2ay.py -vectrex (generated as
+// sound_data.c), 60 updates a second, two in each frame (see sound.h).
 //
-// One effect plays at a time, with a looping effect (running, climbing) under it: while an effect
-// plays once (a jump, a landing, the splat, a pickup), the looping one waits, and carries on where
-// it was when the other ends. Starting an effect that plays once silences the chip first.
+// One effect plays at a time; a one-shot effect (jump, land...) plays over a looping one (running,
+// climbing) and the loop starts again afterwards. Starting a loop cuts off the one-shot.
 //
 // Besides the frame's second update, the player has one other thing to do at a time of its own:
 // end a pulse (a register write marked with SOUND_PULSE_FLAG: the jump's, the footsteps' and the
@@ -89,7 +88,7 @@ static __attribute__((noinline)) void silence(void)
     }
 }
 
-// Makes an effect's update; returns the next one, or NULL if that was the effect's last
+// Makes an effect's update; returns the next one
 static __attribute__((noinline)) const dl_u8* playUpdate(const dl_u8* position)
 {
     dl_u8 writeCount = *position++;
@@ -116,7 +115,7 @@ static __attribute__((noinline)) const dl_u8* playUpdate(const dl_u8* position)
         }
         writeRegister(soundRegister, value);
     }
-    return *position == SOUND_END_OF_EFFECT ? NULL : position;
+    return position;
 }
 
 // The update of whichever effect is playing
@@ -124,15 +123,28 @@ static __attribute__((noinline)) void playEffects(void)
 {
     if (playingOnce != NULL)
     {
-        playingOnce = playUpdate(playingOnce);
+        if (*playingOnce == SOUND_END_OF_EFFECT)
+        {
+            playingOnce = NULL;
+            silence();
+            if (loopingSound != NO_LOOP)
+            {
+                // the loop starts again, to set up the sound chip as it needs
+                loopingNext = soundEffects[loopingSound];
+            }
+        }
+        else
+        {
+            playingOnce = playUpdate(playingOnce);
+        }
     }
     else if (loopingSound != NO_LOOP)
     {
-        loopingNext = playUpdate(loopingNext);
-        if (loopingNext == NULL)
+        if (*loopingNext == SOUND_END_OF_EFFECT)
         {
             loopingNext = soundEffects[loopingSound];
         }
+        loopingNext = playUpdate(loopingNext);
     }
 }
 
@@ -187,19 +199,20 @@ void Sound_Play(dl_u8 soundIndex, dl_u8 loop)
 {
     if (loop)
     {
-        if (loopingSound != soundIndex)
+        if (loopingSound == soundIndex)
         {
-            loopingSound = soundIndex;
-            loopingNext = soundEffects[soundIndex];
+            return; // already playing, the game asks every frame
         }
-        return;
-    }
-    silence();
-    playingOnce = soundEffects[soundIndex];
-    if (*playingOnce == SOUND_END_OF_EFFECT)
-    {
-        // an empty effect (one left out)
+
         playingOnce = NULL;
+        loopingSound = soundIndex;
+        loopingNext = soundEffects[soundIndex];
+        silence();
+    }
+    else
+    {
+        silence();
+        playingOnce = soundEffects[soundIndex];
     }
 }
 
@@ -208,6 +221,11 @@ void Sound_Stop(dl_u8 soundIndex)
     if (loopingSound == soundIndex)
     {
         loopingSound = NO_LOOP;
-        silence();
+        if (playingOnce == NULL)
+        {
+            silence();
+        }
     }
+    // a one-shot effect always plays to the end. the game asks to stop the jump in several
+    // places, and it would be cut off.
 }

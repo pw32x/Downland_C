@@ -117,10 +117,13 @@
     <ClInclude Include="..\generated\strings.h">
       <Filter>Source Files\generated</Filter>
     </ClInclude>
-    <ClInclude Include="..\source\sound\sound_data.h">
+    <ClInclude Include="..\generated\sound_data.h">
       <Filter>Source Files\sound</Filter>
     </ClInclude>
-    <ClInclude Include="..\source\sound\nabu_sound.h">
+    <ClInclude Include="..\..\shared\sound_8bit\ay\player\sound_player.h">
+      <Filter>Source Files\sound</Filter>
+    </ClInclude>
+    <ClInclude Include="..\source\sound_chip.h">
       <Filter>Source Files\sound</Filter>
     </ClInclude>
   </ItemGroup>
@@ -299,10 +302,10 @@
     <ClCompile Include="..\generated\playerSplat1bpp.c">
       <Filter>Source Files\generated</Filter>
     </ClCompile>
-    <ClCompile Include="..\source\sound\sound_data.c">
+    <ClCompile Include="..\generated\sound_data.c">
       <Filter>Source Files\sound</Filter>
     </ClCompile>
-    <ClCompile Include="..\source\sound\nabu_sound.c">
+    <ClCompile Include="..\..\shared\sound_8bit\ay\player\sound_player.c">
       <Filter>Source Files\sound</Filter>
     </ClCompile>
     <ClCompile Include="..\source\sound\psgdac.c">

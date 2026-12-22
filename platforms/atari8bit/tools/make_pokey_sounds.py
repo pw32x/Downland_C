@@ -4,7 +4,7 @@
 usage: make_pokey_sounds.py sounds_folder output_folder
 
 The coco has no sampled sound, the game just pokes its DAC: square waves (pickup, splat, wipe)
-and short pulses (footsteps, landing, climbing, jump). Like the Vectrex's coco2ay.py, this finds
+and short pulses (footsteps, landing, climbing, jump). Like platforms/shared/sound_8bit/ay/coco2ay.py, this finds
 those in each recording and turns them into POKEY writes, one update a frame:
 
 - a pulse: channel 1's volume. the strongest one wins if two land in an update

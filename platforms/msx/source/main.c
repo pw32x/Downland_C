@@ -8,7 +8,7 @@
 #include "chambers.h"
 #include "rooms/titlescreen.h"
 #include "dl_sound.h"
-#include "sound_data.h"
+#include "sound_player.h"
 #include "string.h"
 #include "joystick_data.h"
 #include "bird.h"
@@ -43,121 +43,6 @@ void dl_memset(void* source, dl_u8 value, dl_u16 count)
 		src++;
 	}
 }
-
-// Sound
-//
-// The MSX has an AY-3-8910 sound chip. It is only changed once a frame (see psgdac.s and
-// tools/coco2ay.py): the frame interrupt calls msx_playSoundFrame() at the start of every frame,
-// which plays that frame's part of the current effect, so the sound keeps its speed when the game
-// drops a frame. One effect plays at a time; a one-shot effect (jump, land...) plays over a
-// looping one (running, climbing) and the loop carries on afterwards.
-//
-// The game's calls below change what the interrupt plays, and write to the sound chip, so they
-// turn interrupts off while they do.
-
-__sfr __at 0xA0 AYRegisterPort;   // the sound chip
-__sfr __at 0xA1 AYWritePort;
-
-extern const unsigned char* psg_ptr;    // in psgdac.s
-extern const unsigned char* psg_next;
-extern unsigned char psg_done;
-extern void psg_start_frame(void);
-
-static const unsigned char* oneShotPos = 0;   // the next frame of the effect that is playing once
-static signed char oneShotSound = -1;
-static const unsigned char* loopPos = 0;      // the next frame of the looping effect
-static signed char loopSound = -1;
-
-static void ay_write(unsigned char reg, unsigned char value)
-{
-	AYRegisterPort = reg;
-	AYWritePort = value;
-}
-
-static void sound_silence(void)
-{
-	ay_write(7, 0xBF);   // no tone, no noise (and the joystick ports as the BIOS leaves them)
-	ay_write(8, 0);      // all three channels off
-	ay_write(9, 0);
-	ay_write(10, 0);
-}
-
-void msx_playSoundFrame(void)
-{
-	if (oneShotPos)
-	{
-		psg_ptr = oneShotPos;
-		psg_start_frame();
-		if (psg_done)
-		{
-			oneShotPos = 0;
-			oneShotSound = -1;
-		}
-		else
-		{
-			oneShotPos = psg_next;
-		}
-	}
-	else if (loopSound >= 0)
-	{
-		psg_ptr = loopPos;
-		psg_start_frame();
-		if (psg_done)
-			loopPos = sound_streams[(int)loopSound];   // start again
-		else
-			loopPos = psg_next;
-	}
-}
-
-void Sound_Play(dl_u8 soundIndex, dl_u8 loop)
-{
-	if (loop)
-	{
-		if (loopSound == (signed char)soundIndex)
-		{
-			return; // already playing, the game asks every frame
-		}
-
-		__asm__("di");
-		loopSound = soundIndex;
-		loopPos = sound_streams[soundIndex];
-		__asm__("ei");
-	}
-	else
-	{
-		__asm__("di");
-		sound_silence();
-		oneShotSound = soundIndex;
-		oneShotPos = sound_streams[soundIndex];
-		__asm__("ei");
-	}
-}
-
-void Sound_Stop(dl_u8 soundIndex)
-{
-	if (loopSound == (signed char)soundIndex)
-	{
-		__asm__("di");
-		loopSound = -1;
-		loopPos = 0;
-		sound_silence();
-		__asm__("ei");
-	}
-	// A sound that plays once is not stopped: it always plays to the end, as on the NABU (the game
-	// asks to stop the jump in several places, and it would be cut off)
-}
-
-void Sound_StopAll(void)
-{
-	__asm__("di");
-	oneShotSound = -1;
-	oneShotPos = 0;
-	loopSound = -1;
-	loopPos = 0;
-	sound_silence();
-	__asm__("ei");
-}
-
 
 void Ball_Draw(void)
 {

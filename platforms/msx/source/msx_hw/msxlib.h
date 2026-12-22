@@ -55,10 +55,6 @@ void SG_waitForVBlank(void);
 // the frame interrupt's work (called from crt0_msx.s)
 void msx_frameInterrupt(void);
 
-// plays one frame of the sound effects; the game provides it and the frame
-// interrupt calls it at the start of every frame
-void msx_playSoundFrame(void);
-
 /* VRAM */
 void SG_loadTilePatterns(const void* src, unsigned int tilefrom, unsigned int size);
 void SG_loadTileColours(const void* src, unsigned int tilefrom, unsigned int size);

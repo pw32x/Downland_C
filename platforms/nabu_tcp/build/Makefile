@@ -24,9 +24,13 @@ GAME_OUTPUT_DIR = $(OUTPUT_DIR)/game
 GENERATED_DIR = generated
 GENERATED_OUTPUT_DIR = $(OUTPUT_DIR)/generated
 
+# the sound effects' player, shared with the other Z80 AY ports
+SOUND_PLAYER_DIR = ../shared/sound_8bit/ay/player
+SOUND_PLAYER_OUTPUT_DIR = $(OUTPUT_DIR)/sound_player
+
 # c flags. Include ENABLE_CLEAN_BACKGROUND_DRAW because the NABU has enough ram to have
 # a clean background buffer to draw directy into. 
-CFLAGS=$(TARGET) -vn -SO3 -Cs--opt-code-speed -I$(SOURCE_DIR) -I$(GENERATED_DIR) -I$(GAME_DIR) -DENABLE_CLEAN_BACKGROUND_DRAW -DFIXED_PLAYER_SLOT
+CFLAGS=$(TARGET) -vn -SO3 -Cs--opt-code-speed -I$(SOURCE_DIR) -I$(GENERATED_DIR) -I$(GAME_DIR) -I$(SOUND_PLAYER_DIR) -DENABLE_CLEAN_BACKGROUND_DRAW -DFIXED_PLAYER_SLOT
 
 # apparently variables in ram are included to the rom as a bss section.
 # add the pragma to move them to a separate file, reducing the final rom size.
@@ -40,12 +44,15 @@ GAME_CS		= $(wildcard $(GAME_DIR)/*.c) $(wildcard $(GAME_DIR)/rooms/*.c)
 GAME_HEADERS	= $(shell find $(GAME_DIR) -name '*.h')
 GENERATED_CS	= $(wildcard $(GENERATED_DIR)/*.c)
 GENERATED_HEADERS = $(shell find $(GENERATED_DIR) -name '*.h')
+SOUND_PLAYER_CS	= $(wildcard $(SOUND_PLAYER_DIR)/*.c)
+SOUND_PLAYER_HEADERS = $(wildcard $(SOUND_PLAYER_DIR)/*.h)
 
-ALL_HEADERS	= $(HEADERS) $(GAME_HEADERS) $(GENERATED_HEADERS)
+ALL_HEADERS	= $(HEADERS) $(GAME_HEADERS) $(GENERATED_HEADERS) $(SOUND_PLAYER_HEADERS)
 
 OBJS	= $(patsubst $(SOURCE_DIR)/%.c,$(SOURCE_OUTPUT_DIR)/%.o,$(CS))
 OBJS	+= $(patsubst $(GAME_DIR)/%.c,$(GAME_OUTPUT_DIR)/%.o,$(GAME_CS))
 OBJS	+= $(patsubst $(GENERATED_DIR)/%.c,$(GENERATED_OUTPUT_DIR)/%.o,$(GENERATED_CS))
+OBJS	+= $(patsubst $(SOUND_PLAYER_DIR)/%.c,$(SOUND_PLAYER_OUTPUT_DIR)/%.o,$(SOUND_PLAYER_CS))
 
 all: $(OUTPUT_DIR)/$(PROGNAME).nabu
 
@@ -58,6 +65,10 @@ $(GAME_OUTPUT_DIR)/%.o: $(GAME_DIR)/%.c $(ALL_HEADERS)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(GENERATED_OUTPUT_DIR)/%.o: $(GENERATED_DIR)/%.c $(ALL_HEADERS)
+	mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(SOUND_PLAYER_OUTPUT_DIR)/%.o: $(SOUND_PLAYER_DIR)/%.c $(ALL_HEADERS)
 	mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 

@@ -2,6 +2,7 @@
    (devkitSMS, github.com/sverx/devkitSMS), rewritten for MSX1 hardware. */
 
 #include "msxlib.h"
+#include "sound_player.h"
 
 /*  VRAM memory map (the standard MSX SCREEN 2 layout, same as the SG-1000)
 
@@ -67,7 +68,7 @@ static volatile unsigned char frameHasStarted;
 void msx_frameInterrupt(void)
 {
 	frameHasStarted = 1;
-	msx_playSoundFrame();
+	Sound_PlayFrame();
 }
 
 void SG_VDPturnOnFeature(unsigned int feature)

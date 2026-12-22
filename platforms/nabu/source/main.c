@@ -1,7 +1,8 @@
 #include <stdio.h>
 
 #include "nabu_lib.h"
-#include "sound/nabu_sound.h"
+#include "sound_chip.h"
+#include "sound_player.h"
 
 #include "base_types.h"
 #include "game_data.h"
@@ -42,24 +43,6 @@ void dl_memset(void* source, dl_u8 value, dl_u16 count)
 		*src = value;
 		src++;
 	}
-}
-
-void Sound_Play(dl_u8 soundIndex, dl_u8 loop)
-{
-	if (loop)
-		nabusound_playLoop(soundIndex);
-	else
-		nabusound_play(soundIndex);
-}
-
-void Sound_Stop(dl_u8 soundIndex)
-{
-	nabusound_stopLoop(soundIndex);
-}
-
-void Sound_StopAll(void)
-{
-	nabusound_stopAll();
 }
 
 void Ball_Draw(void)
@@ -525,7 +508,7 @@ void main(void)
 
     Game_Init();
 
-	nabusound_init();
+	nabu_initSound();
 
 	dl_u8 controllerIndex = 0;
 
@@ -555,7 +538,7 @@ void main(void)
 		NABU_copySpritestoSAT();
 
 		// update sound playback
-		nabusound_frame();
+		Sound_PlayFrame();
 	}
 }
 

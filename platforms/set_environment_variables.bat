@@ -83,6 +83,9 @@ setx ATARI8BIT_TOOLS "C:\development\atari8bit"
 rem Atari 7800: the folder holding llvm-mos\ and the A7800 emulator (a7800\)
 setx ATARI7800_TOOLS "C:\development\atari7800"
 
+rem ESP32 Cheap Yellow Display: the folder holding the Arduino CLI (arduino-cli\)
+setx ESP32_CYD_TOOLS "C:\development\esp32"
+
 rem Sord M5: the SDCC 4.6 folder
 setx M5_SDCC_PATH "C:\development\msx\sdcc"
 

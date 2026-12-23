@@ -31,7 +31,7 @@ LDFLAGS := -mlto-zp=158 -T build/link.ld -Wl,-Map,$(OUT)/$(PROGNAME).map \
            -linit-stack -lcopy-data -lzero-bss -lexit-loop $(EXTRA_LDFLAGS)
 
 SOUND_FILES     := $(GENERATED_DIR)/sound_effects.h $(GENERATED_DIR)/sound_effects.c
-SOUNDS_DIR      := ../../sounds
+SOUNDS_DIR      := $(GENERATED_DIR)/sounds
 
 # made by build\generate.bat, and the sounds by the rule below
 GENERATED_CS      := $(sort $(wildcard $(GENERATED_DIR)/*.c) $(filter %.c,$(SOUND_FILES)))

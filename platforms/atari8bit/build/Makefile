@@ -48,7 +48,7 @@ LDFLAGS := -mlto-zp=192 -T $(LINKER_SCRIPT) -linit-stack -lcopy-data -lzero-bss 
 READELF := $(LLVM_MOS)/bin/llvm-readelf
 
 SOUND_FILES     := $(GENERATED_DIR)/sound_effects.h $(GENERATED_DIR)/sound_effects.c
-SOUNDS_DIR      := ../../sounds
+SOUNDS_DIR      := $(GENERATED_DIR)/sounds
 
 # made by build\generate.bat, and the sounds by the rule below
 GENERATED_CS      := $(sort $(wildcard $(GENERATED_DIR)/*.c) $(filter %.c,$(SOUND_FILES)))

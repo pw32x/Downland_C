@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Makes sound_effects.c and .h for TIA from Downland_C's recordings of the original.
+"""Makes sound_effects.c and .h for TIA from DLSoundGenerator's .wav files.
 
 usage: make_tia_sounds.py sounds_folder output_folder
 
 The coco has no sampled sound, the game just pokes its DAC: square waves (pickup, splat, wipe)
 and short pulses (footsteps, landing, climbing, jump). Like the Atari 8-bit's
-make_pokey_sounds.py, this finds those in each recording and turns them into TIA writes, one
+make_pokey_sounds.py, this finds those in each .wav and turns them into TIA writes, one
 update a frame:
 
 - a pulse: channel 0's volume. the strongest one wins if two land in an update
@@ -18,7 +18,7 @@ import os
 import sys
 import wave
 
-RECORDING_RATE = 44100.0
+WAV_RATE = 44100.0
 MILLISECONDS_PER_UPDATE = 1000.0 / 60.0
 
 # NTSC. the pure tone is this / (divider + 1)
@@ -42,8 +42,9 @@ END_OF_EFFECT = 0xFF
 IDLE_FLAG = 0x80
 LONGEST_IDLE_RUN = 0x7E
 
-# the splat's pulses are the DAC's full 63 steps, and 87 high in the recording
+# the splat's pulses are the DAC's full 63 steps, and 87 high in the .wav files
 RAW_UNITS_PER_STEP = 87.0 / 63.0
+SILENCE = 128
 DAC_FULL_SWING_STEPS = 63.0
 
 # 1 maps the coco's full swing to TIA's loudest. TIA is quieter, so we push it
@@ -51,9 +52,6 @@ PULSE_LOUDNESS = 2.0
 TONE_LOUDNESS = 2.0
 
 # finding the pulses
-PULSE_THRESHOLD_RAW_UNITS = 5        # above silence
-SHORTEST_PULSE_SAMPLES = 3           # shorter is noise
-SHORTEST_SINGLE_PULSE_SAMPLES = 22   # 0.5 ms. shorter on its own is noise
 FEWEST_BURST_PULSES = 4
 SHORTEST_BURST_GAP_SAMPLES = 8
 LONGEST_BURST_GAP_SAMPLES = 60
@@ -70,36 +68,26 @@ LOOPED_SOUND_NAMES = {"run", "climb_up", "climb_down"}
 
 # Finding the pulses and square waves
 
-def read_recording(path):
-    recording = wave.open(path)
-    if recording.getsampwidth() != 1 or recording.getnchannels() != 1:
+def read_wav(path):
+    sound = wave.open(path)
+    if sound.getsampwidth() != 1 or sound.getnchannels() != 1:
         raise SystemExit("%s: expected 8 bit mono" % path)
-    if recording.getframerate() != RECORDING_RATE:
-        raise SystemExit("%s: expected %d Hz" % (path, RECORDING_RATE))
-    return list(recording.readframes(recording.getnframes()))
+    if sound.getframerate() != WAV_RATE:
+        raise SystemExit("%s: expected %d Hz" % (path, WAV_RATE))
+    return list(sound.readframes(sound.getnframes()))
 
 
-def silence_level(samples):
-    """the DAC's resting level"""
-    counts = {}
-    for sample in samples:
-        counts[sample] = counts.get(sample, 0) + 1
-    long_levels = [level for level, count in counts.items() if count >= max(40, len(samples) // 40)]
-    return min(long_levels) if long_levels else min(samples)
-
-
-def find_pulses(samples, silence):
+def find_pulses(samples):
     """(start, length, median height) for each span above silence"""
     pulses = []
     position = 0
     while position < len(samples):
-        if samples[position] - silence >= PULSE_THRESHOLD_RAW_UNITS:
+        if samples[position] > SILENCE:
             end = position
-            while end < len(samples) and samples[end] - silence >= PULSE_THRESHOLD_RAW_UNITS:
+            while end < len(samples) and samples[end] > SILENCE:
                 end += 1
             inside = sorted(samples[position:end])
-            if end - position >= SHORTEST_PULSE_SAMPLES:
-                pulses.append((position, end - position, inside[len(inside) // 2] - silence))
+            pulses.append((position, end - position, inside[len(inside) // 2] - SILENCE))
             position = end
         else:
             position += 1
@@ -160,8 +148,7 @@ def find_bursts(pulses, samples):
             first = after
         else:
             start, length, height = pulses[first]
-            if length >= SHORTEST_SINGLE_PULSE_SAMPLES:
-                items.append(("pulse", start, start + length, height))
+            items.append(("pulse", start, start + length, height))
             first += 1
 
     # bursts close together at the same pitch are one burst
@@ -180,7 +167,7 @@ def find_bursts(pulses, samples):
 # Turning them into TIA writes
 
 def milliseconds(samples):
-    return samples * 1000.0 / RECORDING_RATE
+    return samples * 1000.0 / WAV_RATE
 
 
 def update_at(time_milliseconds):
@@ -212,7 +199,7 @@ TONE_OFF_WRITES = [(VOLUME_1_REGISTER, 0)]
 
 
 def build_effect(name, samples):
-    items = find_bursts(find_pulses(samples, silence_level(samples)), samples)
+    items = find_bursts(find_pulses(samples), samples)
 
     # pulses: (start, width, height). bursts: (start, width, frequency, height).
     # tones: (start, end, frequency, height). all in ms
@@ -224,7 +211,7 @@ def build_effect(name, samples):
             pulses.append((milliseconds(item[1]), milliseconds(item[2] - item[1]), item[3]))
         else:
             start, end, period, height = milliseconds(item[1]), milliseconds(item[2]), item[3], item[4]
-            frequency = RECORDING_RATE / period
+            frequency = WAV_RATE / period
             if end - start < SHORTEST_TONE_MILLISECONDS:
                 square_bursts.append((start, end - start, frequency, height))
             else:
@@ -267,8 +254,12 @@ def build_effect(name, samples):
     # one pitch for the whole effect. TIA's are far apart, so switching between two is easy to hear
     burst_frequencies = sorted(burst[2] for burst in square_bursts)
     burst_frequency = burst_frequencies[len(burst_frequencies) // 2] if burst_frequencies else 0
+    loop_updates = int(round(milliseconds(len(samples)) / MILLISECONDS_PER_UPDATE))
     for start, width, height in pulses:
-        update = update_at(start)
+        # nearest update. the jump's pulses come every 14 and 19ms, so cutting them off puts two in one update
+        update = int(round(start / MILLISECONDS_PER_UPDATE))
+        if name in LOOPED_SOUND_NAMES:
+            update %= loop_updates    # a pulse at the very end is the next loop's first
         if update not in update_pulses or height > update_pulses[update][2]:
             write = (VOLUME_0_REGISTER | PULSE_FLAG, volume(height, PULSE_LOUDNESS), pulse_steps(width))
             update_pulses[update] = (write, None, height)
@@ -281,7 +272,7 @@ def build_effect(name, samples):
     for update, (write, frequency_writes, _) in update_pulses.items():
         add_writes(update, (frequency_writes or []) + [write])
 
-    update_count = int(round(milliseconds(len(samples)) / MILLISECONDS_PER_UPDATE))
+    update_count = loop_updates
     last_update = max(updates) if updates else 0
     if name not in LOOPED_SOUND_NAMES:
         update_count = last_update + 1
@@ -325,7 +316,7 @@ def build_effect(name, samples):
     return bytes(stream), summary
 
 
-HEADER_TEXT = """// Generated by tools/make_tia_sounds.py from Downland_C's sound recordings. Do not edit.
+HEADER_TEXT = """// Generated by tools/make_tia_sounds.py from DLSoundGenerator's .wav files. Do not edit.
 
 #ifndef SOUND_EFFECTS_INCLUDE_H
 #define SOUND_EFFECTS_INCLUDE_H
@@ -366,7 +357,7 @@ def main():
     sounds_folder, output_folder = sys.argv[1], sys.argv[2]
     streams = []
     for name in SOUND_NAMES:
-        stream, summary = build_effect(name, read_recording(os.path.join(sounds_folder, name + ".wav")))
+        stream, summary = build_effect(name, read_wav(os.path.join(sounds_folder, name + ".wav")))
         print(summary)
         streams.append((name, stream))
 
@@ -374,7 +365,7 @@ def main():
         header.write(HEADER_TEXT % (END_OF_EFFECT, IDLE_FLAG, IDLE_FLAG - 1, PULSE_FLAG))
 
     with open(os.path.join(output_folder, "sound_effects.c"), "w", newline="\n") as source:
-        source.write("// Generated by tools/make_tia_sounds.py from Downland_C's sound recordings. Do not edit.\n\n")
+        source.write("// Generated by tools/make_tia_sounds.py from DLSoundGenerator's .wav files. Do not edit.\n\n")
         source.write('#include "sound_effects.h"\n\n')
         source.write("// at $4000 with the code, $D000 is full\n")
         source.write('#define SOUND_DATA __attribute__((section(".text.sound_effects")))\n\n')

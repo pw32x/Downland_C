@@ -1,4 +1,4 @@
-// the original's sounds as TIA writes, made from recordings of the coco's DAC
+// the original's sounds as TIA writes, made from DLSoundGenerator's .wav files
 // by tools/make_tia_sounds.py. one update a frame
 //
 // one effect at a time. a looping effect (running, climbing) waits while a one-shot

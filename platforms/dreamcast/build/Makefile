@@ -9,7 +9,18 @@ ROOMS_ROOT = $(GAME_ROOT)/rooms
 RESOURCELOADERS_ROOT = $(SRC_ROOT)/../../resource_loaders
 OUT_DIR = $(SRC_ROOT)/out
 CDROOT = $(OUT_DIR)/cd_root
-ROMDISK_ROOT = $(SRC_ROOT)/romdisk
+ROMDISK_ROOT = $(OUT_DIR)/romdisk
+SOUNDS_DIR = $(SRC_ROOT)/generated/sounds
+ROM_FILE = $(SRC_ROOT)/../../downland.rom
+
+ifeq ($(filter clean,$(MAKECMDGOALS)),)
+ifeq ($(wildcard $(SOUNDS_DIR)/*.wav),)
+$(error $(SOUNDS_DIR) is missing: run build\generate.bat first)
+endif
+ifeq ($(wildcard $(ROM_FILE)),)
+$(error downland.rom is missing from the root folder)
+endif
+endif
 
 TARGET = $(OUT_DIR)/$(PROJECT).elf
 BIN = $(OUT_DIR)/$(PROJECT).bin
@@ -47,14 +58,16 @@ all: rm-elf prepare_dirs $(CDI)
 include $(KOS_BASE)/Makefile.rules
 
 #custom romdisk and output location
-$(OUT_DIR)/romdisk.img:
+# the romdisk is made from one folder, so the sounds and rom get copied into it
+$(OUT_DIR)/romdisk.img: $(wildcard $(SOUNDS_DIR)/*.wav) $(ROM_FILE)
+	mkdir -p $(ROMDISK_ROOT)
+	cp $^ $(ROMDISK_ROOT)
 	$(KOS_GENROMFS) -f $(OUT_DIR)/romdisk.img -d $(ROMDISK_ROOT) -v -x .keepme -x .DS_Store -x Thumbs.db
 
 $(OUT_DIR)/romdisk.o: $(OUT_DIR)/romdisk.img
 	$(KOS_BASE)/utils/bin2c/bin2c $(OUT_DIR)/romdisk.img $(OUT_DIR)/romdisk_tmp.c romdisk
 	$(KOS_CC) $(KOS_CFLAGS) -o $(OUT_DIR)/romdisk_tmp.o -c $(OUT_DIR)/romdisk_tmp.c
 	$(KOS_CC) -o $(OUT_DIR)/romdisk.o -r $(OUT_DIR)/romdisk_tmp.o $(KOS_LIB_PATHS) -Wl,--whole-archive -lromdiskbase
-	rm $(OUT_DIR)/romdisk_tmp.c $(OUT_DIR)/romdisk_tmp.o
 
 clean: rm-elf
 	-rm -f $(OBJS)
@@ -63,6 +76,8 @@ clean: rm-elf
 	-rm -f $(IP_BIN)
 	-rm -f $(CDI)
 	-rm -f $(OUT_DIR)/romdisk.img
+	-rm -f $(OUT_DIR)/romdisk_tmp.c $(OUT_DIR)/romdisk_tmp.o
+	-rm -rf $(ROMDISK_ROOT)
 	-rm -f $(SRC_ROOT)/screenshot*.ppm
 
 rm-elf:

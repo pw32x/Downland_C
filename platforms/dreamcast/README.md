@@ -9,13 +9,14 @@ This is the Dreamcast port of Downland_C.
 You will need: 
 - This repository
 - An install of the DreamSDK (https://dreamsdk.org/)
-- A copy of the Downland V1.1 rom located in the romdisk folder
+- A copy of the Downland V1.1 rom named downland.rom, placed in the root folder of the repository
 
 Instructions:
 
 - Install the DreamSDK as usual. No extra libraries should be needed.
 - set the DREAMCAST_EMULATOR_PATH environment variable to a Dreamcast emulator (I used Redream)
-- Run the build.bat in the build folder or use the provided Visual Studio solution.
+- Run build_gen.bat in the build folder. It makes the sound effects from the rom (generate.bat), then builds.
+  After that, build.bat or the provided Visual Studio solution is enough.
 - The built downland.cdi image will be found in the out folder.
 
 ## RUNNING THE GAME

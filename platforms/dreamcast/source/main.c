@@ -301,18 +301,14 @@ int main(int argc, char **argv)
     assert(romFoundAndLoaded);
 
     // Load wav files found in romdisk
-    // We're loading some sounds multiple times because for some
-    // reason the sounds are corrupted when loaded the first time.
-    sounds[SOUND_JUMP] = snd_sfx_load("/rd/jump_hq.wav");
-    sounds[SOUND_LAND] = snd_sfx_load("/rd/land_hq.wav");
-    sounds[SOUND_SCREEN_TRANSITION] = snd_sfx_load("/rd/transition_hq.wav");
-    sounds[SOUND_SCREEN_TRANSITION] = snd_sfx_load("/rd/transition_hq.wav");
-    sounds[SOUND_SPLAT] = snd_sfx_load("/rd/splat_hq.wav");
-    sounds[SOUND_PICKUP] = snd_sfx_load("/rd/pickup_hq.wav");
-    sounds[SOUND_RUN] = snd_sfx_load("/rd/run_hq.wav");
-    sounds[SOUND_CLIMB_UP] = snd_sfx_load("/rd/climb_up_hq.wav");
-    sounds[SOUND_CLIMB_DOWN] = snd_sfx_load("/rd/climb_down_hq.wav");
-    sounds[SOUND_JUMP] = snd_sfx_load("/rd/jump_hq.wav");
+    sounds[SOUND_JUMP] = snd_sfx_load("/rd/jump.wav");
+    sounds[SOUND_LAND] = snd_sfx_load("/rd/land.wav");
+    sounds[SOUND_SCREEN_TRANSITION] = snd_sfx_load("/rd/transition.wav");
+    sounds[SOUND_SPLAT] = snd_sfx_load("/rd/splat.wav");
+    sounds[SOUND_PICKUP] = snd_sfx_load("/rd/pickup.wav");
+    sounds[SOUND_RUN] = snd_sfx_load("/rd/run.wav");
+    sounds[SOUND_CLIMB_UP] = snd_sfx_load("/rd/climb_up.wav");
+    sounds[SOUND_CLIMB_DOWN] = snd_sfx_load("/rd/climb_down.wav");
 
     for (int loop = 0; loop < SOUND_NUM_SOUNDS; loop++)
         playing[loop] = FALSE;
@@ -322,7 +318,7 @@ int main(int argc, char **argv)
 
     Game_Init(&gameData, &resources);
 
-    dl_u16* crtFramebuffer = malloc(320*240);
+    dl_u16* crtFramebuffer = malloc(320*240*sizeof(dl_u16));
     memset(crtFramebuffer, 0, 320*240*2);
     
 

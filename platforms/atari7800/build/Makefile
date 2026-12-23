@@ -9,7 +9,7 @@ $(error ATARI7800_TOOLS is not set: it is the folder holding llvm-mos\ and a7800
 endif
 
 PROGNAME  ?= downland
-PYTHON    ?= python
+PYTHON    ?= python -B
 
 LLVM_MOS := $(subst \,/,$(ATARI7800_TOOLS))/llvm-mos
 CC       := $(LLVM_MOS)/bin/clang
@@ -30,12 +30,9 @@ ASFLAGS := --config $(LLVM_MOS)/bin/mos-common.cfg -mcpu=mos6502 -x assembler-wi
 LDFLAGS := -mlto-zp=158 -T build/link.ld -Wl,-Map,$(OUT)/$(PROGNAME).map \
            -linit-stack -lcopy-data -lzero-bss -lexit-loop $(EXTRA_LDFLAGS)
 
-SOUND_FILES     := $(GENERATED_DIR)/sound_effects.h $(GENERATED_DIR)/sound_effects.c
-SOUNDS_DIR      := $(GENERATED_DIR)/sounds
-
-# made by build\generate.bat, and the sounds by the rule below
-GENERATED_CS      := $(sort $(wildcard $(GENERATED_DIR)/*.c) $(filter %.c,$(SOUND_FILES)))
-GENERATED_HEADERS := $(sort $(wildcard $(GENERATED_DIR)/*.h) $(filter %.h,$(SOUND_FILES)))
+# made by build\generate.bat
+GENERATED_CS      := $(wildcard $(GENERATED_DIR)/*.c)
+GENERATED_HEADERS := $(wildcard $(GENERATED_DIR)/*.h)
 
 ifeq ($(filter clean,$(MAKECMDGOALS)),)
 ifeq ($(wildcard $(GENERATED_DIR)/resources.h),)
@@ -54,9 +51,6 @@ ROOMS_OBJS     := $(patsubst $(ROOMS_SRC_DIR)/%.c,$(OUT)/game/rooms/%.o,$(wildca
 OBJS := $(SOURCE_OBJS) $(ASM_OBJS) $(GENERATED_OBJS) $(GAME_OBJS) $(ROOMS_OBJS)
 
 all: $(OUT)/$(PROGNAME).a78
-
-$(SOUND_FILES) &: $(wildcard $(SOUNDS_DIR)/*.wav) tools/make_tia_sounds.py
-	$(PYTHON) tools/make_tia_sounds.py $(SOUNDS_DIR) $(GENERATED_DIR)
 
 $(OUT)/source/%.o: $(SOURCE_DIR)/%.c $(HEADERS)
 	@mkdir -p $(dir $@)

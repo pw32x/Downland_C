@@ -9,7 +9,7 @@ $(error M5_SDCC_PATH is not set: it is the SDCC 4.6 folder)
 endif
 
 PROGNAME  ?= downland_m5
-PYTHON    ?= python
+PYTHON    ?= python -B
 SDCC      := $(subst \,/,$(M5_SDCC_PATH))
 CC        := $(SDCC)/bin/sdcc
 AS        := $(SDCC)/bin/sdasz80

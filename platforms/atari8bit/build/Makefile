@@ -10,7 +10,7 @@ endif
 
 MACHINE   ?= atari5200
 PROGNAME  ?= Downland
-PYTHON    ?= python
+PYTHON    ?= python -B
 
 LLVM_MOS := $(subst \,/,$(ATARI8BIT_TOOLS))/llvm-mos
 CC       := $(LLVM_MOS)/bin/clang
@@ -47,12 +47,9 @@ ASFLAGS := --config $(LLVM_MOS)/bin/mos-common.cfg -mcpu=mos6502 -x assembler-wi
 LDFLAGS := -mlto-zp=192 -T $(LINKER_SCRIPT) -linit-stack -lcopy-data -lzero-bss -lexit-loop
 READELF := $(LLVM_MOS)/bin/llvm-readelf
 
-SOUND_FILES     := $(GENERATED_DIR)/sound_effects.h $(GENERATED_DIR)/sound_effects.c
-SOUNDS_DIR      := $(GENERATED_DIR)/sounds
-
-# made by build\generate.bat, and the sounds by the rule below
-GENERATED_CS      := $(sort $(wildcard $(GENERATED_DIR)/*.c) $(filter %.c,$(SOUND_FILES)))
-GENERATED_HEADERS := $(sort $(wildcard $(GENERATED_DIR)/*.h) $(filter %.h,$(SOUND_FILES)))
+# made by build\generate.bat
+GENERATED_CS      := $(wildcard $(GENERATED_DIR)/*.c)
+GENERATED_HEADERS := $(wildcard $(GENERATED_DIR)/*.h)
 
 ifeq ($(filter clean,$(MAKECMDGOALS)),)
 ifeq ($(wildcard $(GENERATED_DIR)/resources.h),)
@@ -71,9 +68,6 @@ ROOMS_OBJS     := $(patsubst $(ROOMS_SRC_DIR)/%.c,$(OUT)/game/rooms/%.o,$(wildca
 OBJS := $(SOURCE_OBJS) $(ASM_OBJS) $(GENERATED_OBJS) $(GAME_OBJS) $(ROOMS_OBJS)
 
 all: $(OUT)/$(CARTRIDGE_NAME).car
-
-$(SOUND_FILES) &: $(wildcard $(SOUNDS_DIR)/*.wav) tools/make_pokey_sounds.py
-	$(PYTHON) tools/make_pokey_sounds.py $(SOUNDS_DIR) $(GENERATED_DIR)
 
 $(OUT)/source/%.o: $(SOURCE_DIR)/%.c $(HEADERS)
 	@mkdir -p $(dir $@)

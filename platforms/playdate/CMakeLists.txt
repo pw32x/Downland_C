@@ -96,8 +96,19 @@ set(PDX_OUTPUT_FOLDER ${CMAKE_CURRENT_SOURCE_DIR}/out/${PDX_KIND})
 set(PDX_FOLDER ${PDX_OUTPUT_FOLDER}/${PLAYDATE_GAME_NAME}.pdx)
 set(PDX_SOURCE_FOLDER ${CMAKE_CURRENT_BINARY_DIR}/pdx_source)
 
+set(SOUNDS_FOLDER ${CMAKE_CURRENT_SOURCE_DIR}/generated/sounds)
+set(ROM_FILE ${CMAKE_CURRENT_SOURCE_DIR}/../../downland.rom)
+file(GLOB SOUND_FILES ${SOUNDS_FOLDER}/*.wav)
+if (NOT SOUND_FILES)
+    message(FATAL_ERROR "${SOUNDS_FOLDER} is missing: run build\\generate.bat first")
+endif()
+if (NOT EXISTS ${ROM_FILE})
+    message(FATAL_ERROR "downland.rom is missing from the root folder")
+endif()
+
 file(GLOB GAME_ASSET_FILES ${CMAKE_CURRENT_SOURCE_DIR}/Source/*)
 list(FILTER GAME_ASSET_FILES EXCLUDE REGEX "/pdex\\.[^/]*$")
+list(APPEND GAME_ASSET_FILES ${SOUND_FILES} ${ROM_FILE})
 
 add_custom_command(
     TARGET ${CURRENT_TARGET} POST_BUILD

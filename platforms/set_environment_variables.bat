@@ -7,8 +7,9 @@ rem 3DO: the 3DO devkit folder, and the 4DO emulator
 setx TDO_DEVKIT_PATH "C:\3do-devkit"
 setx TDO_EMULATOR_PATH "C:\development\3do\4DO_1.3.2.4\4DO.exe"
 
-rem 32X: the Chilly Willy 32X toolchain folder, as a path inside WSL
+rem 32X: the Chilly Willy 32X toolchain folder, as a path inside WSL, and the ares emulator (Gens plays no 32X sound)
 setx DEV32X "/opt/toolchains/sega"
+setx SEGA32X_EMULATOR_PATH "C:\development\emulators\ares-v148\ares.exe"
 
 rem ColecoVision, Game Gear, Master System, SG-1000: the devkitSMS folder
 setx DEVKITSMS_PATH "C:\development\sms\devkitSMS-custom"
@@ -29,24 +30,39 @@ rem NES: the llvm-mos SDK folder, and the Mesen emulator
 setx LLVM_MOS_PATH "C:\development\nes\llvm-mos-windows\llvm-mos"
 setx NES_EMULATOR_PATH "C:\development\nes\emulators\Mesen_2.1.1_Windows\Mesen.exe"
 
-rem Genesis: the SGDK folder
+rem Genesis: the SGDK folder, and the ares emulator
 setx GDK_WIN "C:\development\genesis\SGDK"
+setx GENESIS_EMULATOR_PATH "C:\development\emulators\ares-v148\ares.exe"
 
 rem GBA: the devkitPro folder, and the mGBA emulator
 setx DEVKITPRO_GBA "C:\devkitPro"
 setx GBA_EMULATOR_PATH "C:\devkitPro\emulators\mGBA-0.10.5-win64\mGBA.exe"
 
-rem Saturn: the Mednafen emulator
+rem Saturn: the saturnringlib folder (as an msys path, and as a windows path), and the Mednafen emulator
+setx SRL_SDK_ROOT "/cygdrive/c/development/SaturnDev/SaturnRingLib_git/saturnringlib"
+setx SRL_SDK_ROOT_WIN32 "C:\development\SaturnDev\SaturnRingLib_git\saturnringlib"
 setx SATURN_EMULATOR_PATH "C:\development\SaturnDev\SaturnRingLib\emulators\mednafen\mednafen.exe"
+
+rem CD-i: the CD-i SDK folder, and the CD-i Emulator (kept in quotes, run.bat uses it as is)
+setx CDI_SDK_PATH "C:\development\CDI\cdi-sdk-master"
+setx CDIEMU_PATH "\"C:\development\CDI\cdiemu-0.5.3-beta10\wcdiemu-v053b10.exe\""
 
 rem CD-i: the psxavenc executable, used by tools\sfx\build_sfx.bat to rebuild the sound effects
 setx PSXAVENC_PATH "C:\development\tools\psxavenc-windows\bin\psxavenc.exe"
+
+rem Playdate: the Playdate SDK folder
+setx PLAYDATE_SDK_PATH "%USERPROFILE%\Documents\PlaydateSDK"
 
 rem Playdate: the ARM compiler's bin folder, used by the device build
 setx PLAYDATE_ARM_GCC_PATH "C:\Program Files (x86)\Arm GNU Toolchain arm-none-eabi\14.3 rel1\bin"
 
 rem Dreamcast: the Redream emulator
 setx DREAMCAST_EMULATOR_PATH "C:\Dropbox\DreamcastDev\Emulators\redream.x86_64-windows-v1.5.0\redream.exe"
+
+rem NABU and NABU TCP: the z88dk folder, the emulators folder (nabu-mame\, marduk\) and the adapters folder
+setx NABU_COMPILER "C:\development\NABU\z88dk"
+setx NABU_EMULATORS "C:\development\NABU\emulators"
+setx NABU_ADAPTERS "C:\development\NABU\adapters"
 
 rem Vectrex: the VIDE folder (for its gcc6809 compiler and its emulator)
 setx VECTREX_VIDE_FOLDER "C:\development\vectrex\vide\Vide.java"

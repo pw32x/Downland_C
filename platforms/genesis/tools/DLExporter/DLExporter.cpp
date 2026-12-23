@@ -13,8 +13,10 @@
 
 #ifdef _WIN64
 std::string g_resPath = "res\\";
+std::string g_romPath = "..\\..\\downland.rom";
 #else
 std::string g_resPath = "res/";
+std::string g_romPath = "../../downland.rom";
 #endif
 
 extern "C"
@@ -712,7 +714,7 @@ int main()
 
     std::cout << "**** DLExporter START\n";
 
-    auto downland_rom = load_binary_file(g_resPath + "downland.rom");
+    auto downland_rom = load_binary_file(g_romPath);
 
     ResourceLoaderBuffer_Init(downland_rom.data(), DOWNLAND_ROM_SIZE, &resources);
 

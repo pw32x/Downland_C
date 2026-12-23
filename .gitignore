@@ -432,6 +432,7 @@ platforms/playdate/Source/pdex.elf
 /platforms/playdate/generated
 /platforms/win32_classic/generated
 /platforms/win32_new/generated
+/platforms/genesis/generated
 # the Playdate Simulator's crash reports, written wherever it's started from
 .sentry-native/
 /platforms/playdate/build_arm

@@ -25,6 +25,17 @@ endif
 
 SRC_DIR := source
 RES_DIR := res
+SOUNDS_DIR := generated/sounds
+ROM_FILE := ../../downland.rom
+
+ifeq ($(CLEAN),FALSE)
+ifeq ($(wildcard $(SOUNDS_DIR)/*.wav),)
+$(error $(SOUNDS_DIR) is missing: run build\generate.bat first)
+endif
+ifeq ($(wildcard $(ROM_FILE)),)
+$(error downland.rom is missing from the root folder)
+endif
+endif
 INC_DIR := inc
 OUT_DIR := out/$(BUILD_TYPE)
 DEP_DIR = $(OUT_DIR)/_deps

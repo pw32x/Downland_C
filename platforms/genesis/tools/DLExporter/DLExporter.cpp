@@ -12,10 +12,10 @@
 #include "lodepng.h"
 
 #ifdef _WIN64
-std::string g_resPath = "res\\";
+std::string g_generatedPath = "generated\\";
 std::string g_romPath = "..\\..\\downland.rom";
 #else
-std::string g_resPath = "res/";
+std::string g_generatedPath = "generated/";
 std::string g_romPath = "../../downland.rom";
 #endif
 
@@ -280,7 +280,7 @@ void saveTileSetToPng(const TileSet& tileSet)
     save_png_8bpp(tileSetBitmap, 
                   TILE_WIDTH,
                   TILE_HEIGHT * static_cast<dl_u16>(tileSet.size()),
-                  g_resPath + "backgroundTileset.png");
+                  g_generatedPath + "backgroundTileset.png");
 
 
     delete [] tileSetBitmap;
@@ -309,7 +309,7 @@ void saveResFile()
     oss << "TILESET backgroundTileset \"backgroundTileset.png\" BEST NONE\n";
     oss << "TILESET transitionTileset \"transitionTileset.png\" BEST NONE\n";
 
-    std::ofstream outFile(g_resPath + "tileset.res");
+    std::ofstream outFile(g_generatedPath + "tileset.res");
     outFile << oss.str();
 }
 
@@ -369,7 +369,7 @@ void saveTileMapSource(const std::vector<TileMap>& tileMaps)
     oss << "};\n";
 
 
-    std::ofstream outFile(g_resPath + "tileMaps.c");
+    std::ofstream outFile(g_generatedPath + "tileMaps.c");
     outFile << oss.str();
 }
 
@@ -384,7 +384,7 @@ void saveTileMapHeader()
     oss << "\n";
     oss << "#endif\n";
 
-    std::ofstream outFile(g_resPath + "tileMaps.h");
+    std::ofstream outFile(g_generatedPath + "tileMaps.h");
     outFile << oss.str();
 }
 
@@ -420,7 +420,7 @@ void saveCharacterFont(const dl_u8* characterFont)
     save_png_8bpp(destinationFont, 
                   CHARACTER_FONT_WIDTH,
                   DESTINATION_FONT_HEIGHT * CHARACTER_FONT_COUNT,
-                  g_resPath + "characterFontTileset.png");
+                  g_generatedPath + "characterFontTileset.png");
 
     delete [] destinationFont;
 }
@@ -434,7 +434,7 @@ void saveCursor()
     save_png_8bpp(cursor8bpp, 
                   8,
                   8,
-                  g_resPath + "cursorTileset.png");
+                  g_generatedPath + "cursorTileset.png");
 }
 
 dl_u8* saveRegenSprite(const dl_u8* playerSprite)
@@ -501,7 +501,7 @@ dl_u8* saveRegenSprite(const dl_u8* playerSprite)
     save_png_8bpp(sprite8bpp, 
                   destinationWidth,
                   destinationHeight * (numFrames * 2),
-                  g_resPath + "regenTileset.png");
+                  g_generatedPath + "regenTileset.png");
 
     delete [] regenBuffer;
 
@@ -534,7 +534,7 @@ void saveRegenLivesSprite(dl_u8* regenSprite)
     save_png_8bpp(regenIconBuffer, 
                   regenWidth,
                   iconImageHeight * numFrames,
-                  g_resPath + "playerLivesRegenTileset.png");
+                  g_generatedPath + "playerLivesRegenTileset.png");
 
     delete [] regenIconBuffer;
 }
@@ -574,7 +574,7 @@ void saveSplatSprite(const dl_u8* splatSprite)
     save_png_8bpp(sprite8bpp, 
                   destinationWidth,
                   destinationHeight * numFrames,
-                  g_resPath + "playerSplatTileset.png");
+                  g_generatedPath + "playerSplatTileset.png");
 
     delete [] sprite8bpp;
 }
@@ -614,7 +614,7 @@ void saveSprite16(const dl_u8* sprite,
     save_png_8bpp(sprite8bpp, 
                   destinationWidth,
                   destinationHeight * numFrames,
-                  g_resPath + name + ".png");
+                  g_generatedPath + name + ".png");
 
     delete [] sprite8bpp;
 }
@@ -655,7 +655,7 @@ void saveSprite16Clipped(const dl_u8* sprite,
     save_png_8bpp(sprite8bpp, 
                   destinationWidth,
                   destinationHeight * numFrames,
-                  g_resPath + name + ".png");
+                  g_generatedPath + name + ".png");
 
     delete [] sprite8bpp;
 }
@@ -705,7 +705,7 @@ void saveTransitionTileset()
     save_png_8bpp(tilesetBuffer, 
                   TILE_WIDTH,
                   TILE_HEIGHT * numTotalTiles,
-                  g_resPath + "transitionTileset.png");
+                  g_generatedPath + "transitionTileset.png");
 }
 
 int main()
@@ -713,6 +713,8 @@ int main()
     Resources resources;
 
     std::cout << "**** DLExporter START\n";
+
+    std::filesystem::create_directories(g_generatedPath);
 
     auto downland_rom = load_binary_file(g_romPath);
 

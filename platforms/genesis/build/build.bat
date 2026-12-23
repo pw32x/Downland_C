@@ -4,7 +4,6 @@ if not defined GDK_WIN (
 )
 pushd ..
 SET "GDK=%GDK_WIN:\=/%"
-REM tools\bin\DLExporter.exe
 %GDK_WIN%\bin\make -f build/makefile.gen
 set "RESULT=%ERRORLEVEL%"
 popd

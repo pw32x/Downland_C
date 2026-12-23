@@ -25,12 +25,16 @@ endif
 
 SRC_DIR := source
 RES_DIR := res
-SOUNDS_DIR := generated/sounds
+GENERATED_DIR := generated
+SOUNDS_DIR := $(GENERATED_DIR)/sounds
 ROM_FILE := ../../downland.rom
 
 ifeq ($(CLEAN),FALSE)
 ifeq ($(wildcard $(SOUNDS_DIR)/*.wav),)
 $(error $(SOUNDS_DIR) is missing: run build\generate.bat first)
+endif
+ifeq ($(wildcard $(GENERATED_DIR)/tileset.res),)
+$(error $(GENERATED_DIR)/tileset.res is missing: run build\generate.bat first)
 endif
 ifeq ($(wildcard $(ROM_FILE)),)
 $(error downland.rom is missing from the root folder)
@@ -78,9 +82,10 @@ RES_RES += $(wildcard $(RES_DIR)/*/*.res)
 RES_RES += $(wildcard $(RES_DIR)/*/*/*.res)
 RES_RES += $(wildcard $(RES_DIR)/*/*/*/*.res)
 RES_RES += $(wildcard $(RES_DIR)/*/*/*/*/*.res)
+RES_RES += $(wildcard $(GENERATED_DIR)/*.res)
 RES_RES := $(RES_RES)
 
-SRC_C += $(wildcard $(RES_DIR)/*.c)
+SRC_C += $(wildcard $(GENERATED_DIR)/*.c)
 
 RES_O = $(RES_RES:.res=.o)
 RES_O := $(addprefix $(OUT_DIR)/, $(RES_O))
@@ -109,12 +114,12 @@ DEPS := $(patsubst $(DEP_DIR)/../../game/%, $(DEP_DIR)/game/%, $(DEPS))
 DEPS := $(patsubst $(DEP_DIR)/../../game/rooms/%, $(DEP_DIR)/game/rooms/%, $(DEPS))
 # === end added normalization ===
 
-INCS := -I. -I$(INC_DIR) -I$(RES_DIR) -I$(OUT_DIR) \
+INCS := -I. -I$(INC_DIR) -I$(GENERATED_DIR) -I$(OUT_DIR) -I$(OUT_DIR)/$(RES_DIR) -I$(OUT_DIR)/$(GENERATED_DIR) \
         -I../../game -I../../game/rooms \
         -isystem$(INC_LIB) -isystem$(OUT_DIR_LIB)
 
 DEFAULT_FLAGS := $(EXTRA_FLAGS) -DSGDK_GCC -m68000 -Wall -Wextra -Wno-shift-negative-value -Wno-main -Wno-unused-parameter -fno-builtin -ffunction-sections -fdata-sections -fms-extensions -B$(BIN)
-Z80_FLAGS := -i. -i$(SRC_DIR) -i$(INC_DIR) -i$(RES_DIR) -i$(OUT_DIR) -i$(SRC_LIB) -i$(INC_LIB) -i$(INC_LIB)/snd -i$(OUT_DIR_LIB) \
+Z80_FLAGS := -i. -i$(SRC_DIR) -i$(INC_DIR) -i$(GENERATED_DIR) -i$(OUT_DIR) -i$(SRC_LIB) -i$(INC_LIB) -i$(INC_LIB)/snd -i$(OUT_DIR_LIB) \
              -i../../game -i../../game/rooms
 
 ifeq ($(BUILD_TYPE),debug)
@@ -268,8 +273,6 @@ $(OUT_DIR)/%.o: %.res
 	$(RESCOMP) $< $(OUT_DIR)/$*.s -dep $(OUT_DIR)/$*.o
 	@$(CP) $(OUT_DIR)/$*.d $(DEP_DIR)/$*.d
 	@$(RM) $(OUT_DIR)/$*.d
-	@$(CP) $(OUT_DIR)/$*.h $*.h
-	@$(RM) $(OUT_DIR)/$*.h
 	$(CC) $(AFLAGS) -c $(OUT_DIR)/$*.s -o $@
 
 

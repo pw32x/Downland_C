@@ -96,7 +96,7 @@
     <ClCompile Include="..\source\game_runner.c">
       <Filter>source</Filter>
     </ClCompile>
-    <ClCompile Include="..\res\tileMaps.c">
+    <ClCompile Include="..\generated\tileMaps.c">
       <Filter>generated</Filter>
     </ClCompile>
   </ItemGroup>
@@ -319,13 +319,13 @@
     <ClInclude Include="..\source\game_runner.h">
       <Filter>source</Filter>
     </ClInclude>
-    <ClInclude Include="..\res\tileset.h">
+    <ClInclude Include="..\generated\tileset.h">
       <Filter>generated</Filter>
     </ClInclude>
-    <ClInclude Include="..\res\resources.h">
+    <ClInclude Include="..\out\release\res\resources.h">
       <Filter>generated</Filter>
     </ClInclude>
-    <ClInclude Include="..\res\tileMaps.h">
+    <ClInclude Include="..\generated\tileMaps.h">
       <Filter>generated</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\game\rooms\titlescreen.h">
@@ -360,7 +360,7 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="..\res\tileset.res">
+    <Resource Include="..\generated\tileset.res">
       <Filter>generated</Filter>
     </Resource>
   </ItemGroup>

@@ -45,8 +45,8 @@ void SoundManager_init()
     SH2_DMA_DRCR1 = 0;
     SH2_DMA_DMAOR = 1; // enable DMA
 
-    SH2_DMA_VCR1 = 72; // set exception vector for DMA channel 1
-    SH2_INT_IPRA = (SH2_INT_IPRA & 0xF0FF) | 0x0F00; // set DMA INT to priority 15
+    SH2_DMA_VCR1 = 66; // the sdk's shared DMA vector, so sec_irq handles the interrupt
+    SH2_INT_IPRA = (SH2_INT_IPRA & 0xF0FF) | 0x0400; // set DMA INT to priority 4
 
     // init the sound hardware
     MARS_PWM_MONO = 1;
@@ -86,12 +86,14 @@ void SoundManager_waitUntilInitialized()
     while (MARS_SYS_COMM6 != MIXER_UNLOCKED) ; // wait for sound subsystem to init
 }
 
-static inline void flush_mem(void *ptr, int32_t len)
+static inline void flush_mem(void* ptr, int32_t len)
 {
+    uint8_t* runner = (uint8_t*)ptr;
+
     while (len > 0)
     {
-        CacheClearLine(ptr);
-        ptr += 16;
+        CacheClearLine(runner);
+        runner += 16;
         len -= 16;
     }
 }
@@ -102,7 +104,9 @@ static void update_soundeffects(int16_t *soundBuffer)
 
     for (i = 0; i < NUM_SFX_MIXERS; i++)
     {
-        CacheClearLine(&sfx_mixers[i].data);
+        // purge the whole struct. a mixer_t is 24 bytes, so it straddles two cache lines
+        // and purging only the data pointer leaves increment, length and loop_length stale
+        flush_mem(&sfx_mixers[i], sizeof(mixer_t));
 
         if (sfx_mixers[i].data)
         {
@@ -239,6 +243,16 @@ uint8_t SoundManager_isSoundEffectPlaying(SoundHandle soundHandle)
 void SoundManager_shutdown()
 {
     LockMixer(MIXER_LOCK_MSH2); // locked - stop playing
+}
+
+// sec_irq calls this for the DMA channel 1 TE interrupt. we use its vector instead of our own
+// because the early SH2s in some 32Xs need both halves of its workaround: it dispatches on SR,
+// so the right handler still runs when the cpu took the wrong vector, and it bumps the FRT,
+// whose output is wired to /IRL0, to retrigger an interrupt that got lost.
+// see github.com/viciious/32XDK/wiki/Bugs-and-quirks and 32X Technical Bulletin #27.
+void sec_dma1_handler(void)
+{
+    SoundManager_updateDma();
 }
 
 void SoundManager_updateDma()

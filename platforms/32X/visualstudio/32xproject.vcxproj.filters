@@ -55,9 +55,6 @@
     <None Include="..\source\32x\mixer.s">
       <Filter>Source Files\32x\sound</Filter>
     </None>
-    <None Include="..\source\32x\sound_manager_dma.s">
-      <Filter>Source Files\32x\sound</Filter>
-    </None>
     <None Include="..\source\32x\edc_table.i">
       <Filter>Source Files\32x\sound</Filter>
     </None>

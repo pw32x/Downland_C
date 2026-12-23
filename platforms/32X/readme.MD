@@ -43,7 +43,7 @@ On hardware you'll need:
 - a flashcard with the Downland.32x file
 
 Otherwise
-- an emulator (there are very many)
+- an emulator (there are very many. BlastEm and jgenesis run it fine. Ares has a weird constant static)
 - the built downland.32x as a file 
 - load the rom in the emulator and enjoy, or set SEGA32X_EMULATOR_PATH and run build\run.bat
 

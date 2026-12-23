@@ -63,7 +63,6 @@
     <None Include="..\source\32x\files.s" />
     <None Include="..\source\32x\function.s" />
     <None Include="..\source\32x\mixer.s" />
-    <None Include="..\source\32x\sound_manager_dma.s" />
     <None Include="..\source\32x\_crt0.s" />
     <None Include="..\source\md\cd.s" />
     <None Include="..\source\md\crt0.s" />

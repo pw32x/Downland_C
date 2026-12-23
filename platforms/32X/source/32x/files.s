@@ -29,11 +29,11 @@ fileEnd8:
         .align  4
         .global _soundFiles
 _soundFiles:
-        .long file1, fileEnd1 - file1, 16000
-        .long file2, fileEnd2 - file2, 16000
-        .long file3, fileEnd3 - file3, 16000
-        .long file4, fileEnd4 - file4, 16000
-        .long file5, fileEnd5 - file5, 16000
-        .long file6, fileEnd6 - file6, 16000
-        .long file7, fileEnd7 - file7, 16000
-        .long file8, fileEnd8 - file8, 16000
+        .long file1, fileEnd1 - file1, 22050
+        .long file2, fileEnd2 - file2, 22050
+        .long file3, fileEnd3 - file3, 22050
+        .long file4, fileEnd4 - file4, 22050
+        .long file5, fileEnd5 - file5, 22050
+        .long file6, fileEnd6 - file6, 22050
+        .long file7, fileEnd7 - file7, 22050
+        .long file8, fileEnd8 - file8, 22050

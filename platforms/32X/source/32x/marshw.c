@@ -647,6 +647,5 @@ void Mars_Finish(void)
 }
 
 // To satisfy the linker
-void sec_dma1_handler(void) {}
 void pri_cmd_handler(void) {}
 void sec_cmd_handler(void) {}

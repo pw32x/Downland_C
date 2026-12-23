@@ -320,7 +320,6 @@ sec_vbr:
         .long   sec_irq         /* H Blank interupt (Level 10 & 11 */
         .long   sec_irq         /* V Blank interupt (Level 12 & 13) */
         .long   sec_irq         /* Reset Button (Level 14 & 15) */
-        .long   soundmanager_dma_handler_vector      /* DMA1 TE INT */
 
 !-----------------------------------------------------------------------
 ! The Primary SH2 starts here

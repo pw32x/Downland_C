@@ -411,6 +411,7 @@ downland.bin
 /platforms/dc/out
 /platforms/saturn/out
 /platforms/dreamcast/out
+/platforms/dreamcast/generated
 todo.txt
 todo.txt
 platforms/saturn/cd/data/SDDRVS.TSK
@@ -419,6 +420,10 @@ platforms/saturn/cd/data/BOOTSND.MAP
 /platforms/gba/out
 /platforms/gba/generated
 /platforms/32X/generated
+/platforms/saturn/generated
+/platforms/3do/generated
+/platforms/3do/cd_contents/*.aiff
+/platforms/3do/cd_contents/downland.rom
 /platforms/playdate/build_vs
 platforms/playdate/Source/pdex.dll
 platforms/playdate/Source/pdex.elf

@@ -5,6 +5,8 @@ STACKSIZE  = 4096
 BANNER     = banner.png
 OUTDIR     = out
 ISONAME    = $(OUTDIR)/iso/$(NAME).iso
+SOUNDS_DIR = generated/sounds
+ROM_FILE   = ../../downland.rom
 
 CC = ${TDO_DEVKIT_DIR}/bin/compiler/win/armcc.exe
 CCPP = ${TDO_DEVKIT_DIR}/bin/compiler/win/armcpp.exe
@@ -27,6 +29,15 @@ DEFFLAGS = -DNDEBUG=1
 endif
 
 DEFFLAGS += -DDL_PLATFORM_3DO
+
+ifeq ($(filter clean,$(MAKECMDGOALS)),)
+ifeq ($(wildcard $(SOUNDS_DIR)/*.aiff),)
+$(error $(SOUNDS_DIR) is missing: run build\generate.bat first)
+endif
+ifeq ($(wildcard $(ROM_FILE)),)
+$(error downland.rom is missing from the root folder)
+endif
+endif
 
 ifndef TDO_DEVKIT_PATH
 $(error Environment variable TDO_DEVKIT_PATH is not set)
@@ -127,7 +138,9 @@ $(OUTDIR)/iso/.touched:
 
 isodir: $(OUTDIR)/iso/.touched
 
+# the cd is made from one folder, so the sounds and rom get copied into it
 iso: isodir
+	cp $(SOUNDS_DIR)/*.aiff $(ROM_FILE) "$(FILESYSTEM)"
 	$(_3DOISO) -in "$(FILESYSTEM)" -out "$(ISONAME)"
 
 encrypt-iso: $(ISONAME)
@@ -155,7 +168,7 @@ $(OUTDIR)/game/rooms/%.c.o: ../../game/rooms/%.c
 	$(CC) $(INCFLAGS) $(DEFFLAGS) $(CFLAGS) -c $< -o $@
 
 clean:
-	rm -rvf "$(OUTDIR)" "iso" $(LAUNCHME)
+	rm -rvf "$(OUTDIR)" "iso" $(LAUNCHME) $(FILESYSTEM)/*.aiff $(FILESYSTEM)/downland.rom
 
 run:
 	run-iso "$(ISONAME)"

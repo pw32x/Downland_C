@@ -47,7 +47,7 @@ void SoundManager_Init()
     m_countStart[SOUND_SPLAT] = 0;
     m_countStart[SOUND_PICKUP] = 0;
     m_countStart[SOUND_RUN] = 64;
-    m_countStart[SOUND_CLIMB_UP] = 130;
+    m_countStart[SOUND_CLIMB_UP] = 128;
     m_countStart[SOUND_CLIMB_DOWN] = 48;
 }
 

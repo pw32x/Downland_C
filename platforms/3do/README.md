@@ -10,7 +10,7 @@ You will need:
 
 - This repository
 - An install of the 3DO devkit (https://github.com/trapexit/3do-devkit)
-- A copy of the Downland V1.1 rom placed in the cd_contents folder
+- A copy of the Downland V1.1 rom named downland.rom, placed in the root folder of the repository
 
 Instructions:
   
@@ -27,7 +27,8 @@ Instructions:
         TDO_DEVKIT_PATH = C:\3do-devkit
         TDO_EMULATOR_PATH = C:\development\3do\4DO_1.3.2.4\4DO.exe
 
-- Run the build.bat in the build folder or use the provided Visual Studio solution.
+- Run build_gen.bat in the build folder. It makes the sound effects from the rom (generate.bat), then builds.
+  After that, build.bat or the provided Visual Studio solution is enough.
 - The built downland.iso will be in the out/iso folder.
 
 ## RUNNING THE GAME

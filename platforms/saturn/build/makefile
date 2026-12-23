@@ -162,6 +162,17 @@ CCFLAGS += -DSRL_MODE_$(strip ${SRL_MODE}) \
 
 # CD assets
 ASSETS_DIR = ./cd/data
+SOUNDS_DIR = ./generated/sounds
+ROM_FILE = ../../downland.rom
+
+ifeq ($(filter clean,$(MAKECMDGOALS)),)
+ifeq ($(wildcard $(SOUNDS_DIR)/*.wav),)
+$(error $(SOUNDS_DIR) is missing: run build\generate.bat first)
+endif
+ifeq ($(wildcard $(ROM_FILE)),)
+$(error downland.rom is missing from the root folder)
+endif
+endif
 MUSIC_DIR = ./cd/music
 
 # Handle work area
@@ -307,7 +318,7 @@ endif
 	xorrisofs --norock -quiet -sysid "SEGA SATURN" -volid "SaturnApp" -volset "SaturnApp" \
 	-publisher "SEGA ENTERPRISES, LTD." -preparer "SEGA ENTERPRISES, LTD." -appid "SaturnApp" \
 	-abstract "$(ASSETS_DIR)/ABS.TXT" -copyright "$(ASSETS_DIR)/CPY.TXT" -biblio "$(ASSETS_DIR)/BIB.TXT" -generic-boot $(IPFILE) \
-	-full-iso9660-filenames -o $(BUILD_ISO) $(ASSETS_DIR) $(OUT_DIR)/0.bin $(ENTRYPOINT)
+	-full-iso9660-filenames -o $(BUILD_ISO) $(ASSETS_DIR) $(SOUNDS_DIR) $(ROM_FILE) $(OUT_DIR)/0.bin $(ENTRYPOINT)
 
 # Create CUE sheet
 create_bin_cue: create_iso

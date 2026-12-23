@@ -10,7 +10,7 @@ You will need:
 
 - This repository
 - An install of the SaturnRingLib (https://github.com/ReyeMe/SaturnRingLib), version 0.9.1
-- A copy of the Downland V1.1 rom located in the cd\data folder
+- A copy of the Downland V1.1 rom placed in the root folder as downland.rom
 
 Instructions:
 
@@ -29,7 +29,9 @@ Instructions:
 - Install the SaturnRingLib as usual. No extra libraries should be needed. 
 - Also requires modifying srl_sound.hpp to configure the sound channels. 
     see the project for more details
-- Run the build.bat in the build folder or use the provided Visual Studio solution.
+- Run build\build_gen.bat to make the sound effects and build the game (needs Visual Studio 2022,
+  for DLSoundGenerator). After that, build.bat in the build folder or the provided Visual Studio
+  solution builds the game.
 - The built downland.cdi image will be found in the out folder.        
 
 ## RUNNING THE GAME

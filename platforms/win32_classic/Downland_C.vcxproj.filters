@@ -41,28 +41,28 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <Media Include="..\..\sounds\land.wav">
+    <Media Include="generated\sounds\land.wav">
       <Filter>sounds</Filter>
     </Media>
-    <Media Include="..\..\sounds\pickup.wav">
+    <Media Include="generated\sounds\pickup.wav">
       <Filter>sounds</Filter>
     </Media>
-    <Media Include="..\..\sounds\run.wav">
+    <Media Include="generated\sounds\run.wav">
       <Filter>sounds</Filter>
     </Media>
-    <Media Include="..\..\sounds\splat.wav">
+    <Media Include="generated\sounds\splat.wav">
       <Filter>sounds</Filter>
     </Media>
-    <Media Include="..\..\sounds\transition.wav">
+    <Media Include="generated\sounds\transition.wav">
       <Filter>sounds</Filter>
     </Media>
-    <Media Include="..\..\sounds\climb_down.wav">
+    <Media Include="generated\sounds\climb_down.wav">
       <Filter>sounds</Filter>
     </Media>
-    <Media Include="..\..\sounds\climb_up.wav">
+    <Media Include="generated\sounds\climb_up.wav">
       <Filter>sounds</Filter>
     </Media>
-    <Media Include="..\..\sounds\jump.wav">
+    <Media Include="generated\sounds\jump.wav">
       <Filter>sounds</Filter>
     </Media>
   </ItemGroup>

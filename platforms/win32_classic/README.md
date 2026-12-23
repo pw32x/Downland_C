@@ -10,13 +10,15 @@ You will need:
 - Visual Studio 2022
 
 Instructions:
-- Build the solution in Visual Studio 2022
+- Place a copy of the Downland V1.1 rom named downland.rom in the root folder of the repository.
+- Run build_gen.bat in the build folder. It makes the sound effects from the rom (generate.bat), then builds.
+- After that, build.bat or the solution in Visual Studio 2022 is enough.
 
 ## RUNNING THE GAME
 
 You will need: 
 - A copy of the Downland V1.1 rom.
-- Install it in the same folder as the Downland_C exe.
+- Install it in the same folder as the Downland_C exe. The build copies the root folder's downland.rom there, and run.bat in the build folder starts the game.
 
 The project loads resources from the Downland rom. If the rom isn't present the game will not run.
 

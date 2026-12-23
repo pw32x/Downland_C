@@ -162,6 +162,7 @@ CCFLAGS += -DSRL_MODE_$(strip ${SRL_MODE}) \
 
 # CD assets
 ASSETS_DIR = ./cd/data
+STAGE_DIR = $(OUT_DIR)/cd/data
 SOUNDS_DIR = ./generated/sounds
 ROM_FILE = ../../downland.rom
 
@@ -297,28 +298,28 @@ compile_objects : $(OBJECTS) $(SYSOBJECTS)
 	$(info Log level selected : $(if $(strip ${SRL_LOG_LEVEL}),${SRL_LOG_LEVEL},NONE))
 	$(info Maximum Log length : $(if $(strip ${SRL_DEBUG_MAX_LOG_LENGTH}),${SRL_DEBUG_MAX_LOG_LENGTH},0))
 	$(info ******************)
-	mkdir -p $(MUSIC_DIR)
-	mkdir -p $(ASSETS_DIR)
 	mkdir -p $(OUT_DIR)
-	test -f $(ASSETS_DIR)/ABS.TXT || echo "NOT Abstracted by SEGA" >> $(ASSETS_DIR)/ABS.TXT
-	test -f $(ASSETS_DIR)/BIB.TXT || echo "NOT Bibliographiced by SEGA" >> $(ASSETS_DIR)/BIB.TXT
-	test -f $(ASSETS_DIR)/CPY.TXT || touch $(ASSETS_DIR)/CPY.TXT
 	$(CC) $(LDFLAGS) $(SYSOBJECTS) $(OBJECTS) $(LIBS) -o $(BUILD_ELF)
 
 convert_binary : compile_objects
 	$(OBJCOPY) -O binary $(BUILD_ELF) $(OUT_DIR)/0.bin
 
-create_iso : convert_binary
+# stage the disc contents in out\, so nothing is written into the tracked cd\data
+stage_assets :
+	mkdir -p $(STAGE_DIR)
+	cp -r $(ASSETS_DIR)/. $(STAGE_DIR)/
 ifeq ($(strip ${SRL_USE_SGL_SOUND_DRIVER}),1)
-	cp -r $(SGLDIR)/DRV/. ./cd/data/
+	cp -r $(SGLDIR)/DRV/. $(STAGE_DIR)/
 ifeq ($(strip ${SRL_ENABLE_FREQ_ANALYSIS}), 1)
-	cp $(SGLDIR)/DSP/3BANDANA.EXB ./cd/data/
+	cp $(SGLDIR)/DSP/3BANDANA.EXB $(STAGE_DIR)/
 endif
 endif
+
+create_iso : convert_binary stage_assets
 	xorrisofs --norock -quiet -sysid "SEGA SATURN" -volid "SaturnApp" -volset "SaturnApp" \
 	-publisher "SEGA ENTERPRISES, LTD." -preparer "SEGA ENTERPRISES, LTD." -appid "SaturnApp" \
-	-abstract "$(ASSETS_DIR)/ABS.TXT" -copyright "$(ASSETS_DIR)/CPY.TXT" -biblio "$(ASSETS_DIR)/BIB.TXT" -generic-boot $(IPFILE) \
-	-full-iso9660-filenames -o $(BUILD_ISO) $(ASSETS_DIR) $(SOUNDS_DIR) $(ROM_FILE) $(OUT_DIR)/0.bin $(ENTRYPOINT)
+	-abstract "$(STAGE_DIR)/ABS.TXT" -copyright "$(STAGE_DIR)/CPY.TXT" -biblio "$(STAGE_DIR)/BIB.TXT" -generic-boot $(IPFILE) \
+	-full-iso9660-filenames -o $(BUILD_ISO) $(STAGE_DIR) $(SOUNDS_DIR) $(ROM_FILE) $(OUT_DIR)/0.bin $(ENTRYPOINT)
 
 # Create CUE sheet
 create_bin_cue: create_iso
@@ -327,7 +328,7 @@ create_bin_cue: create_iso
 	echo '  TRACK 01 MODE1/2048' >> $(BUILD_CUE)
 	echo '    INDEX 01 00:00:00' >> $(BUILD_CUE)
 
-AUDIO_FILES = $(patsubst ./%,%,$(shell find $(MUSIC_DIR) \( -name '*.mp3' -o -name '*.wav' -o -name '*.ogg' -o -name '*.flac' -o -name '*.aac' -o -name '*.m4a' -o -name '*.wma' \)))
+AUDIO_FILES = $(patsubst ./%,%,$(shell find $(MUSIC_DIR) 2>/dev/null \( -name '*.mp3' -o -name '*.wav' -o -name '*.ogg' -o -name '*.flac' -o -name '*.aac' -o -name '*.m4a' -o -name '*.wma' \)))
 AUDIO_FILES_RAW = $(patsubst %,%.raw,$(AUDIO_FILES))
 
 %.raw: %
@@ -354,16 +355,10 @@ build_bin_cue: create_bin_cue add_audio_to_bin_cue
 
 
 clean:
-	rm -f $(SGLSDIR)/*.o
-	rm -f $(OBJECTS) $(BUILD_ELF) $(BUILD_ISO) $(BUILD_MAP) $(ASSETS_DIR)/0.bin
 	rm -f $(AUDIO_FILES_RAW)
-ifeq ($(strip ${SRL_USE_SGL_SOUND_DRIVER}),1)
-	rm -f $(ASSETS_DIR)/SDDRVS.DAT $(ASSETS_DIR)/SDDRVS.TSK $(ASSETS_DIR)/BOOTSND.MAP
-ifeq ($(strip ${SRL_ENABLE_FREQ_ANALYSIS}), 1)
-	rm -f $(ASSETS_DIR)/3BANDANA.EXB
-endif
-endif
 	rm -rf $(OUT_DIR)/
+
+.PHONY: stage_assets clean
 
 build : pre_build build_bin_cue post_build
 

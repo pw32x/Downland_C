@@ -1,10 +1,11 @@
 NAME       = Downland
 FILESYSTEM = cd_contents
-LAUNCHME   = $(FILESYSTEM)/LaunchMe
+LAUNCHME   = $(OUTDIR)/LaunchMe
 STACKSIZE  = 4096
 BANNER     = banner.png
 OUTDIR     = out
 ISONAME    = $(OUTDIR)/iso/$(NAME).iso
+CD_ROOT    = $(OUTDIR)/cd_contents
 SOUNDS_DIR = generated/sounds
 ROM_FILE   = ../../downland.rom
 
@@ -138,10 +139,13 @@ $(OUTDIR)/iso/.touched:
 
 isodir: $(OUTDIR)/iso/.touched
 
-# the cd is made from one folder, so the sounds and rom get copied into it
+# the cd is made from one folder, so it gets staged in out\ with the sounds and rom copied in
 iso: isodir
-	cp $(SOUNDS_DIR)/*.aiff $(ROM_FILE) "$(FILESYSTEM)"
-	$(_3DOISO) -in "$(FILESYSTEM)" -out "$(ISONAME)"
+	rm -rf "$(CD_ROOT)"
+	mkdir -p "$(CD_ROOT)"
+	cp -r "$(FILESYSTEM)"/. "$(CD_ROOT)"
+	cp "$(LAUNCHME)" $(SOUNDS_DIR)/*.aiff $(ROM_FILE) "$(CD_ROOT)"
+	$(_3DOISO) -in "$(CD_ROOT)" -out "$(ISONAME)"
 
 encrypt-iso: $(ISONAME)
 	$(_3DOENCRYPT) genromtags "$(ISONAME)"
@@ -168,7 +172,7 @@ $(OUTDIR)/game/rooms/%.c.o: ../../game/rooms/%.c
 	$(CC) $(INCFLAGS) $(DEFFLAGS) $(CFLAGS) -c $< -o $@
 
 clean:
-	rm -rvf "$(OUTDIR)" "iso" $(LAUNCHME) $(FILESYSTEM)/*.aiff $(FILESYSTEM)/downland.rom
+	rm -rvf "$(OUTDIR)"
 
 run:
 	run-iso "$(ISONAME)"

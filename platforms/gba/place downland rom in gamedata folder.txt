@@ -1,3 +1,0 @@
-accepted filenames: 
-downland.bin
-downland.rom

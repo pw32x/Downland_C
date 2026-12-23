@@ -13,7 +13,6 @@ include $(DEVKITARM)/gba_rules
 # OUT is the directory where object files & intermediate files will be placed
 # SOURCES is a list of directories containing source code
 # INCLUDES is a list of directories containing extra header files
-# DATA is a list of directories containing binary data
 # GRAPHICS is a list of directories containing files to be processed by grit
 #
 # All directories are specified relative to the project directory where
@@ -24,8 +23,8 @@ TARGET		:= Downland
 OUT		    := out
 SOURCES		:= source ../../game ../../game/rooms
 INCLUDES	:= include
-DATA		:= gamedata 
-MUSIC		:= ../../sounds/22050
+MUSIC		:= generated/sounds
+ROM_FOLDER	:= ../..
 
 #---------------------------------------------------------------------------------
 # options for code generation
@@ -70,7 +69,6 @@ ifneq ($(OUT),$(notdir $(CURDIR)))
 
  
 export VPATH	:=	$(foreach dir,$(SOURCES),$(CURDIR)/$(dir)) \
-					$(foreach dir,$(DATA),$(CURDIR)/$(dir)) \
 					$(foreach dir,$(GRAPHICS),$(CURDIR)/$(dir))
 
 export DEPSDIR	:=	$(CURDIR)/$(OUT)
@@ -79,9 +77,20 @@ export OUTPUT	:=	$(DEPSDIR)/$(TARGET)
 CFILES		:=	$(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.c)))
 CPPFILES	:=	$(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.cpp)))
 SFILES		:=	$(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.s)))
-BINFILES	:=	$(foreach dir,$(DATA),$(notdir $(wildcard $(dir)/*.*)))
+ifeq ($(filter clean,$(MAKECMDGOALS)),)
+ifeq ($(wildcard $(ROM_FOLDER)/downland.rom),)
+$(error downland.rom is missing from the root folder)
+endif
+endif
+export ROM_PATH	:=	$(CURDIR)/$(ROM_FOLDER)
+BINFILES	:=	downland.rom
 
 ifneq ($(strip $(MUSIC)),)
+ifeq ($(filter clean,$(MAKECMDGOALS)),)
+ifeq ($(wildcard $(MUSIC)/*.wav),)
+$(error $(MUSIC) is missing: run build\generate.bat first)
+endif
+endif
 	export AUDIOFILES	:=	$(foreach dir,$(notdir $(wildcard $(MUSIC)/*.*)),$(CURDIR)/$(MUSIC)/$(dir))
 	BINFILES += soundbank.bin
 
@@ -164,6 +173,8 @@ soundbank.bin soundbank.h : $(AUDIOFILES)
 #---------------------------------------------------------------------------------
 # This rule links in binary data with the .rom extension
 #---------------------------------------------------------------------------------
+vpath %.rom $(ROM_PATH)
+
 %.rom.o	%_rom.h :	%.rom
 #---------------------------------------------------------------------------------
 	@echo $(notdir $<)

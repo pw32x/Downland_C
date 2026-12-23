@@ -51,6 +51,15 @@ OUTPUT_DIR = $(BASE_OUTPUT_DIR)/32x
 SOURCE_OUTPUT_DIR = $(OUTPUT_DIR)/$(SOURCE_DIR)
 OUTPUT_DIR_MD = $(BASE_OUTPUT_DIR)/md
 
+# made by build\generate.bat
+SOUNDS_DIR = generated/sounds
+
+ifeq ($(filter clean,$(MAKECMDGOALS)),)
+ifeq ($(wildcard $(SOUNDS_DIR)/*.raw),)
+$(error $(SOUNDS_DIR) is missing: run build\generate.bat first)
+endif
+endif
+
 # Sources
 SS_SOURCE = $(wildcard $(SOURCE_DIR)/*.s)
 CS = $(wildcard $(SOURCE_DIR)/*.c)
@@ -70,8 +79,9 @@ DOWNLAND_O = $(BASE_OUTPUT_DIR)/downland.o
 
 OBJS = $(addprefix $(OUTPUT_DIR)/, $(OBJ_SOURCE)) $(DOWNLAND_O) $(GAME_OBJS) $(ROOMS_OBJS)
 
-# ROM input
-ROM_INPUT = gamedata/downland.rom
+# the one in the root folder
+ROM_FOLDER = ../..
+ROM_INPUT = $(ROM_FOLDER)/downland.rom
 
 .PHONY: directories
 
@@ -108,6 +118,8 @@ $(OUTPUT_DIR)/$(TARGET).elf: $(OBJS)
 
 $(SOURCE_OUTPUT_DIR)/_crt0.o: $(SOURCE_DIR)/_crt0.s $(OUTPUT_DIR_MD)/m68k.bin
 
+$(SOURCE_OUTPUT_DIR)/files.o: $(SOURCE_DIR)/files.s $(wildcard $(SOUNDS_DIR)/*.raw)
+
 $(SOURCE_OUTPUT_DIR)/marshw.o: $(SOURCE_DIR)/marshw.c
 	$(CC) $(MARSHWCFLAGS) $(INCPATH) $< -o $@
 
@@ -127,9 +139,9 @@ $(ROOMS_OUTPUT_DIR)/%.o: ../../game/rooms/%.c | $(ROOMS_OUTPUT_DIR)
 $(BASE_OUTPUT_DIR)/%.o: $(BASE_OUTPUT_DIR)/%.s
 	$(AS) $(ASFLAGS) $(INCPATH) $< -o $@
 
-# Convert downland.rom to object file
+# Convert downland.rom to object file. run from its folder, so the symbols are binary_downland_rom_*
 $(DOWNLAND_O): $(ROM_INPUT)
-	$(OBJC) -I binary -O elf32-sh -B sh $< $@
+	cd $(ROM_FOLDER) && $(OBJC) -I binary -O elf32-sh -B sh downland.rom $(CURDIR)/$@
 
 clean:
 	make clean -f $(BUILD_DIR)/Makefile_MD

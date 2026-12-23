@@ -155,18 +155,18 @@ int main(void)
 {
 	int result = 0;
 
-	int romSize = binary_gamedata_downland_rom_end - binary_gamedata_downland_rom_start;
+	int romSize = binary_downland_rom_end - binary_downland_rom_start;
 
 	if (romSize != DOWNLAND_ROM_SIZE)
 	{
 		result = -3;
 	}
-	else if (!checksumCheckBigEndian(binary_gamedata_downland_rom_start, 
+	else if (!checksumCheckBigEndian(binary_downland_rom_start, 
 								  romSize))
 	{
 		result = -1;
 	}
-	else if (!ResourceLoaderBuffer_Init(binary_gamedata_downland_rom_start, 
+	else if (!ResourceLoaderBuffer_Init(binary_downland_rom_start, 
 								   romSize, 
 								   &resources))
 	{

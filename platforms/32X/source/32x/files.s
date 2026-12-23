@@ -1,28 +1,28 @@
         .text
 
         .align  4
-file1:      .incbin "sounds/jump_s8_16000.raw"
+file1:      .incbin "generated/sounds/jump.raw"
 fileEnd1:
         .align  4
-file2:      .incbin "sounds/land_s8_16000.raw"
+file2:      .incbin "generated/sounds/land.raw"
 fileEnd2:
         .align  4
-file3:      .incbin "sounds/transition_s8_16000.raw"
+file3:      .incbin "generated/sounds/transition.raw"
 fileEnd3:
         .align  4
-file4:      .incbin "sounds/splat_s8_16000.raw"
+file4:      .incbin "generated/sounds/splat.raw"
 fileEnd4:
         .align  4
-file5:      .incbin "sounds/pickup_s8_16000.raw"
+file5:      .incbin "generated/sounds/pickup.raw"
 fileEnd5:
         .align  4
-file6:      .incbin "sounds/run_s8_16000.raw"
+file6:      .incbin "generated/sounds/run.raw"
 fileEnd6:
         .align  4
-file7:      .incbin "sounds/climb_up_s8_16000.raw"
+file7:      .incbin "generated/sounds/climb_up.raw"
 fileEnd7:
         .align  4
-file8:      .incbin "sounds/climb_down_s8_16000.raw"
+file8:      .incbin "generated/sounds/climb_down.raw"
 fileEnd8:
 
 

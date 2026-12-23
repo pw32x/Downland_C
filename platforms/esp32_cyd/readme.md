@@ -9,14 +9,7 @@ This is the Cheap Yellow Display port of Downland_C.
 
 This version's performance is not great. This was pretty much an experiment. It's running at about less than half the frame rate because I'm blitting the whole screen to the device. It would need a 32X-style dirty rectangle drawing scheme.
 
-The game sources come from \game, with no copy of them in this folder. The Arduino build
-only compiles sources in the sketch folder and at the top level of a library, so \game comes
-in as a library, and the room_*.c files pull in the sources under \game\rooms, one stub each.
-Nothing is written to \game: the objects and binaries all go to out\.
 
-The sketch itself is esp32_cyd.cpp, not the .ino. The Arduino build rewrites a .ino to add
-its generated prototypes, and it puts them inside the sketch's extern "C" block, which gives
-setup() and loop() C linkage and fails to compile. A .cpp is compiled as it stands.
 
 
 ## BUILDING THE GAME

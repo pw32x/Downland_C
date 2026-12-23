@@ -54,6 +54,11 @@ FLAGS
     the same sound in both channels
     default: mono
 
+-loop
+    run, climb_up and climb_down's .wav files get a loop over the whole sound (a smpl chunk), for
+    players that loop from it. .wav only
+    default: no loop
+
 -volume <sound_name> <gain>
     multiplies a sound's volume. sound_name can be "jump", "land", etc, or "all". multiple instances
     of -volume is supported (ie -volume all 1.2 -volume jump 1.5 to bump up all and the jump

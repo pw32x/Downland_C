@@ -34,6 +34,9 @@ extern "C"
 #define MAXIMUM_SAMPLE_RATE 192000
 
 #define WAV_HEADER_SIZE 44
+#define WAV_SAMPLER_CHUNK_SIZE 60 // 36 bytes, then one 24 byte loop
+#define MIDDLE_C 60
+#define NANOSECONDS_PER_SECOND 1000000000
 #define AIFF_COMMON_CHUNK_SIZE 18
 #define AIFF_EXPONENT_BIAS 16383
 
@@ -117,6 +120,7 @@ struct SoundSettings
     int sampleRate = 44100;
     int bitsPerSample = 8; // 8 bit is unsigned in a .wav, signed otherwise
     int channelCount = 1;
+    bool writeLoops = false; // .wav only
     double volumes[SOUND_NUM_SOUNDS] = { 1, 1, 1, 1, 1, 1, 1, 1 };
     std::string fileNames[SOUND_NUM_SOUNDS]; // without the extension
 };
@@ -291,14 +295,37 @@ static void writeData(std::ofstream& file, const std::vector<dl_u8>& data)
     }
 }
 
-static void saveWav(const std::string& path, const SoundSettings& settings, const std::vector<dl_u8>& data)
+// a sampler chunk with one loop over the whole sound, for players that loop from it
+static void writeWavLoop(std::ofstream& file, const SoundSettings& settings, dl_u32 frameCount)
+{
+    file.write("smpl", 4);
+    writeLittleEndian(file, WAV_SAMPLER_CHUNK_SIZE, 4);
+    writeLittleEndian(file, 0, 4); // manufacturer
+    writeLittleEndian(file, 0, 4); // product
+    writeLittleEndian(file, NANOSECONDS_PER_SECOND / settings.sampleRate, 4); // sample period
+    writeLittleEndian(file, MIDDLE_C, 4); // plays at its own pitch on this note
+    writeLittleEndian(file, 0, 4); // pitch fraction
+    writeLittleEndian(file, 0, 4); // smpte format
+    writeLittleEndian(file, 0, 4); // smpte offset
+    writeLittleEndian(file, 1, 4); // loop count
+    writeLittleEndian(file, 0, 4); // sampler data size
+    writeLittleEndian(file, 0, 4); // loop id
+    writeLittleEndian(file, 0, 4); // forward
+    writeLittleEndian(file, 0, 4); // first frame
+    writeLittleEndian(file, frameCount - 1, 4); // last frame
+    writeLittleEndian(file, 0, 4); // fraction
+    writeLittleEndian(file, 0, 4); // play count. 0 is forever
+}
+
+static void saveWav(const std::string& path, const SoundSettings& settings, const std::vector<dl_u8>& data, bool looping)
 {
     std::ofstream file(path, std::ios::binary);
     dl_u32 dataSize = static_cast<dl_u32>(data.size());
     dl_u32 bytesPerFrame = settings.channelCount * settings.bitsPerSample / 8;
+    dl_u32 loopChunkSize = looping ? 8 + WAV_SAMPLER_CHUNK_SIZE : 0;
 
     file.write("RIFF", 4);
-    writeLittleEndian(file, WAV_HEADER_SIZE - 8 + dataSize + (dataSize & 1), 4);
+    writeLittleEndian(file, WAV_HEADER_SIZE - 8 + loopChunkSize + dataSize + (dataSize & 1), 4);
     file.write("WAVE", 4);
     file.write("fmt ", 4);
     writeLittleEndian(file, 16, 4); // format chunk size
@@ -308,6 +335,12 @@ static void saveWav(const std::string& path, const SoundSettings& settings, cons
     writeLittleEndian(file, settings.sampleRate * bytesPerFrame, 4); // bytes per second
     writeLittleEndian(file, bytesPerFrame, 2);
     writeLittleEndian(file, settings.bitsPerSample, 2);
+
+    if (looping)
+    {
+        writeWavLoop(file, settings, dataSize / bytesPerFrame);
+    }
+
     file.write("data", 4);
     writeLittleEndian(file, dataSize, 4);
     writeData(file, data);
@@ -365,7 +398,7 @@ static void saveSound(int soundIndex, const SoundSettings& settings, const std::
     {
         case FileType_Wav:
         {
-            saveWav(path + ".wav", settings, data);
+            saveWav(path + ".wav", settings, data, settings.writeLoops && soundCuts[soundIndex].loopFields != 0);
             break;
         }
         case FileType_Aiff:
@@ -529,6 +562,7 @@ static void printHelp()
     std::cout << "  -rate <hz>               44100 by default\n";
     std::cout << "  -bits <8|16>             8 by default. 8 bit is unsigned in a .wav, signed otherwise\n";
     std::cout << "  -stereo                  the same sound in both channels. mono by default\n";
+    std::cout << "  -loop                    the looping sounds' .wav files loop over the whole sound (a smpl chunk)\n";
     std::cout << "  -volume <sound> <gain>   1 is as loud as the old recordings. past the top clips\n";
     std::cout << "  -name <sound> <name>     the file name, without the extension. the sound's name by default\n";
     std::cout << "sounds: all (for -volume)";
@@ -587,6 +621,10 @@ static int generateSounds(int argumentCount, char* arguments[])
         else if (argument == "-stereo")
         {
             settings.channelCount = 2;
+        }
+        else if (argument == "-loop")
+        {
+            settings.writeLoops = true;
         }
         else if (argument == "-volume" && valuesLeft >= 2)
         {

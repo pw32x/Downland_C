@@ -164,6 +164,67 @@ static std::vector<double> renderSamples(const std::vector<CocoMachine::SoundCha
     return samples;
 }
 
+// a jump pulse lasts until the drops are drawn, so its length depends on what the ball and drops
+// are doing, which changes from jump to jump. every pulse gets the most usual length, or one busy
+// frame would thunk in every jump
+static std::vector<CocoMachine::SoundChange> evenPulseLengths(const std::vector<CocoMachine::SoundChange>& soundChanges,
+                                                              uint64_t startCycle,
+                                                              uint64_t endCycle)
+{
+    std::vector<CocoMachine::SoundChange> pulseChanges;
+
+    for (const CocoMachine::SoundChange& change : soundChanges)
+    {
+        if (change.cycle >= startCycle && change.cycle <= endCycle)
+        {
+            pulseChanges.push_back(change);
+        }
+    }
+
+    std::vector<uint64_t> pulseLengths;
+    uint64_t pulseStart = 0;
+    dl_u8 previousLevel = 0;
+
+    for (const CocoMachine::SoundChange& change : pulseChanges)
+    {
+        if (previousLevel == 0 && change.level != 0)
+        {
+            pulseStart = change.cycle;
+        }
+        else if (previousLevel != 0 && change.level == 0)
+        {
+            pulseLengths.push_back(change.cycle - pulseStart);
+        }
+
+        previousLevel = change.level;
+    }
+
+    if (pulseLengths.empty())
+    {
+        return pulseChanges;
+    }
+
+    std::sort(pulseLengths.begin(), pulseLengths.end());
+    uint64_t usualLength = pulseLengths[pulseLengths.size() / 2];
+    previousLevel = 0;
+
+    for (CocoMachine::SoundChange& change : pulseChanges)
+    {
+        if (previousLevel == 0 && change.level != 0)
+        {
+            pulseStart = change.cycle;
+        }
+        else if (previousLevel != 0 && change.level == 0)
+        {
+            change.cycle = pulseStart + usualLength;
+        }
+
+        previousLevel = change.level;
+    }
+
+    return pulseChanges;
+}
+
 // every channel gets the same sample. a volume that goes past the top clips
 static std::vector<dl_u8> encodeSamples(const std::vector<double>& samples, const SoundSettings& settings, double volume)
 {
@@ -391,7 +452,16 @@ static void saveSounds(const std::vector<dl_u8>& downlandRom, const SoundSetting
             soundEnd = soundStart + static_cast<uint64_t>(soundCut.loopFields) * COCO_CYCLES_PER_FIELD;
         }
 
-        saveSound(loop, settings, renderSamples(machine.soundChanges, soundStart, soundEnd, settings.sampleRate));
+        if (loop == SOUND_JUMP)
+        {
+            std::vector<CocoMachine::SoundChange> jumpChanges = evenPulseLengths(machine.soundChanges, soundStart, soundEnd);
+            soundEnd = jumpChanges.back().cycle;
+            saveSound(loop, settings, renderSamples(jumpChanges, soundStart, soundEnd, settings.sampleRate));
+        }
+        else
+        {
+            saveSound(loop, settings, renderSamples(machine.soundChanges, soundStart, soundEnd, settings.sampleRate));
+        }
     }
 }
 

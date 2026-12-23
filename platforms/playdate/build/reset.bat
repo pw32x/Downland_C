@@ -1,10 +1,8 @@
 @echo off
 setlocal
-rem Removes the build output (out\) and the generated assets (generated\).
-rem Run generate.bat and build.bat to make them again.
-
-rem clean.bat too, since the .pdx is only made when the game gets linked again
-call "%~dp0clean.bat" || exit /b 1
+rem Removes every build folder (build_arm\, build_vs\, out\) and the generated assets (generated\).
+rem Run build_gen.bat to make them again.
+call "%~dp0..\delete_all_build_folders.bat" || exit /b 1
 
 pushd "%~dp0.."
 if exist generated rmdir /s /q generated

@@ -1,9 +1,11 @@
 @echo off
 setlocal
-rem Removes the build output (clean.bat) and the generated assets (generated\).
-rem Run generate.bat and build.bat to make them again.
-call "%~dp0clean.bat" || exit /b 1
+rem Removes the build output (Debug\, Release\, x64\ and the win32_classic\ intermediate folder)
+rem and the generated assets (generated\). Run build_gen.bat to make them again.
 
 pushd "%~dp0.."
-if exist generated rmdir /s /q generated
+for %%F in (Debug Release x64 win32_classic generated) do if exist %%F rmdir /s /q %%F
+set "RESULT=0"
+for %%F in (Debug Release x64 win32_classic generated) do if exist %%F set "RESULT=1"
 popd
+exit /b %RESULT%

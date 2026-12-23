@@ -433,6 +433,7 @@ platforms/playdate/Source/pdex.elf
 /platforms/win32_classic/generated
 /platforms/win32_new/generated
 /platforms/genesis/generated
+/platforms/cdi/generated
 # the Playdate Simulator's crash reports, written wherever it's started from
 .sentry-native/
 /platforms/playdate/build_arm
@@ -485,6 +486,7 @@ platforms/esp32_cyd/esp32_cyd.vcxproj
 platforms/esp32_cyd/esp32_cyd.vcxproj.filters
 *.a
 !platforms/cdi/src/*.a
+!platforms/cdi/src/draw_erase/*.a
 *.o
 
 /platforms/macos/out

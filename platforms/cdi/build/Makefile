@@ -1,6 +1,8 @@
 NAME    = Downland
 OUTPUT  = out
 GAMEDATA = gamedata
+GENERATED = generated
+ROM_FILE = ../../downland.rom
 SRC      = src
 DRAW_ERASE = $(SRC)/draw_erase
 CDI_HW = $(SRC)/cdi_hw
@@ -23,10 +25,19 @@ MASTERTOOLS = $(CDISDK)/TOOLS/Master
 
 # compiler flags and settings
 CC       = $(OS9C)/xcc.exe
-CCFLAGS  = -tp=68K,sc -v=$(CDEF) -v=$(SRC) -v=$(GAME) -v=$(ROOMS) -r -cq -dDISABLE_INTERNAL_DRAWING
+CCFLAGS  = -tp=68K,sc -v=$(CDEF) -v=$(SRC) -v=$(GENERATED) -v=$(GAME) -v=$(ROOMS) -r -cq -dDISABLE_INTERNAL_DRAWING
 ASFLAGS  = -O=0 -S -R=$(OUTPUT) -T=$(OUTPUT) -TO=osk -TP=68kI
 LD       = $(OS9C)/l68
 FIXMOD   = $(OS9C)/fixmod
+
+ifeq ($(filter clean,$(MAKECMDGOALS)),)
+ifeq ($(wildcard $(GENERATED)/SFX.BIN),)
+$(error $(GENERATED)/SFX.BIN is missing: run build\generate.bat first)
+endif
+ifeq ($(wildcard $(ROM_FILE)),)
+$(error downland.rom is missing from the root folder)
+endif
+endif
 
 # helpers for turning LDPARAM into a one-token-per-line linker response file
 empty :=
@@ -69,8 +80,11 @@ LDPARAM = -a -n=cdi_$(NAME) -o=$(OUTPUT)/$(NAME) \
           -l=$(XCLIB)/os_csl.l
 
 # build targets
+# vcdmastr only sees this folder (dosbox's c:), so the sounds and the rom get copied into out
 cd: link
 	mkdir -p $(DISK)
+	cp $(GENERATED)/SFX.BIN $(OUTPUT)/SFX.BIN
+	cp $(ROM_FILE) $(OUTPUT)/DOWNLAND.ROM
 	$(DOSBOX) -c "mount c ." -c "mount d $(MASTERTOOLS)" -c "c:" \
 	          -c "config -set cycles max" \
 	          -c "PATH %PATH%;D:" -c "vcdmastr.exe build\master.cd > $(OUTPUT)\master.log" \
@@ -87,14 +101,17 @@ link: $(OBJS)
 
 
 # compile log.c which needs -bc to call printf() directly
-$(OUTPUT)/log.r: $(SRC)/log.c
+$(OUTPUT)/log.r: $(SRC)/log.c | $(OUTPUT)
 	$(CC) -eas=$(OUTPUT) $(CCFLAGS) -bc -v=$(ANSIDEFS) -O=2 $<
 
+# the clip table changes with the sounds
+$(OUTPUT)/audio.r: $(GENERATED)/sfx_clips.h
+
 # regular .c files
-$(OUTPUT)/%.r: $(SRC)/%.c
+$(OUTPUT)/%.r: $(SRC)/%.c | $(OUTPUT)
 	$(CC) -eas=$(OUTPUT) $(CCFLAGS) -O=2 $<
 
-$(ASM_OBJS): $(OUTPUT)/%.r: $(SRC)/%.a
+$(ASM_OBJS): $(OUTPUT)/%.r: $(SRC)/%.a | $(OUTPUT)
 	$(CC) -eas=$(OUTPUT) $(CCFLAGS) -O=2 $<
 
 $(DRAW_ERASE_OBJS): $(OUTPUT)/draw_erase/%.r: $(DRAW_ERASE)/%.c | $(OUTPUT)/draw_erase
@@ -113,6 +130,9 @@ $(OUTPUT)/game/rooms/%.r: $(ROOMS)/%.c | $(OUTPUT)/game/rooms
 	$(CC) -eas=$(OUTPUT)/game/rooms $(CCFLAGS) -O=2 $<
 
 # setup output directories
+$(OUTPUT):
+	mkdir -p $@
+
 $(OUTPUT)/draw_erase:
 	mkdir -p $@
 

@@ -1,0 +1,243 @@
+* psect starts the program section (module) named erasesprite that holds this file's code.
+	psect erasesprite,0,0,0,0,0
+
+* These functions restore the current draw buffer with the contents of the 
+* clean background. 
+* Calling setup:
+*	D0 = destination
+*	D1 = source.
+*   In C, calling example:
+*		eraseRestoreRow16x16Asm(/* dl_u8* dest, const dl_u8* src */);
+*		eraseRestoreRow16x16Asm(frameBufferRunner, cleanBackgroundRunner);
+*
+* Each routine performs long-word copies when both pointers are even, byte copies otherwise.
+
+************************************************************
+************************************************************
+* Handle 16x16 erases
+eraseRestoreRow16x16Asm:
+	movem.l	a0-a1/d2,-(sp)
+	move.l	d0,a0
+	move.l	d1,a1
+	move.l	d0,d2
+	or.l	d1,d2
+	btst	#0,d2
+	bne	eraseRestoreRow16x16Asm_slow
+
+	moveq	#15,d2
+eraseRestoreRow16x16Asm_fastloop:
+	move.l	(a1)+,(a0)+
+	move.l	(a1)+,(a0)+
+	move.l	(a1)+,(a0)+
+	move.l	(a1)+,(a0)+
+	adda.l	#240,a1
+	adda.l	#368,a0
+	dbra	d2,eraseRestoreRow16x16Asm_fastloop
+	movem.l	(sp)+,a0-a1/d2
+	rts
+
+eraseRestoreRow16x16Asm_slow:
+	moveq	#15,d2
+eraseRestoreRow16x16Asm_slowrowloop:
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	adda.l	#240,a1
+	adda.l	#368,a0
+	dbra	d2,eraseRestoreRow16x16Asm_slowrowloop
+	movem.l	(sp)+,a0-a1/d2
+	rts
+
+************************************************************
+************************************************************
+* handle 16 x 8 erases
+eraseRestoreRow16x8Asm:
+	movem.l	a0-a1/d2,-(sp)
+	move.l	d0,a0
+	move.l	d1,a1
+	move.l	d0,d2
+	or.l	d1,d2
+	btst	#0,d2
+	bne	eraseRestoreRow16x8Asm_slow
+
+	moveq	#7,d2
+eraseRestoreRow16x8Asm_fastloop:
+	move.l	(a1)+,(a0)+
+	move.l	(a1)+,(a0)+
+	move.l	(a1)+,(a0)+
+	move.l	(a1)+,(a0)+
+	adda.l	#240,a1
+	adda.l	#368,a0
+	dbra	d2,eraseRestoreRow16x8Asm_fastloop
+	movem.l	(sp)+,a0-a1/d2
+	rts
+
+eraseRestoreRow16x8Asm_slow:
+	moveq	#7,d2
+eraseRestoreRow16x8Asm_slowrowloop:
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	adda.l	#240,a1
+	adda.l	#368,a0
+	dbra	d2,eraseRestoreRow16x8Asm_slowrowloop
+	movem.l	(sp)+,a0-a1/d2
+	rts
+
+************************************************************
+************************************************************
+* handle 16x6 erases
+eraseRestoreRow16x6Asm:
+	movem.l	a0-a1/d2,-(sp)
+	move.l	d0,a0
+	move.l	d1,a1
+	move.l	d0,d2
+	or.l	d1,d2
+	btst	#0,d2
+	bne	eraseRestoreRow16x6Asm_slow
+
+	moveq	#5,d2
+eraseRestoreRow16x6Asm_fastloop:
+	move.l	(a1)+,(a0)+
+	move.l	(a1)+,(a0)+
+	move.l	(a1)+,(a0)+
+	move.l	(a1)+,(a0)+
+	adda.l	#240,a1
+	adda.l	#368,a0
+	dbra	d2,eraseRestoreRow16x6Asm_fastloop
+	movem.l	(sp)+,a0-a1/d2
+	rts
+
+eraseRestoreRow16x6Asm_slow:
+	moveq	#5,d2
+eraseRestoreRow16x6Asm_slowrowloop:
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	adda.l	#240,a1
+	adda.l	#368,a0
+	dbra	d2,eraseRestoreRow16x6Asm_slowrowloop
+	movem.l	(sp)+,a0-a1/d2
+	rts
+
+************************************************************
+************************************************************
+* handle 16 x 10 erases
+eraseRestoreRow16x10Asm:
+	movem.l	a0-a1/d2,-(sp)
+	move.l	d0,a0
+	move.l	d1,a1
+	move.l	d0,d2
+	or.l	d1,d2
+	btst	#0,d2
+	bne	eraseRestoreRow16x10Asm_slow
+
+	moveq	#9,d2
+eraseRestoreRow16x10Asm_fastloop:
+	move.l	(a1)+,(a0)+
+	move.l	(a1)+,(a0)+
+	move.l	(a1)+,(a0)+
+	move.l	(a1)+,(a0)+
+	adda.l	#240,a1
+	adda.l	#368,a0
+	dbra	d2,eraseRestoreRow16x10Asm_fastloop
+	movem.l	(sp)+,a0-a1/d2
+	rts
+
+eraseRestoreRow16x10Asm_slow:
+	moveq	#9,d2
+eraseRestoreRow16x10Asm_slowrowloop:
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	adda.l	#240,a1
+	adda.l	#368,a0
+	dbra	d2,eraseRestoreRow16x10Asm_slowrowloop
+	movem.l	(sp)+,a0-a1/d2
+	rts
+
+************************************************************
+************************************************************
+* handle 4 x 6 erases for drops
+eraseRestoreRow4x6Asm:
+	movem.l	a0-a1/d2,-(sp)
+	move.l	d0,a0
+	move.l	d1,a1
+	move.l	d0,d2
+	or.l	d1,d2
+	btst	#0,d2
+	bne	eraseRestoreRow4x6Asm_slow
+
+	moveq	#5,d2
+eraseRestoreRow4x6Asm_fastloop:
+	move.l	(a1)+,(a0)+
+	adda.l	#252,a1
+	adda.l	#380,a0
+	dbra	d2,eraseRestoreRow4x6Asm_fastloop
+	movem.l	(sp)+,a0-a1/d2
+	rts
+
+eraseRestoreRow4x6Asm_slow:
+	moveq	#5,d2
+eraseRestoreRow4x6Asm_slowrowloop:
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	adda.l	#252,a1
+	adda.l	#380,a0
+	dbra	d2,eraseRestoreRow4x6Asm_slowrowloop
+	movem.l	(sp)+,a0-a1/d2
+	rts

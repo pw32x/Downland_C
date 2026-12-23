@@ -43,11 +43,12 @@ setx SRL_SDK_ROOT "/cygdrive/c/development/SaturnDev/SaturnRingLib_git/saturnrin
 setx SRL_SDK_ROOT_WIN32 "C:\development\SaturnDev\SaturnRingLib_git\saturnringlib"
 setx SATURN_EMULATOR_PATH "C:\development\SaturnDev\SaturnRingLib\emulators\mednafen\mednafen.exe"
 
-rem CD-i: the CD-i SDK folder, and the CD-i Emulator (kept in quotes, run.bat uses it as is)
+rem CD-i: the CD-i SDK folder, the DOSBox folder (for mastering the disc), and the CD-i Emulator (kept in quotes, run.bat uses it as is)
 setx CDI_SDK_PATH "C:\development\CDI\cdi-sdk-master"
+setx CDI_DOSBOX_PATH "C:\development\CDI\DOSBox-0.74-3"
 setx CDIEMU_PATH "\"C:\development\CDI\cdiemu-0.5.3-beta10\wcdiemu-v053b10.exe\""
 
-rem CD-i: the psxavenc executable, used by tools\sfx\build_sfx.bat to rebuild the sound effects
+rem CD-i: the psxavenc executable, used by build\generate.bat to pack the sound effects
 setx PSXAVENC_PATH "C:\development\tools\psxavenc-windows\bin\psxavenc.exe"
 
 rem Playdate: the Playdate SDK folder

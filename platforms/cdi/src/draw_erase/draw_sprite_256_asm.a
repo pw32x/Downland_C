@@ -1,0 +1,268 @@
+	psect drawsprite256,0,0,0,0,0
+
+* These functions draw into a 256 pixel wide buffer.
+* Calling setup:
+*	D0 = destination
+*	D1 = source
+*   In C, calling example:
+*		drawRow16x16MaskedFastAsm256(buffer, spriteDataRunner);
+*
+* Masked routines skip source bytes that are 0 (transparent).
+* The text routine copies every byte. It performs long-word copies when both pointers are even, byte copies otherwise.
+
+************************************************************
+************************************************************
+* Draw a 16x16 masked sprite
+drawRow16x16MaskedFastAsm256:
+	movem.l	a0-a1/d2,-(sp)
+	move.l	d0,a0
+	move.l	d1,a1
+	moveq	#15,d2
+drawRow16x16MaskedFastAsm256_rowloop:
+	move.b	(a1)+,d1
+	bne	drawRow16x16MaskedFastAsm256_store0
+	move.b	(a0),d1
+drawRow16x16MaskedFastAsm256_store0:
+	move.b	d1,(a0)+
+
+	move.b	(a1)+,d1
+	bne	drawRow16x16MaskedFastAsm256_store1
+	move.b	(a0),d1
+drawRow16x16MaskedFastAsm256_store1:
+	move.b	d1,(a0)+
+
+	move.b	(a1)+,d1
+	bne	drawRow16x16MaskedFastAsm256_store2
+	move.b	(a0),d1
+drawRow16x16MaskedFastAsm256_store2:
+	move.b	d1,(a0)+
+
+	move.b	(a1)+,d1
+	bne	drawRow16x16MaskedFastAsm256_store3
+	move.b	(a0),d1
+drawRow16x16MaskedFastAsm256_store3:
+	move.b	d1,(a0)+
+
+	move.b	(a1)+,d1
+	bne	drawRow16x16MaskedFastAsm256_store4
+	move.b	(a0),d1
+drawRow16x16MaskedFastAsm256_store4:
+	move.b	d1,(a0)+
+
+	move.b	(a1)+,d1
+	bne	drawRow16x16MaskedFastAsm256_store5
+	move.b	(a0),d1
+drawRow16x16MaskedFastAsm256_store5:
+	move.b	d1,(a0)+
+
+	move.b	(a1)+,d1
+	bne	drawRow16x16MaskedFastAsm256_store6
+	move.b	(a0),d1
+drawRow16x16MaskedFastAsm256_store6:
+	move.b	d1,(a0)+
+
+	move.b	(a1)+,d1
+	bne	drawRow16x16MaskedFastAsm256_store7
+	move.b	(a0),d1
+drawRow16x16MaskedFastAsm256_store7:
+	move.b	d1,(a0)+
+
+	move.b	(a1)+,d1
+	bne	drawRow16x16MaskedFastAsm256_store8
+	move.b	(a0),d1
+drawRow16x16MaskedFastAsm256_store8:
+	move.b	d1,(a0)+
+
+	move.b	(a1)+,d1
+	bne	drawRow16x16MaskedFastAsm256_store9
+	move.b	(a0),d1
+drawRow16x16MaskedFastAsm256_store9:
+	move.b	d1,(a0)+
+
+	move.b	(a1)+,d1
+	bne	drawRow16x16MaskedFastAsm256_store10
+	move.b	(a0),d1
+drawRow16x16MaskedFastAsm256_store10:
+	move.b	d1,(a0)+
+
+	move.b	(a1)+,d1
+	bne	drawRow16x16MaskedFastAsm256_store11
+	move.b	(a0),d1
+drawRow16x16MaskedFastAsm256_store11:
+	move.b	d1,(a0)+
+
+	move.b	(a1)+,d1
+	bne	drawRow16x16MaskedFastAsm256_store12
+	move.b	(a0),d1
+drawRow16x16MaskedFastAsm256_store12:
+	move.b	d1,(a0)+
+
+	move.b	(a1)+,d1
+	bne	drawRow16x16MaskedFastAsm256_store13
+	move.b	(a0),d1
+drawRow16x16MaskedFastAsm256_store13:
+	move.b	d1,(a0)+
+
+	move.b	(a1)+,d1
+	bne	drawRow16x16MaskedFastAsm256_store14
+	move.b	(a0),d1
+drawRow16x16MaskedFastAsm256_store14:
+	move.b	d1,(a0)+
+
+	move.b	(a1)+,d1
+	bne	drawRow16x16MaskedFastAsm256_store15
+	move.b	(a0),d1
+drawRow16x16MaskedFastAsm256_store15:
+	move.b	d1,(a0)+
+
+	adda.l	#240,a0
+	dbra	d2,drawRow16x16MaskedFastAsm256_rowloop
+	movem.l	(sp)+,a0-a1/d2
+	rts
+
+************************************************************
+************************************************************
+* Draw a 16x10 masked sprite
+drawRow16x10MaskedFastAsm256:
+	movem.l	a0-a1/d2,-(sp)
+	move.l	d0,a0
+	move.l	d1,a1
+	moveq	#9,d2
+drawRow16x10MaskedFastAsm256_rowloop:
+	move.b	(a1)+,d1
+	bne	drawRow16x10MaskedFastAsm256_store0
+	move.b	(a0),d1
+drawRow16x10MaskedFastAsm256_store0:
+	move.b	d1,(a0)+
+
+	move.b	(a1)+,d1
+	bne	drawRow16x10MaskedFastAsm256_store1
+	move.b	(a0),d1
+drawRow16x10MaskedFastAsm256_store1:
+	move.b	d1,(a0)+
+
+	move.b	(a1)+,d1
+	bne	drawRow16x10MaskedFastAsm256_store2
+	move.b	(a0),d1
+drawRow16x10MaskedFastAsm256_store2:
+	move.b	d1,(a0)+
+
+	move.b	(a1)+,d1
+	bne	drawRow16x10MaskedFastAsm256_store3
+	move.b	(a0),d1
+drawRow16x10MaskedFastAsm256_store3:
+	move.b	d1,(a0)+
+
+	move.b	(a1)+,d1
+	bne	drawRow16x10MaskedFastAsm256_store4
+	move.b	(a0),d1
+drawRow16x10MaskedFastAsm256_store4:
+	move.b	d1,(a0)+
+
+	move.b	(a1)+,d1
+	bne	drawRow16x10MaskedFastAsm256_store5
+	move.b	(a0),d1
+drawRow16x10MaskedFastAsm256_store5:
+	move.b	d1,(a0)+
+
+	move.b	(a1)+,d1
+	bne	drawRow16x10MaskedFastAsm256_store6
+	move.b	(a0),d1
+drawRow16x10MaskedFastAsm256_store6:
+	move.b	d1,(a0)+
+
+	move.b	(a1)+,d1
+	bne	drawRow16x10MaskedFastAsm256_store7
+	move.b	(a0),d1
+drawRow16x10MaskedFastAsm256_store7:
+	move.b	d1,(a0)+
+
+	move.b	(a1)+,d1
+	bne	drawRow16x10MaskedFastAsm256_store8
+	move.b	(a0),d1
+drawRow16x10MaskedFastAsm256_store8:
+	move.b	d1,(a0)+
+
+	move.b	(a1)+,d1
+	bne	drawRow16x10MaskedFastAsm256_store9
+	move.b	(a0),d1
+drawRow16x10MaskedFastAsm256_store9:
+	move.b	d1,(a0)+
+
+	move.b	(a1)+,d1
+	bne	drawRow16x10MaskedFastAsm256_store10
+	move.b	(a0),d1
+drawRow16x10MaskedFastAsm256_store10:
+	move.b	d1,(a0)+
+
+	move.b	(a1)+,d1
+	bne	drawRow16x10MaskedFastAsm256_store11
+	move.b	(a0),d1
+drawRow16x10MaskedFastAsm256_store11:
+	move.b	d1,(a0)+
+
+	move.b	(a1)+,d1
+	bne	drawRow16x10MaskedFastAsm256_store12
+	move.b	(a0),d1
+drawRow16x10MaskedFastAsm256_store12:
+	move.b	d1,(a0)+
+
+	move.b	(a1)+,d1
+	bne	drawRow16x10MaskedFastAsm256_store13
+	move.b	(a0),d1
+drawRow16x10MaskedFastAsm256_store13:
+	move.b	d1,(a0)+
+
+	move.b	(a1)+,d1
+	bne	drawRow16x10MaskedFastAsm256_store14
+	move.b	(a0),d1
+drawRow16x10MaskedFastAsm256_store14:
+	move.b	d1,(a0)+
+
+	move.b	(a1)+,d1
+	bne	drawRow16x10MaskedFastAsm256_store15
+	move.b	(a0),d1
+drawRow16x10MaskedFastAsm256_store15:
+	move.b	d1,(a0)+
+
+	adda.l	#240,a0
+	dbra	d2,drawRow16x10MaskedFastAsm256_rowloop
+	movem.l	(sp)+,a0-a1/d2
+	rts
+
+************************************************************
+************************************************************
+* Draw an 8x7 text character
+drawText8x7UnconditionalAsm256:
+	movem.l	a0-a1/d2,-(sp)
+	move.l	d0,a0
+	move.l	d1,a1
+	move.l	d0,d2
+	or.l	d1,d2
+	btst	#0,d2
+	bne	drawText8x7UnconditionalAsm256_slow
+
+	moveq	#6,d2
+drawText8x7UnconditionalAsm256_fastloop:
+	move.l	(a1)+,(a0)+
+	move.l	(a1)+,(a0)+
+	adda.l	#248,a0
+	dbra	d2,drawText8x7UnconditionalAsm256_fastloop
+	movem.l	(sp)+,a0-a1/d2
+	rts
+
+drawText8x7UnconditionalAsm256_slow:
+	moveq	#6,d2
+drawText8x7UnconditionalAsm256_slowrowloop:
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	move.b	(a1)+,(a0)+
+	adda.l	#248,a0
+	dbra	d2,drawText8x7UnconditionalAsm256_slowrowloop
+	movem.l	(sp)+,a0-a1/d2
+	rts

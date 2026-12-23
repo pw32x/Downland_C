@@ -14,10 +14,10 @@ define
 
 	application file	Downland     from "OUT/DOWNLAND"
 
-	yellow		file	DownlandRom from "GAMEDATA/DOWNLAND.ROM"
+	yellow		file	DownlandRom from "OUT/DOWNLAND.ROM"
                                              
 	green       file    GameRtf     from record data in channel 0 from
-										 "GAMEDATA/SFX.BIN"                                             
+										 "OUT/SFX.BIN"                                             
 
 {
 	"COPYRGHT.TXT"	owner 0.0 protection 0x111	from	Copyright

@@ -1055,6 +1055,12 @@ int exportPort(int argumentCount, char* arguments[])
     {
         // the terrain tiles are built at startup, so no tile set here
         saveSpriteSheets(resources);
+
+        if (writes8bppSprites())
+        {
+            // the CD-i draws the text of its collision background with the 1bpp font
+            saveCharacterFont1bpp(resources.characterFont);
+        }
     }
     else if (g_exportTarget == ExportTarget_Nes)
     {

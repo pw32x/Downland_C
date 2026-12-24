@@ -96,7 +96,7 @@ typedef struct
     ShapeDrawData shapeDrawData_10_VeryLongRope;	                    // 0xd709
     ShapeDrawData shapeDrawData_11_SuperLongRope;	                    // 0xd715
     ShapeDrawData shapeDrawData_12_ExcessivelyLongRope;	                // 0xd721
-    ShapeDrawData shapeDrawData_13_RediculouslyLongRope;	            // 0xd72d
+    ShapeDrawData shapeDrawData_13_RidiculouslyLongRope;	            // 0xd72d
     ShapeDrawData shapeDrawData_PreRope_Maybe;	                        // 0xd74c
     ShapeDrawData shapeDrawData_PostRope_Maybe;	                        // 0xd750  
 

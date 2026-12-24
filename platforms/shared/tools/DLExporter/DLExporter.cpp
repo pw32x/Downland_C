@@ -494,7 +494,7 @@ void saveBackgroundShapes(std::ostringstream& oss, const Resources& resources)
     saveBackgroundShape(oss, resources.shapeDrawData_10_VeryLongRope, "res_shapeDrawData_10_VeryLongRope");
     saveBackgroundShape(oss, resources.shapeDrawData_11_SuperLongRope, "res_shapeDrawData_11_SuperLongRope");
     saveBackgroundShape(oss, resources.shapeDrawData_12_ExcessivelyLongRope, "res_shapeDrawData_12_ExcessivelyLongRope");
-    saveBackgroundShape(oss, resources.shapeDrawData_13_RediculouslyLongRope, "res_shapeDrawData_13_RediculouslyLongRope");
+    saveBackgroundShape(oss, resources.shapeDrawData_13_RidiculouslyLongRope, "res_shapeDrawData_13_RidiculouslyLongRope");
     saveBackgroundShape(oss, resources.shapeDrawData_PreRope_Maybe, "res_shapeDrawData_PreRope_Maybe");
     saveBackgroundShape(oss, resources.shapeDrawData_PostRope_Maybe, "res_shapeDrawData_PostRope_Maybe");
 
@@ -522,7 +522,7 @@ void saveBackgroundShapes(std::ostringstream& oss, const Resources& resources)
     oss << "    &res_shapeDrawData_10_VeryLongRope,\n";
     oss << "    &res_shapeDrawData_11_SuperLongRope,\n";
     oss << "    &res_shapeDrawData_12_ExcessivelyLongRope,\n";
-    oss << "    &res_shapeDrawData_13_RediculouslyLongRope,\n";
+    oss << "    &res_shapeDrawData_13_RidiculouslyLongRope,\n";
     oss << "    &res_shapeDrawData_PreRope_Maybe,\n";
     oss << "    &res_shapeDrawData_PostRope_Maybe,\n";
     oss << "};\n";

@@ -55,7 +55,7 @@ typedef struct
     const ShapeDrawData* shapeDrawData_10_VeryLongRope;	                   
     const ShapeDrawData* shapeDrawData_11_SuperLongRope;	                   
     const ShapeDrawData* shapeDrawData_12_ExcessivelyLongRope;	               
-    const ShapeDrawData* shapeDrawData_13_RediculouslyLongRope;	           
+    const ShapeDrawData* shapeDrawData_13_RidiculouslyLongRope;	           
     const ShapeDrawData* shapeDrawData_PreRope_Maybe;	                       
     const ShapeDrawData* shapeDrawData_PostRope_Maybe;
 } BackgroundShapeDrawData;

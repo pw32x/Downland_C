@@ -721,11 +721,11 @@ void DrawPiece_12_ExcessivelyLongRope(const Resources* resources)
 	DrawPiece(&resources->shapeDrawData_PostRope_Maybe);
 }
 
-void DrawPiece_13_RediculouslyLongRope(const Resources* resources)
+void DrawPiece_13_RidiculouslyLongRope(const Resources* resources)
 {
 	DrawPiece(&resources->shapeDrawData_PreRope_Maybe);
 	g_crtMaskIndexToUse = CRT_MASK_FULL;
-	DrawPiece(&resources->shapeDrawData_13_RediculouslyLongRope);
+	DrawPiece(&resources->shapeDrawData_13_RidiculouslyLongRope);
 	g_crtMaskIndexToUse = CRT_MASK_NORMAL;
 	DrawPiece(&resources->shapeDrawData_PostRope_Maybe);
 }
@@ -800,7 +800,7 @@ void (*drawPieceFunctions[])(const Resources* resources) = {
 	DrawPiece_10_VeryLongRope, 
 	DrawPiece_11_SuperLongRope, 
 	DrawPiece_12_ExcessivelyLongRope, 
-	DrawPiece_13_RediculouslyLongRope, 
+	DrawPiece_13_RidiculouslyLongRope, 
 	DrawPiece_14_HorizontalRopeStartGoingRight, 
 	DrawPiece_15_HorizontalRopeEndGoingRight, 
 	DrawPiece_16_HorizontalRopeGoingRight,

@@ -316,7 +316,7 @@ dl_u8 ResourceLoaderBuffer_Init(const dl_u8* fileBuffer,
 	loadShapeDrawData(fileBuffer, 0xd709, &resources->shapeDrawData_10_VeryLongRope);
 	loadShapeDrawData(fileBuffer, 0xd715, &resources->shapeDrawData_11_SuperLongRope);
 	loadShapeDrawData(fileBuffer, 0xd721, &resources->shapeDrawData_12_ExcessivelyLongRope);
-	loadShapeDrawData(fileBuffer, 0xd72d, &resources->shapeDrawData_13_RediculouslyLongRope);
+	loadShapeDrawData(fileBuffer, 0xd72d, &resources->shapeDrawData_13_RidiculouslyLongRope);
 	loadShapeDrawData(fileBuffer, 0xd74c, &resources->shapeDrawData_PreRope_Maybe);
 	loadShapeDrawData(fileBuffer, 0xd750, &resources->shapeDrawData_PostRope_Maybe);
 

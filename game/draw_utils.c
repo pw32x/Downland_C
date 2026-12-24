@@ -1,7 +1,6 @@
 #include "draw_utils.h"
 
 #include "base_defines.h"
-#include "dl_rand.h"
 #include "dl_platform.h"
 
 void setPixel(dl_u8* framebuffer, dl_s16 x, dl_s16 y, dl_u8 value) 
@@ -167,9 +166,15 @@ void drawSprite_24PixelsWide_noblend(const dl_u8* spriteData,
     }
 }
 
+// the regen effect has its own generator so that drawing it doesn't move the
+// gameplay one along. it draws a number per sprite byte.
+static dl_u16 corruptRng = 0xACE1;
+
 dl_u8 corruptByte(dl_u8 value)
 {
-	return ((value << 1) | value) & dl_rand();
+	corruptRng = (corruptRng * 25173u) + 13849u;
+
+	return ((value << 1) | value) & (dl_u8)(corruptRng >> 8);
 }
 
 void drawSprite_24PixelsWide_static(const dl_u8* spriteData, 

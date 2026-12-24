@@ -25,6 +25,19 @@ CFLAGS  := -mz80 -DFIXED_PLAYER_SLOT -DCLEAN_BACKGROUND_FROM_TILES --opt-code-si
            -I$(GENERATED_DIR) -I$(SOURCE_DIR) -I$(HARDWARE_DIR) -I$(GAME_SRC_DIR) -I$(ROOMS_SRC_DIR) -I$(SOUND_PLAYER_DIR)
 LDFLAGS := -mz80 --no-std-crt0 --code-loc 0x4010 --data-loc 0xC000
 
+# made by build\generate.bat
+GENERATED_HEADERS := $(wildcard $(GENERATED_DIR)/*.h)
+
+ifeq ($(filter clean,$(MAKECMDGOALS)),)
+ifeq ($(wildcard $(GENERATED_DIR)/resources.h),)
+$(error $(GENERATED_DIR) is missing: run build\generate.bat first)
+endif
+endif
+
+# rebuild everything when a header or this file changes
+HEADERS := $(wildcard $(SOURCE_DIR)/*.h $(HARDWARE_DIR)/*.h $(GAME_SRC_DIR)/*.h $(ROOMS_SRC_DIR)/*.h \
+                      $(SOUND_PLAYER_DIR)/*.h) $(GENERATED_HEADERS) build/Makefile
+
 CRT0 := $(OUT)/crt0_msx.rel
 SOUND := $(OUT)/psgdac.rel
 
@@ -49,23 +62,23 @@ $(SOUND): $(HARDWARE_DIR)/psgdac.s
 	cp $< $(OUT)/psgdac.s
 	sdasz80 -g -o $(OUT)/psgdac.s
 
-$(OUT)/source/%.rel: $(SOURCE_DIR)/%.c
+$(OUT)/source/%.rel: $(SOURCE_DIR)/%.c $(HEADERS)
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-$(OUT)/generated/%.rel: $(GENERATED_DIR)/%.c
+$(OUT)/generated/%.rel: $(GENERATED_DIR)/%.c $(HEADERS)
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-$(OUT)/game/%.rel: $(GAME_SRC_DIR)/%.c
+$(OUT)/game/%.rel: $(GAME_SRC_DIR)/%.c $(HEADERS)
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-$(OUT)/game/rooms/%.rel: $(ROOMS_SRC_DIR)/%.c
+$(OUT)/game/rooms/%.rel: $(ROOMS_SRC_DIR)/%.c $(HEADERS)
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-$(OUT)/sound/%.rel: $(SOUND_PLAYER_DIR)/%.c
+$(OUT)/sound/%.rel: $(SOUND_PLAYER_DIR)/%.c $(HEADERS)
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
@@ -79,3 +92,6 @@ clean:
 	rm -rf $(OUT)
 
 .PHONY: all clean
+
+# so a failed step runs again next time
+.DELETE_ON_ERROR:

@@ -38,6 +38,10 @@ $(error $(GENERATED_DIR) is missing: run build\generate.bat first)
 endif
 endif
 
+# rebuild everything when a header or this file changes
+HEADERS := $(wildcard $(SOURCE_DIR)/*.h $(GAME_SRC_DIR)/*.h $(ROOMS_SRC_DIR)/*.h \
+                      $(SOUND_DIR)/*.h $(SOUND_PLAYER_DIR)/*.h) $(GENERATED_HEADERS) build/Makefile
+
 CRT0 := $(OUT)/crt0_m5.rel
 
 # draw_utils.c draws into a framebuffer, which the M5 hasn't got
@@ -68,23 +72,23 @@ $(CRT0): $(SOURCE_DIR)/crt0_m5.s
 	cp $< $(OUT)/crt0_m5.s
 	$(AS) -g -o $(OUT)/crt0_m5.s
 
-$(OUT)/source/%.rel: $(SOURCE_DIR)/%.c $(GENERATED_HEADERS)
+$(OUT)/source/%.rel: $(SOURCE_DIR)/%.c $(HEADERS)
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-$(OUT)/generated/%.rel: $(GENERATED_DIR)/%.c $(GENERATED_HEADERS)
+$(OUT)/generated/%.rel: $(GENERATED_DIR)/%.c $(HEADERS)
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-$(OUT)/game/%.rel: $(GAME_SRC_DIR)/%.c $(GENERATED_HEADERS)
+$(OUT)/game/%.rel: $(GAME_SRC_DIR)/%.c $(HEADERS)
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-$(OUT)/game/rooms/%.rel: $(ROOMS_SRC_DIR)/%.c $(GENERATED_HEADERS)
+$(OUT)/game/rooms/%.rel: $(ROOMS_SRC_DIR)/%.c $(HEADERS)
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-$(OUT)/sound/%.rel: $(SOUND_DIR)/%.c $(GENERATED_HEADERS)
+$(OUT)/sound/%.rel: $(SOUND_DIR)/%.c $(HEADERS)
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
@@ -98,3 +102,6 @@ clean:
 	rm -rf $(OUT)
 
 .PHONY: all clean
+
+# so a failed step runs again next time
+.DELETE_ON_ERROR:

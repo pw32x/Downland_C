@@ -10,6 +10,7 @@ You will need:
 
 - This repository
 - The z88dk compiler https://github.com/z88dk/z88dk (tested with version 2.3)
+- MSYS2 (https://www.msys2.org), with make, on the PATH
 - Visual Studio 2022
 - A copy of the Downland V1.1 rom placed in the Downland_C root folder as downland.rom
 

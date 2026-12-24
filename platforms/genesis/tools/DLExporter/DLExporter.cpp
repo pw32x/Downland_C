@@ -708,7 +708,7 @@ void saveTransitionTileset()
                   g_generatedPath + "transitionTileset.png");
 }
 
-int main()
+int exportGenesis()
 {
     Resources resources;
 
@@ -773,4 +773,20 @@ int main()
     saveResFile();
 
     std::cout << "**** DLExporter END\n";
+
+    return 0;
+}
+
+// print what went wrong instead of crashing without a word
+int main()
+{
+    try
+    {
+        return exportGenesis();
+    }
+    catch (const std::exception& exception)
+    {
+        std::cerr << "DLExporter: " << exception.what() << "\n";
+        return 1;
+    }
 }

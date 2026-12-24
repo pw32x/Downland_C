@@ -159,7 +159,7 @@ int main(int argc, char *argv[])
     for (loop = 0; loop < ROM_FILENAMES_COUNT; loop++)
     {
         if (loadRom(romFileNames[loop], &g_downlandRomFileBuffer) &&
-            checksumCheckBigEndian(g_downlandRomFileBuffer, DOWNLAND_ROM_FILE_SIZE) &&
+            checksumCheck(g_downlandRomFileBuffer, DOWNLAND_ROM_FILE_SIZE) &&
             ResourceLoaderBuffer_Init(g_downlandRomFileBuffer, DOWNLAND_ROM_FILE_SIZE, &resources))
         {
             romFoundAndLoaded = true;

@@ -180,7 +180,7 @@ int main()
 {
 	g_transitionCounter = TRANSITION_TURN_ON;
 
-	if (!checksumCheckLitteEndian(downland_rom, downland_rom_size))
+	if (!checksumCheck(downland_rom, downland_rom_size))
 		return -1;
 	
 	if (!ResourceLoaderBuffer_Init(downland_rom, downland_rom_size, &resources))

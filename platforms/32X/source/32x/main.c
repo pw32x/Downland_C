@@ -161,7 +161,7 @@ int main(void)
 	{
 		result = -3;
 	}
-	else if (!checksumCheckBigEndian(binary_downland_rom_start, 
+	else if (!checksumCheck(binary_downland_rom_start, 
 								  romSize))
 	{
 		result = -1;

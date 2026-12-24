@@ -158,7 +158,7 @@ bool init(PlaydateAPI* pd)
     for (int loop = 0; loop < romFileNamesCount; loop++)
     {
         if (loadFile(romFileNames[loop], fileBuffer, FILE_BUFFER_SIZE) &&
-            checksumCheckLitteEndian(fileBuffer, FILE_BUFFER_SIZE) &&
+            checksumCheck(fileBuffer, FILE_BUFFER_SIZE) &&
             ResourceLoaderBuffer_Init(fileBuffer, FILE_BUFFER_SIZE, &resources))
         {
             romFoundAndLoaded = true;

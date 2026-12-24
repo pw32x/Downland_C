@@ -198,7 +198,7 @@ int main(bool hardReset)
 	{
 		result = -3;
 	}
-	else if (!checksumCheckBigEndian(downland_rom, 
+	else if (!checksumCheck(downland_rom, 
 								     romSize))
 	{
 		result = -1;

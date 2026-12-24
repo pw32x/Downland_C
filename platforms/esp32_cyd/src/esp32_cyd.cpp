@@ -178,7 +178,7 @@ bool initSDCard()
     for (int loop = 0; loop < romFileNamesCount; loop++)
     {
         if (loadFile(romFileNames[loop], fileBuffer, fileBufferSize) &&
-            checksumCheckLitteEndian(fileBuffer, fileBufferSize) &&
+            checksumCheck(fileBuffer, fileBufferSize) &&
             ResourceLoaderBuffer_Init(fileBuffer, fileBufferSize, &resources))
         {
             romFoundAndLoaded = true;

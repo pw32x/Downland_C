@@ -2,50 +2,28 @@
 
 #include "../game/base_defines.h"
 
-static dl_u32 swap_endian_32(dl_u32 val) 
-{
-	return ((val >> 24) & 0xFF) | 
-			((val >> 8) & 0xFF00) | 
-			((val << 8) & 0xFF0000) | 
-			((val << 24) & 0xFF000000);
-}
+#define DOWNLAND_V11_CHECKSUM 0x84883253
 
 // Verifies the checksum for Downland V1.1
-BOOL checksumCheckBigEndian(const dl_u8* fileBuffer, dl_u32 fileBufferSize) 
+//
+// the bytes are assembled one at a time instead of read as dl_u32. the 32X hands us
+// binary_downland_rom_start, a linker symbol, and sh-2, 68000 and arm7 all fault on a
+// 32 bit read that isn't 4 byte aligned.
+BOOL checksumCheck(const dl_u8* fileBuffer, dl_u32 fileBufferSize)
 {
 	dl_u32 accumulator = 0;
-	dl_u32 value = 0;
-	const dl_u32* fileBufferRunner = (const dl_u32*)fileBuffer;
-
-	dl_u32 loopCount = fileBufferSize / sizeof(value);
-
+	dl_u32 loopCount = fileBufferSize / 4;
 	dl_u32 loop;
+
 	for (loop = 0; loop < loopCount; loop++)
 	{
-		value = swap_endian_32(*fileBufferRunner);
-		accumulator += value;
-		fileBufferRunner++;
+		accumulator += (dl_u32)fileBuffer[0] |
+					   ((dl_u32)fileBuffer[1] << 8) |
+					   ((dl_u32)fileBuffer[2] << 16) |
+					   ((dl_u32)fileBuffer[3] << 24);
+
+		fileBuffer += 4;
 	}
-		
-	return (accumulator == 0x84883253);
-}
 
-// Verifies the checksum for Downland V1.1
-BOOL checksumCheckLitteEndian(const dl_u8* fileBuffer, dl_u32 fileBufferSize) 
-{
-	dl_u32 accumulator = 0;
-	dl_u32 value = 0;
-	const dl_u32* fileBufferRunner = (const dl_u32*)fileBuffer;
-
-	dl_u32 loopCount = fileBufferSize / sizeof(value);
-
-	dl_u32 loop;
-	for (loop = 0; loop < loopCount; loop++)
-	{
-		value = *fileBufferRunner;
-		accumulator += value;
-		fileBufferRunner++;
-	}
-		
-	return (accumulator == 0x84883253);
+	return (accumulator == DOWNLAND_V11_CHECKSUM);
 }

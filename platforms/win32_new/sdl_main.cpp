@@ -203,7 +203,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
     for (int loop = 0; loop < romFileNamesCount; loop++)
     {
         if (loadFile(romFileNames[loop], fileBuffer, fileBufferSize) &&
-            checksumCheckLitteEndian(fileBuffer, fileBufferSize) &&
+            checksumCheck(fileBuffer, fileBufferSize) &&
             ResourceLoaderBuffer_Init(fileBuffer, fileBufferSize, &resources))
         {
             romFoundAndLoaded = true;

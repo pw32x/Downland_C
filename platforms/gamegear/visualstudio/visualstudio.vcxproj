@@ -111,7 +111,6 @@
   <ItemGroup>
     <None Include="..\build\build.bat" />
     <None Include="..\build\clean.bat" />
-    <None Include="..\build\deploy.bat" />
     <None Include="..\build\Makefile" />
     <None Include="..\build\rebuild.bat" />
     <None Include="..\out\Downland.map" />

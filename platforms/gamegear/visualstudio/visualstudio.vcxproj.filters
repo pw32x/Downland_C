@@ -248,9 +248,6 @@
     <None Include="..\build\clean.bat">
       <Filter>build</Filter>
     </None>
-    <None Include="..\build\deploy.bat">
-      <Filter>build</Filter>
-    </None>
     <None Include="..\out\Downland.map">
       <Filter>build</Filter>
     </None>

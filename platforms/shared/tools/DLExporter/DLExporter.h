@@ -60,7 +60,8 @@ enum ExportTarget
     ExportTarget_Atari8bit,    // -atari8bit: the rom's sprites as they are (sprites.bin), no tiles
     ExportTarget_Atari7800,    // -atari7800: the same sprites, plus whole screens and the terrain tiles
     ExportTarget_SordM5,       // -sordm5: the 7800's sprites and screens, plus the title screen without its text
-    ExportTarget_Vectrex       // -vectrex: the 7800's sprites and screens, which tools\make_vectrex_data.py turns into vectors
+    ExportTarget_Vectrex,      // -vectrex: the 7800's sprites and screens, which tools\make_vectrex_data.py turns into vectors
+    ExportTarget_Cdi           // -cdi: the Sega sprites, one byte a pixel, and no tiles
 };
 
 extern ExportTarget g_exportTarget;
@@ -70,6 +71,7 @@ extern ExportTarget g_exportTarget;
 extern bool g_writeBackgroundDrawCommands;
 
 bool isSegaTarget();
+bool writes8bppSprites();
 bool stringsInResources();
 bool titleScreenTextInTileMap();
 bool writesTileMaps();
@@ -125,8 +127,8 @@ void saveCollisionRows(const Resources& resources);
 // export_sprites_1bpp.cpp: the TMS9918 ports' sprites
 void saveSprites1bpp(const Resources& resources);
 
-// export_sega.cpp: Master System and Game Gear
-void saveSprites4bpp(const Resources& resources);
+// export_sega.cpp: Master System, Game Gear and CD-i
+void saveSpriteSheets(const Resources& resources);
 
 // export_nes.cpp
 void drawTitleScreenText(const Resources& resources, TileMap& tileMap, dl_u16 firstFontTile);

@@ -1,5 +1,6 @@
 // 4bpp sprites and fonts for the Master System and Game Gear (-sms, -gg).
 // Each 8 x 8 tile is 8 rows of 4 bit planes.
+// The CD-i (-cdi) takes the same sprites, for its 8bpp framebuffer.
 
 #include "DLExporter.h"
 
@@ -97,6 +98,57 @@ void saveSpritePlanar(const dl_u8* spriteData, dl_u8 tileWidth, dl_u8 tileHeight
     outFile << oss.str();
 }
 
+// one byte a pixel, row by row, for the CD-i
+void saveSprite8bpp(const dl_u8* spriteData, dl_u8 tileWidth, dl_u8 tileHeight, const char* name)
+{
+    std::ostringstream oss;
+    dl_u16 width = tileWidth * TILE_WIDTH;
+    dl_u16 height = tileHeight * TILE_HEIGHT;
+    std::string sheetName = name;
+    size_t bppPosition = sheetName.find("4bpp"); // the callers name their sheets 4bpp
+
+    if (bppPosition != std::string::npos)
+    {
+        sheetName.replace(bppPosition, 4, "8bpp");
+    }
+
+    oss << "#include \"base_types.h\"\n";
+    oss << "\n";
+
+    oss << "unsigned char const " << sheetName << "[" << width * height << "] = // " << width << " x " << height << " pixels\n";
+    oss << "{\n";
+
+    for (dl_u16 row = 0; row < height; row++)
+    {
+        oss << "    ";
+
+        for (dl_u16 column = 0; column < width; column++)
+        {
+            oss << WriteByteAsHex(spriteData[column + (row * width)]) << ", ";
+        }
+
+        oss << "\n";
+    }
+
+    oss << "};\n\n";
+
+    std::ofstream outFile(g_spritesPath + sheetName + ".c");
+    outFile << oss.str();
+}
+
+// saves a finished sheet of 8bpp pixels the way the target wants it
+void saveSpritePixels(const dl_u8* spriteData, dl_u8 tileWidth, dl_u8 tileHeight, const char* name)
+{
+    if (writes8bppSprites())
+    {
+        saveSprite8bpp(spriteData, tileWidth, tileHeight, name);
+    }
+    else
+    {
+        saveSpritePlanar(spriteData, tileWidth, tileHeight, name);
+    }
+}
+
 // expands the chosen font characters to one byte per pixel and saves them as 4bpp tiles.
 // blankColor is the colour of the pixels that are off.
 void saveCharacters4bpp(const dl_u8* characterFont,
@@ -130,7 +182,7 @@ void saveCharacters4bpp(const dl_u8* characterFont,
         destinationFontRunner += CHARACTER_FONT_WIDTH * DESTINATION_FONT_HEIGHT; // destination height
     }
 
-    saveSpritePlanar(destinationFont, 1, characterCount, name);
+    saveSpritePixels(destinationFont, 1, characterCount, name);
 
     delete [] destinationFont;
 }
@@ -162,7 +214,7 @@ void saveCursor4bpp()
     memset(cursor8bpp, 0, 8*8);
     memset(cursor8bpp, 3, 8);
 
-    saveSpritePlanar(cursor8bpp, 1, 1, "cursor4bpp");
+    saveSpritePixels(cursor8bpp, 1, 1, "cursor4bpp");
 }
 
 dl_u8* saveRegenSprite4bpp(const dl_u8* playerSprite)
@@ -222,7 +274,7 @@ dl_u8* saveRegenSprite4bpp(const dl_u8* playerSprite)
         sprite8bppRunner += destinationFrameSize;
     }
 
-    saveSpritePlanar(sprite8bpp, destinationWidth / 8, (destinationHeight / 8) * numFrames * 2, "playerRegen4bpp");
+    saveSpritePixels(sprite8bpp, destinationWidth / 8, (destinationHeight / 8) * numFrames * 2, "playerRegen4bpp");
 
     delete [] regenBuffer;
 
@@ -252,7 +304,7 @@ void saveRegenLivesSprite4bpp(dl_u8* regenSprite)
         regenIconBufferRunner += regenIconFrameSize;
     }
 
-    saveSpritePlanar(regenIconBuffer, regenWidth / 8, (iconImageHeight / 8) * numFrames, "playerLivesRegen4bpp");
+    saveSpritePixels(regenIconBuffer, regenWidth / 8, (iconImageHeight / 8) * numFrames, "playerLivesRegen4bpp");
 
     delete [] regenIconBuffer;
 }
@@ -289,7 +341,7 @@ void saveSplatSprite4bpp(const dl_u8* splatSprite)
     // clear the top five rows
     memset(secondFrame, 0, 24 * 5);
 
-    saveSpritePlanar(sprite8bpp, destinationWidth / 8, (destinationHeight / 8) * numFrames, "playerSplat4bpp");
+    saveSpritePixels(sprite8bpp, destinationWidth / 8, (destinationHeight / 8) * numFrames, "playerSplat4bpp");
 
     delete [] sprite8bpp;
 }
@@ -339,12 +391,12 @@ void saveSprite4bpp(const dl_u8* sprite,
         }
     }
 
-    saveSpritePlanar(sprite8bpp, destinationWidth / 8, (destinationHeight / 8) * numFrames, name.c_str());
+    saveSpritePixels(sprite8bpp, destinationWidth / 8, (destinationHeight / 8) * numFrames, name.c_str());
 
     delete [] sprite8bpp;
 }
 
-void saveSprites4bpp(const Resources& resources)
+void saveSpriteSheets(const Resources& resources)
 {
     bool isGameGear = g_exportTarget == ExportTarget_GameGear;
 

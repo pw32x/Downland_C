@@ -17,6 +17,12 @@ bool isSegaTarget()
     return g_exportTarget == ExportTarget_MasterSystem || g_exportTarget == ExportTarget_GameGear;
 }
 
+// the CD-i takes the Sega sprites' pixels before they are packed into bit planes
+bool writes8bppSprites()
+{
+    return g_exportTarget == ExportTarget_Cdi;
+}
+
 // only the TMS9918 ports have a strings.c, the others keep the strings in resources.c
 bool stringsInResources()
 {
@@ -30,11 +36,13 @@ bool titleScreenTextInTileMap()
 }
 
 // the Atari 8-bit shows the CoCo's screen bytes as they are, the 7800 and the Sord M5 make
-// their own tiles from whole screens, and the Vectrex draws vectors
+// their own tiles from whole screens, the Vectrex draws vectors, and the CD-i draws the
+// background into its framebuffer
 bool writesTileMaps()
 {
     return g_exportTarget != ExportTarget_Atari8bit && g_exportTarget != ExportTarget_Atari7800 &&
-           g_exportTarget != ExportTarget_SordM5 && g_exportTarget != ExportTarget_Vectrex;
+           g_exportTarget != ExportTarget_SordM5 && g_exportTarget != ExportTarget_Vectrex &&
+           g_exportTarget != ExportTarget_Cdi;
 }
 
 // the 7800 makes its own tile maps, but from the same terrain tiles
@@ -884,7 +892,7 @@ void createFolder(std::string& folder)
 void printHelp()
 {
     std::cout << "DLExporter: run it in a port's folder. It reads the rom and writes the generated folder.\n";
-    std::cout << "usage: DLExporter -rom <downland.rom> -tms9918 | -sms | -gg | -nes | -atari8bit | -atari7800 | -sordm5 | -vectrex [-background-draw-commands]\n";
+    std::cout << "usage: DLExporter -rom <downland.rom> -tms9918 | -sms | -gg | -nes | -atari8bit | -atari7800 | -sordm5 | -vectrex | -cdi [-background-draw-commands]\n";
     std::cout << "  -rom <path>                the Downland V1.1 rom. build_and_run.bat passes the one in the root folder\n";
     std::cout << "  -tms9918                   1bpp tiles and sprites: MSX, ColecoVision, SG-1000, TI-99, NABU\n";
     std::cout << "  -sms                       Master System: 4bpp sprites\n";
@@ -894,14 +902,15 @@ void printHelp()
     std::cout << "  -atari7800                 Atari 7800: the rom's sprites as they are, whole screens and the terrain tiles\n";
     std::cout << "  -sordm5                    Sord M5: the 7800's, and the title screen without its text\n";
     std::cout << "  -vectrex                   Vectrex: the 7800's, for its vectors and collision maps\n";
+    std::cout << "  -cdi                       CD-i: the Sega sprites, one byte a pixel, and no tiles\n";
     std::cout << "  -background-draw-commands  also each room's drawing commands, for the ports that draw\n";
-    std::cout << "                             the clean background into RAM (TI-99, NABU, Atari 8-bit)\n";
+    std::cout << "                             the clean background into RAM (TI-99, NABU, Atari 8-bit, CD-i)\n";
 }
 
 // Run from a port's folder: reads the rom and writes everything into generated\, which it
 // clears first.
 //
-//   DLExporter -rom <downland.rom> -tms9918 | -sms | -gg | -nes | -atari8bit | -atari7800 | -sordm5 | -vectrex [-background-draw-commands]
+//   DLExporter -rom <downland.rom> -tms9918 | -sms | -gg | -nes | -atari8bit | -atari7800 | -sordm5 | -vectrex | -cdi [-background-draw-commands]
 int exportPort(int argumentCount, char* arguments[])
 {
     std::string romPath;
@@ -951,6 +960,10 @@ int exportPort(int argumentCount, char* arguments[])
         {
             g_exportTarget = ExportTarget_Vectrex;
         }
+        else if (argument == "-cdi")
+        {
+            g_exportTarget = ExportTarget_Cdi;
+        }
         else
         {
             std::cout << "unknown option: " << argument << "\n";
@@ -996,6 +1009,10 @@ int exportPort(int argumentCount, char* arguments[])
         g_tileMapsPath = g_destinationPath + TILE_MAPS_FOLDER_NAME + PATH_SEPARATOR;
 
         createFolder(g_tileMapsPath);
+    }
+
+    if (isSegaTarget() || writes8bppSprites())
+    {
         createFolder(g_spritesPath);
     }
 
@@ -1034,10 +1051,10 @@ int exportPort(int argumentCount, char* arguments[])
         }
     }
 
-    if (isSegaTarget())
+    if (isSegaTarget() || writes8bppSprites())
     {
         // the terrain tiles are built at startup, so no tile set here
-        saveSprites4bpp(resources);
+        saveSpriteSheets(resources);
     }
     else if (g_exportTarget == ExportTarget_Nes)
     {

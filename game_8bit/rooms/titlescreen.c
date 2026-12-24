@@ -23,9 +23,9 @@ void titleScreen_init(const Room* room)
 
 void titleScreen_update(Room* room)
 {
-	UNUSED(room);
-
 	dl_u8 loop;
+
+	UNUSED(room);
 
 	// advance the random number generator every frame 
 	// to increase the randomness

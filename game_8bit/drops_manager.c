@@ -43,12 +43,12 @@ static const dl_u8* const* currentDropFalls;
 
 void DropsManager_Init(const DropSpawnPositions* dropSpawnPositions, dl_u8 roomNumber, dl_u8 gameCompletionCount)
 {
+	dl_u8 loop;
+	dl_u8 dropsToInitCount = 10; // always 10 drops after finishing a cycle
+
 	dropData_dropSpawnPositions = dropSpawnPositions;
 
 	currentDropFalls = dropFallTables[roomNumber];
-
-	dl_u8 loop;
-	dl_u8 dropsToInitCount = 10; // always 10 drops after finishing a cycle
 
 	g_dropTickTockTimer = 0;
 
@@ -131,6 +131,7 @@ void initDrop(Drop* drop,
 	dl_u8 value;
 	dl_u8 pixelMask;
 	dl_u8 dropX;
+	dl_u8 spawnPointIndex;
 
 	// randomly pick a drop spawn area
 	dl_u8 randValue = dl_rand();
@@ -144,8 +145,9 @@ void initDrop(Drop* drop,
 	dl_u8 dropSpawnPointX = dl_rand();
 
 	dl_u8 dropSpawnsPointCount = (dropSpawnArea->dropSpawnPointsCount + 1); // spawn points count is inclusive in the original
+
 	dropSpawnPointX = modulo(dropSpawnPointX, dropSpawnsPointCount);
-	dl_u8 spawnPointIndex = dropSpawnPointX;
+	spawnPointIndex = dropSpawnPointX;
 
 	dropSpawnPointX <<= 3; // spacing between drops. 8 pixels, not 8 bytes.
 

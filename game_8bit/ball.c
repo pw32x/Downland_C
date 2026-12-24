@@ -37,7 +37,7 @@ static void startBallCycle(void)
 }
 
 // whether a test touches terrain on this update: the next of its update numbers is this one
-static inline dl_u8 touchesOnUpdate(const dl_u16** nextEvent, dl_u16 updateNumber)
+static dl_u8 touchesOnUpdate(const dl_u16** nextEvent, dl_u16 updateNumber)
 {
 	if (**nextEvent == updateNumber)
 	{

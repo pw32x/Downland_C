@@ -78,6 +78,7 @@ void chamber_init(const Room* room)
 {
 	dl_u8 roomNumber = room->roomNumber;
 	PlayerData* playerData = CURRENT_PLAYER_DATA;
+	dl_u16 currentTimer;
 
 	// init drops
 	DropsManager_Init(&res_roomResources[roomNumber].dropSpawnPositions,
@@ -90,7 +91,7 @@ void chamber_init(const Room* room)
 
 	convertScoreToString(playerData->score, playerData->scoreString);
 
-	dl_u16 currentTimer = playerData->roomTimers[playerData->currentRoom->roomNumber];
+	currentTimer = playerData->roomTimers[playerData->currentRoom->roomNumber];
 	convertTimerToString(currentTimer, gameData_string_timer);
 
 

@@ -22,10 +22,10 @@ void get_ready_room_init(const Room* room)
 
 void get_ready_room_update(Room* room)
 {
-	UNUSED(room);
-
 	dl_u8 loop;
 	dl_u8 roomNumber;
+
+	UNUSED(room);
 
 	// run the drops manager three times to simulate
 	// the lack of checking for vsync in the original 

@@ -437,21 +437,24 @@ void drawSprite(dl_u16 x,
 
 	const dl_u8* spriteData = gameSprite->spriteData + (gameSprite->sizePerFrame * frameIndex);
 
-	volatile unsigned char* frameBuffer = (unsigned char*)(&MARS_FRAMEBUFFER + 0x100);
+	dl_u8* frameBufferRunner = (dl_u8*)(&MARS_FRAMEBUFFER + 0x100) + x + (y * SCREEN_WIDTH);
 
 	for (int loopy = 0; loopy < gameSprite->frameHeight; loopy++)
 	{
-		dl_u16 offsetY = (y + loopy) * SCREEN_WIDTH;
+		dl_u8* rowRunner = frameBufferRunner;
 
 		for (int loopx = 0; loopx < gameSprite->frameWidth; loopx++)
 		{
 			dl_u8 pixel = *spriteData;
 
 			if (pixel)
-				frameBuffer[(x + loopx) + offsetY] = pixel;
+				*rowRunner = pixel;
 
+			rowRunner++;
 			spriteData++;
 		}
+
+		frameBufferRunner += SCREEN_WIDTH;
 	}
 
 	if (appendToEraseList)
@@ -464,18 +467,26 @@ void eraseSprite(dl_u16 x,
 				 dl_u8 width,
 				 dl_u8 height)
 {
-	volatile unsigned char* frameBuffer = (unsigned char*)(&MARS_FRAMEBUFFER + 0x100);
-	const dl_u8* cleanBackgroundRunner = g_cleanBackground;
+	dl_u8* frameBufferRunner = (dl_u8*)(&MARS_FRAMEBUFFER + 0x100) + x + (y * SCREEN_WIDTH);
+	const dl_u8* cleanBackgroundRunner = g_cleanBackground + 
+										 (x - SCREEN_OFFSET_X) + 
+										 ((y - SCREEN_OFFSET_Y) * FRAMEBUFFER_WIDTH);
 
 	for (int loopy = 0; loopy < height; loopy++)
 	{
-		dl_u16 frameBufferOffsetY = (y + loopy) * SCREEN_WIDTH;
-		dl_u16 cleanBackgroundOffsetY = (y + loopy - SCREEN_OFFSET_Y) * FRAMEBUFFER_WIDTH;
+		dl_u8* frameBufferRowRunner = frameBufferRunner;
+		const dl_u8* cleanBackgroundRowRunner = cleanBackgroundRunner;
 
 		for (int loopx = 0; loopx < width; loopx++)
 		{
-			frameBuffer[(x + loopx) + frameBufferOffsetY] = cleanBackgroundRunner[(x + loopx - SCREEN_OFFSET_X) + cleanBackgroundOffsetY];
+			*frameBufferRowRunner = *cleanBackgroundRowRunner;
+
+			frameBufferRowRunner++;
+			cleanBackgroundRowRunner++;
 		}
+
+		frameBufferRunner += SCREEN_WIDTH;
+		cleanBackgroundRunner += FRAMEBUFFER_WIDTH;
 	}
 }
 

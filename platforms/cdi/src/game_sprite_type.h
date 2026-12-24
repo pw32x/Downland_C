@@ -5,7 +5,7 @@
 
 typedef struct
 {
-	dl_u8* spriteData;
+	const dl_u8* spriteData;
 	dl_u8 frameWidth;
 	dl_u8 frameHeight;
 	dl_u16 sizePerFrame;

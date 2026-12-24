@@ -2,11 +2,11 @@ NAME    = Downland
 OUTPUT  = out
 GAMEDATA = gamedata
 GENERATED = generated
-ROM_FILE = ../../downland.rom
+SPRITES  = $(GENERATED)/sprites
 SRC      = src
 DRAW_ERASE = $(SRC)/draw_erase
 CDI_HW = $(SRC)/cdi_hw
-GAME     = ../../game
+GAME     = ../../game_8bit
 ROOMS    = $(GAME)/rooms
 DISK     = $(OUTPUT)/disk
 
@@ -25,7 +25,7 @@ MASTERTOOLS = $(CDISDK)/TOOLS/Master
 
 # compiler flags and settings
 CC       = $(OS9C)/xcc.exe
-CCFLAGS  = -tp=68K,sc -v=$(CDEF) -v=$(SRC) -v=$(GENERATED) -v=$(GAME) -v=$(ROOMS) -r -cq -dDISABLE_INTERNAL_DRAWING
+CCFLAGS  = -tp=68K,sc -v=$(CDEF) -v=$(SRC) -v=$(GENERATED) -v=$(GAME) -v=$(ROOMS) -r -cq -dENABLE_CLEAN_BACKGROUND_DRAW
 ASFLAGS  = -O=0 -S -R=$(OUTPUT) -T=$(OUTPUT) -TO=osk -TP=68kI
 LD       = $(OS9C)/l68
 FIXMOD   = $(OS9C)/fixmod
@@ -33,9 +33,6 @@ FIXMOD   = $(OS9C)/fixmod
 ifeq ($(filter clean,$(MAKECMDGOALS)),)
 ifeq ($(wildcard $(GENERATED)/SFX.BIN),)
 $(error $(GENERATED)/SFX.BIN is missing: run build\generate.bat first)
-endif
-ifeq ($(wildcard $(ROM_FILE)),)
-$(error downland.rom is missing from the root folder)
 endif
 endif
 
@@ -53,6 +50,8 @@ ASM_SOURCES  = $(wildcard $(SRC)/*.a) # .a files not .asm because reasons
 DRAW_ERASE_SOURCES     = $(wildcard $(DRAW_ERASE)/*.c)
 DRAW_ERASE_ASM_SOURCES = $(wildcard $(DRAW_ERASE)/*.a)
 CDI_HW_SOURCES = $(wildcard $(CDI_HW)/*.c)
+GENERATED_SOURCES = $(wildcard $(GENERATED)/*.c)
+SPRITE_SOURCES = $(wildcard $(SPRITES)/*.c)
 GAME_SOURCES = $(wildcard $(GAME)/*.c)
 ROOM_SOURCES = $(wildcard $(ROOMS)/*.c)
 
@@ -62,9 +61,12 @@ ASM_OBJS  = $(patsubst $(SRC)/%.a,$(OUTPUT)/%.r,$(ASM_SOURCES))
 DRAW_ERASE_OBJS     = $(patsubst $(DRAW_ERASE)/%.c,$(OUTPUT)/draw_erase/%.r,$(DRAW_ERASE_SOURCES))
 DRAW_ERASE_ASM_OBJS = $(patsubst $(DRAW_ERASE)/%.a,$(OUTPUT)/draw_erase/%.r,$(DRAW_ERASE_ASM_SOURCES))
 CDI_HW_OBJS = $(patsubst $(CDI_HW)/%.c,$(OUTPUT)/cdi_hw/%.r,$(CDI_HW_SOURCES))
+GENERATED_OBJS = $(patsubst $(GENERATED)/%.c,$(OUTPUT)/generated/%.r,$(GENERATED_SOURCES))
+SPRITE_OBJS = $(patsubst $(SPRITES)/%.c,$(OUTPUT)/generated/sprites/%.r,$(SPRITE_SOURCES))
 GAME_OBJS = $(patsubst $(GAME)/%.c,$(OUTPUT)/game/%.r,$(GAME_SOURCES))
 ROOM_OBJS = $(patsubst $(ROOMS)/%.c,$(OUTPUT)/game/rooms/%.r,$(ROOM_SOURCES))
-OBJS      = $(SRC_OBJS) $(ASM_OBJS) $(DRAW_ERASE_OBJS) $(DRAW_ERASE_ASM_OBJS) $(CDI_HW_OBJS) $(GAME_OBJS) $(ROOM_OBJS)
+OBJS      = $(SRC_OBJS) $(ASM_OBJS) $(DRAW_ERASE_OBJS) $(DRAW_ERASE_ASM_OBJS) $(CDI_HW_OBJS) \
+            $(GENERATED_OBJS) $(SPRITE_OBJS) $(GAME_OBJS) $(ROOM_OBJS)
 
 # linker setup
 LDPARAM = -a -n=cdi_$(NAME) -o=$(OUTPUT)/$(NAME) \
@@ -80,11 +82,10 @@ LDPARAM = -a -n=cdi_$(NAME) -o=$(OUTPUT)/$(NAME) \
           -l=$(XCLIB)/os_csl.l
 
 # build targets
-# vcdmastr only sees this folder (dosbox's c:), so the sounds and the rom get copied into out
+# vcdmastr only sees this folder (dosbox's c:), so the sounds get copied into out
 cd: link
 	mkdir -p $(DISK)
 	cp $(GENERATED)/SFX.BIN $(OUTPUT)/SFX.BIN
-	cp $(ROM_FILE) $(OUTPUT)/DOWNLAND.ROM
 	$(DOSBOX) -c "mount c ." -c "mount d $(MASTERTOOLS)" -c "c:" \
 	          -c "config -set cycles max" \
 	          -c "PATH %PATH%;D:" -c "vcdmastr.exe build\master.cd > $(OUTPUT)\master.log" \
@@ -123,6 +124,12 @@ $(DRAW_ERASE_ASM_OBJS): $(OUTPUT)/draw_erase/%.r: $(DRAW_ERASE)/%.a | $(OUTPUT)/
 $(CDI_HW_OBJS): $(OUTPUT)/cdi_hw/%.r: $(CDI_HW)/%.c | $(OUTPUT)/cdi_hw
 	$(CC) -eas=$(OUTPUT)/cdi_hw $(CCFLAGS) -O=2 $<
 
+$(GENERATED_OBJS): $(OUTPUT)/generated/%.r: $(GENERATED)/%.c | $(OUTPUT)/generated
+	$(CC) -eas=$(OUTPUT)/generated $(CCFLAGS) -O=2 $<
+
+$(SPRITE_OBJS): $(OUTPUT)/generated/sprites/%.r: $(SPRITES)/%.c | $(OUTPUT)/generated/sprites
+	$(CC) -eas=$(OUTPUT)/generated/sprites $(CCFLAGS) -O=2 $<
+
 $(OUTPUT)/game/%.r: $(GAME)/%.c | $(OUTPUT)/game
 	$(CC) -eas=$(OUTPUT)/game $(CCFLAGS) -O=2 $<
 
@@ -137,6 +144,12 @@ $(OUTPUT)/draw_erase:
 	mkdir -p $@
 
 $(OUTPUT)/cdi_hw:
+	mkdir -p $@
+
+$(OUTPUT)/generated:
+	mkdir -p $@
+
+$(OUTPUT)/generated/sprites:
 	mkdir -p $@
 
 $(OUTPUT)/game:

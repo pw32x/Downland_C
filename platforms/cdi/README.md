@@ -30,7 +30,7 @@ Instructions:
         CDIEMU_PATH = "C:\development\CDI\cdiemu-0.5.3-beta10\wcdiemu-v053b10.exe"
         PSXAVENC_PATH = C:\development\tools\psxavenc-windows\bin\psxavenc.exe
 
-- Run build_gen.bat in the build folder. It makes the sound effects from the rom (generate.bat), then builds.
+- Run build_gen.bat in the build folder. It makes the graphics, resources and sound effects from the rom (generate.bat), then builds.
 - After that, build.bat or the provided Visual Studio solution is enough.
 - The disc image is mastered with vcdmastr.exe, a 16-bit DOS app, so the build runs it through DOSBox.
 - The built DOWNLAND.CDI image will be in the out\disk folder.

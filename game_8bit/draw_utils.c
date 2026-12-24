@@ -8,21 +8,24 @@
 
 #define CRT_EFFECT_MASK 0x55 // 01010101b
 
+// the font has a blank eighth row after each character's seven
+#define FONT_ROWS_PER_CHARACTER 7
+#define FONT_BYTES_PER_CHARACTER 8
+
 void drawText(const dl_u8* text, const dl_u8* characterFont, dl_u8* framebuffer, dl_u16 framebufferPosition)
 {
 	const dl_u8* character;
 	dl_u8 loop;
 
-    dl_u8 rowsPerCharacter = 7;
     framebuffer += framebufferPosition;
 
     // for each character
     while (*text != 0xff)
     {
         // find the corresponding character in the font
-        character = &characterFont[*text * rowsPerCharacter]; // index of the character * 7 bytes per character if font
+        character = &characterFont[*text * FONT_BYTES_PER_CHARACTER];
 
-        for (loop = 0; loop < rowsPerCharacter; loop++)
+        for (loop = 0; loop < FONT_ROWS_PER_CHARACTER; loop++)
         {
             *framebuffer = character[loop] & CRT_EFFECT_MASK;
             framebuffer += 0x20; // go down one row in the frame buffer for the next line.

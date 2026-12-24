@@ -7,7 +7,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 
-extern unsigned int debugFramebuffer[FRAMEBUFFER_WIDTH * FRAMEBUFFER_HEIGHT];
+unsigned int debugFramebuffer[FRAMEBUFFER_WIDTH * FRAMEBUFFER_HEIGHT];
 
 void debugSetPixel(unsigned char x, unsigned char y, unsigned int pixel)
 {

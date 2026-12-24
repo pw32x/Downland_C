@@ -6,7 +6,7 @@
 #ifdef DEV_MODE
 #ifdef _WINDOWS
 
-unsigned int debugFramebuffer[FRAMEBUFFER_WIDTH * FRAMEBUFFER_HEIGHT];
+extern unsigned int debugFramebuffer[FRAMEBUFFER_WIDTH * FRAMEBUFFER_HEIGHT];
 void debugSetPixel(unsigned char x, unsigned char y, unsigned int pixel);
 void debugDrawBox(unsigned char x, unsigned char y, unsigned char width, unsigned char height, unsigned int pixel);
 

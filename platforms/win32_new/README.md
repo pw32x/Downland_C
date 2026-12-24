@@ -8,6 +8,7 @@ This is a Windows port of Downland_C. It mimicks consoles buy using a "sprite-ba
 
 You will need:
 - Visual Studio 2022
+- SDL3, with SDL3_PATH set to its folder. See platforms\set_environment_variables.bat
 
 Instructions:
 - Place a copy of the Downland V1.1 rom named downland.rom in the root folder of the repository.

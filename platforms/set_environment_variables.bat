@@ -89,4 +89,7 @@ setx ESP32_CYD_TOOLS "C:\development\esp32"
 rem Sord M5: the SDCC 4.6 folder
 setx M5_SDCC_PATH "C:\development\msx\sdcc"
 
+rem Windows (Classic and New): the SDL3 folder, used by the include and library paths
+setx SDL3_PATH "C:\Dropbox\DownlandDev\Downland_C\SDL3-3.2.2"
+
 pause

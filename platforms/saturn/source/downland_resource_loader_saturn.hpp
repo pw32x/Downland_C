@@ -33,7 +33,7 @@ public:
 		if (fileBuffer == NULL)
 			return RESULT_FILENOTFOUND;
 
-		if (!checksumCheckBigEndian(fileBuffer, fileSize))
+		if (!checksumCheck(fileBuffer, fileSize))
 			return RESULT_CHECKSUMFAILED;
 
 		if (!ResourceLoaderBuffer_Init(fileBuffer, fileSize, resources))

@@ -130,7 +130,7 @@ void buildSpriteResource(GameSprite* gameSprite,
 {
 	dl_u16 spriteDataSize = frameWidth * frameHeight * spriteCount;
 	dl_u8* spriteData = (dl_u8*)malloc(spriteDataSize);
-	memset(spriteData, 0, sizeof(spriteDataSize));
+	memset(spriteData, 0, spriteDataSize);
 
 	gameSprite->spriteData = spriteData;
 	gameSprite->frameWidth = frameWidth;
@@ -164,7 +164,7 @@ void buildTextResource(GameSprite* gameSprite,
 {
 	dl_u16 spriteDataSize = frameWidth * frameHeight * spriteCount;
 	dl_u8* spriteData = (dl_u8*)malloc(spriteDataSize);
-	memset(spriteData, 0, sizeof(spriteDataSize));
+	memset(spriteData, 0, spriteDataSize);
 
 	gameSprite->spriteData = spriteData;
 	gameSprite->frameWidth = frameWidth;
@@ -209,7 +209,7 @@ void buildPlayerIconResource(GameSprite* gameSprite,
 {
 	dl_u16 spriteDataSize = frameWidth * frameHeight * spriteCount;
 	dl_u8* spriteData = (dl_u8*)malloc(spriteDataSize);
-	memset(spriteData, 0, sizeof(spriteDataSize));
+	memset(spriteData, 0, spriteDataSize);
 
 	gameSprite->spriteData = spriteData;
 	gameSprite->frameWidth = frameWidth;

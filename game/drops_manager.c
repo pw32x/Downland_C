@@ -7,9 +7,8 @@
 #include "physics_utils.h"
 
 #define DROP_FALL_SPEED 0x200
-#define DROP_WIGGLE_START_TIME 0xa8 // wiggle timer starts at 168 which signed is -40. The value is decremented
-								    // until it reaches 127 which then gets treated as a positive number. At that
-									// point the drop falls.
+#define DROP_WIGGLE_START_TIME 0xa8 // signed, that is -88. decremented 40 times down to -128, where it
+								    // wraps around to 127. a positive timer means the drop falls.
 #define DROP_WIGGLE_UP_SPEED 0xff80
 #define DROP_WIGGLE_DOWN_SPEED 0x80
 #define DROP_SPRITE_FRAME_SIZE_IN_BYTES 0xc
@@ -39,7 +38,7 @@ void DropsManager_Init(DropData* dropData, dl_u8 roomNumber, dl_u8 gameCompletio
 	if (!gameCompletionCount)
 	{
 		// the number of drops is always room_number + 1,
-		// except the first four rooms, where it's always 6
+		// except the first six rooms, where it's always 6
 
 		if (roomNumber < 5)
 			dropsToInitCount = 5;

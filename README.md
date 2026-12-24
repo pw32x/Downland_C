@@ -2,7 +2,7 @@
 
 ## INTRODUCTION
 
-**Downland** is a game for the Tandy Color Computer written by **Micheal Aichlmayr**. It was released in 1983 by Spectral Associates.
+**Downland** is a game for the Tandy Color Computer written by **Michael Aichlmayr**. It was released in 1983 by Spectral Associates.
 
 Information about Downland can be found here: https://www.cocopedia.com/wiki/index.php/Downland
 
@@ -69,7 +69,7 @@ The pickups are:
 - Money bag:  300 points
 - Diamond:    400 points
 
-The scoring system also has a random-based component. The three treasures are randomly chosen at game . When they're picked up, the player gets the base points, plus the game adds a random amount from 0 to 127. 
+The scoring system also has a random-based component.  The three treasures are randomly chosen at game start. When a pickup is collected, the player gets the base points, plus the game adds a random amount from 0 to 127. 
 
 ## CONTACT
 

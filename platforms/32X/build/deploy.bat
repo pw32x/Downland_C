@@ -1,1 +1,2 @@
-mega-usb.exe ..\out\Downland.32x
+@echo off
+mega-usb.exe "%~dp0..\out\Downland.32x"

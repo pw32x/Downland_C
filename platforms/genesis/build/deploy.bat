@@ -1,1 +1,2 @@
-mega-usb.exe ..\out\Downland.bin
+@echo off
+mega-usb.exe "%~dp0..\out\Downland.bin"

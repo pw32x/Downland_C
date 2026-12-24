@@ -58,7 +58,8 @@ endif
 endif
 
 # rebuild everything when a header or this file changes
-HEADERS        := $(wildcard $(SOURCE_DIR)/*.h) $(GENERATED_HEADERS) build/Makefile
+HEADERS        := $(wildcard $(SOURCE_DIR)/*.h $(GAME_SRC_DIR)/*.h $(ROOMS_SRC_DIR)/*.h) \
+                  $(GENERATED_HEADERS) build/Makefile
 SOURCE_OBJS    := $(patsubst $(SOURCE_DIR)/%.c,$(OUT)/source/%.o,$(wildcard $(SOURCE_DIR)/*.c))
 ASM_OBJS       := $(patsubst $(SOURCE_DIR)/%.s,$(OUT)/source/%.o,$(wildcard $(SOURCE_DIR)/*.s))
 GENERATED_OBJS := $(patsubst $(GENERATED_DIR)/%.c,$(OUT)/generated/%.o,$(GENERATED_CS))

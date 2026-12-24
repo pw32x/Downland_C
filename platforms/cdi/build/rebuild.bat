@@ -1,9 +1,4 @@
 @echo off
-setlocal
-pushd "%~dp0.."
-make clean -f build\Makefile
-set PATH=%CDI_SDK_PATH%\dos\bin;%PATH%
-make -f build\Makefile
-set "RESULT=%ERRORLEVEL%"
-popd
-exit /b %RESULT%
+call "%~dp0clean.bat" || exit /b 1
+call "%~dp0build.bat"
+exit /b %ERRORLEVEL%

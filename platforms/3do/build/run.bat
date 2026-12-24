@@ -1,3 +1,3 @@
 @echo off
 
-"%TDO_EMULATOR_PATH%" -StartLoadFile ..\out\iso\Downland.iso
+"%TDO_EMULATOR_PATH%" -StartLoadFile "%~dp0..\out\iso\Downland.iso"

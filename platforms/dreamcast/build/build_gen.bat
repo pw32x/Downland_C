@@ -1,12 +1,6 @@
 @echo off
-rem Generates the assets, then builds the game.
+rem Generates the assets, then builds the game. Stops if generating failed.
 
-rem from the build folder, since some build.bat files expect to run there
-pushd "%~dp0"
-
-call .\generate.bat
-call .\build.bat
-set "RESULT=%ERRORLEVEL%"
-
-popd
-exit /b %RESULT%
+call "%~dp0generate.bat" || exit /b 1
+call "%~dp0build.bat"
+exit /b %ERRORLEVEL%

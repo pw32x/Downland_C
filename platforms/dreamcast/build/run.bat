@@ -1,1 +1,2 @@
-"%DREAMCAST_EMULATOR_PATH%" ..\out\downland.cdi
+@echo off
+"%DREAMCAST_EMULATOR_PATH%" "%~dp0..\out\downland.cdi"

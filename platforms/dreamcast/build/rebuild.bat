@@ -1,4 +1,4 @@
 @echo off
-title Build
-dreamsdk-runner "make clean"
-dreamsdk-runner "make"
+call "%~dp0clean.bat" || exit /b 1
+call "%~dp0build.bat"
+exit /b %ERRORLEVEL%

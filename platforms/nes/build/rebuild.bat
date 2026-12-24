@@ -1,6 +1,4 @@
-pushd ..
-make clean -f build/Makefile
-make -f build/Makefile 
-set "RESULT=%ERRORLEVEL%"
-popd
-exit /b %RESULT%
+@echo off
+call "%~dp0clean.bat" || exit /b 1
+call "%~dp0build.bat"
+exit /b %ERRORLEVEL%

@@ -7,14 +7,11 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "32xproject", "32xproject.vc
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
-		Debug|Sega 32X = Debug|Sega 32X
-		Release|Sega 32X = Release|Sega 32X
+		Debug|32X = Debug|32X
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{0E15B26A-E6D1-4F40-90EC-9478B09E8F81}.Debug|Sega 32X.ActiveCfg = Debug|Win32
-		{0E15B26A-E6D1-4F40-90EC-9478B09E8F81}.Debug|Sega 32X.Build.0 = Debug|Win32
-		{0E15B26A-E6D1-4F40-90EC-9478B09E8F81}.Release|Sega 32X.ActiveCfg = Release|Win32
-		{0E15B26A-E6D1-4F40-90EC-9478B09E8F81}.Release|Sega 32X.Build.0 = Release|Win32
+		{0E15B26A-E6D1-4F40-90EC-9478B09E8F81}.Debug|32X.ActiveCfg = Debug|Win32
+		{0E15B26A-E6D1-4F40-90EC-9478B09E8F81}.Debug|32X.Build.0 = Debug|Win32
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

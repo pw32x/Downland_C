@@ -169,7 +169,7 @@ void drawSprite_24PixelsWide_noblend(const dl_u8* spriteData,
 
 dl_u8 corruptByte(dl_u8 value)
 {
-	return ((value << 1) | value) & (dl_rand() % 0xff);
+	return ((value << 1) | value) & dl_rand();
 }
 
 void drawSprite_24PixelsWide_static(const dl_u8* spriteData, 

@@ -1,11 +1,6 @@
 @echo off
-rem Generates the assets, then builds the cartridge.
+rem Generates the assets, then builds the cartridge. Stops if generating failed.
 
-pushd "%~dp0"
-
-call .\generate.bat
-call .\build.bat
-set "RESULT=%ERRORLEVEL%"
-
-popd
-exit /b %RESULT%
+call "%~dp0generate.bat" || exit /b 1
+call "%~dp0build.bat"
+exit /b %ERRORLEVEL%

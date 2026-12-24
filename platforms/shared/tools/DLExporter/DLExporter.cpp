@@ -566,7 +566,7 @@ void writeStringDeclarations(std::ostringstream& oss)
     {
         oss << "extern const dl_u8 res_string_downland[14];\n";
         oss << "extern const dl_u8 res_string_writtenBy[12];\n";
-        oss << "extern const dl_u8 res_string_michaelAichlmayer[18];\n";
+        oss << "extern const dl_u8 res_string_michaelAichlmayr[18];\n";
         oss << "extern const dl_u8 res_string_copyright1983[15];\n";
         oss << "extern const dl_u8 res_string_spectralAssociates[20];\n";
         oss << "extern const dl_u8 res_string_licensedTo[13];\n";
@@ -593,7 +593,7 @@ void writeStrings(const Resources& resources, std::ostringstream& oss)
     {
         saveString(resources.text_downland, "downland", oss);
         saveString(resources.text_writtenBy, "writtenBy", oss);
-        saveString(resources.text_michaelAichlmayer, "michaelAichlmayer", oss);
+        saveString(resources.text_michaelAichlmayr, "michaelAichlmayr", oss);
         saveString(resources.text_copyright1983, "copyright1983", oss);
         saveString(resources.text_spectralAssociates, "spectralAssociates", oss);
         saveString(resources.text_licensedTo, "licensedTo", oss);

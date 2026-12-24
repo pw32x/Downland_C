@@ -24,7 +24,7 @@ void drawTitleScreen(const Resources& resources, dl_u8* screen)
 
     drawText(resources.text_downland, font, screen, 0x03c9);
     drawText(resources.text_writtenBy, font, screen, 0x050a);
-    drawText(resources.text_michaelAichlmayer, font, screen, 0x0647);
+    drawText(resources.text_michaelAichlmayr, font, screen, 0x0647);
     drawText(resources.text_copyright1983, font, screen, 0x0789);
     drawText(resources.text_spectralAssociates, font, screen, 0x08c6);
     drawText(resources.text_licensedTo, font, screen, 0x0a0a);

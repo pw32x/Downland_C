@@ -240,7 +240,7 @@ void titleScreen_draw(dl_u8 roomNumber)
 
 	drawTileText(res_string_downland, 0x03c9 + 64); // 0x07c9 original coco mem location
 	drawTileText(res_string_writtenBy, 0x050a); // 0x090A original coco mem location
-	drawTileText(res_string_michaelAichlmayer, 0x647); // 0x0A47 original coco mem location
+	drawTileText(res_string_michaelAichlmayr, 0x647); // 0x0A47 original coco mem location
 	drawTileText(res_string_copyright1983, 0x789); // 0x0B89 original coco mem location
 	drawTileText(res_string_spectralAssociates, 0x8c6); // 0x0CC6 original coco mem location
 	drawTileText(res_string_licensedTo, 0xa0a); // 0x0E0A original coco mem location

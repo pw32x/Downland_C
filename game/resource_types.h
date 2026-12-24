@@ -35,7 +35,7 @@ typedef struct
     //strings
     const dl_u8* text_downland;
     const dl_u8* text_writtenBy;
-    const dl_u8* text_michaelAichlmayer;
+    const dl_u8* text_michaelAichlmayr;
     const dl_u8* text_copyright1983;
     const dl_u8* text_spectralAssociates;
     const dl_u8* text_licensedTo;

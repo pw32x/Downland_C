@@ -386,7 +386,7 @@ static const ScreenText titleScreenTexts[] =
 {
     { res_string_downland, 0x03c9 + 64 },
     { res_string_writtenBy, 0x050a },
-    { res_string_michaelAichlmayer, 0x0647 },
+    { res_string_michaelAichlmayr, 0x0647 },
     { res_string_copyright1983, 0x0789 },
     { res_string_spectralAssociates, 0x08c6 },
     { res_string_licensedTo, 0x0a0a },

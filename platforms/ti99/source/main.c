@@ -167,7 +167,7 @@ void titleScreen_draw(dl_u8 roomNumber)
     // the locations are the original CoCo screen locations less >400
     drawTextOnScreenAndBackground(res_string_downland, 0x03c9 + 64);
     drawTextOnScreenAndBackground(res_string_writtenBy, 0x050a);
-    drawTextOnScreenAndBackground(res_string_michaelAichlmayer, 0x647);
+    drawTextOnScreenAndBackground(res_string_michaelAichlmayr, 0x647);
     drawTextOnScreenAndBackground(res_string_copyright1983, 0x789);
     drawTextOnScreenAndBackground(res_string_spectralAssociates, 0x8c6);
     drawTextOnScreenAndBackground(res_string_licensedTo, 0xa0a);

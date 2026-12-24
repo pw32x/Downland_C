@@ -129,7 +129,7 @@ FOREGROUND_SHIFT = 4
 TITLE_SCREEN_TEXT = [
     (0x03c9, "downland"),
     (0x050a, "writtenBy"),
-    (0x0647, "michaelAichlmayer"),
+    (0x0647, "michaelAichlmayr"),
     (0x0789, "copyright1983"),
     (0x08c6, "spectralAssociates"),
     (0x0a0a, "licensedTo"),

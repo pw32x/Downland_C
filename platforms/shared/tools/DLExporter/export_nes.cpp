@@ -305,7 +305,7 @@ void drawTitleScreenText(const Resources& resources, TileMap& tileMap, dl_u16 fi
     // the offsets are the CoCo's screen locations, minus the screen's start at 0x0400
     drawTileText(resources.text_downland, tileMap, firstFontTile, 0x03c9);
     drawTileText(resources.text_writtenBy, tileMap, firstFontTile, 0x050a);
-    drawTileText(resources.text_michaelAichlmayer, tileMap, firstFontTile, 0x0647);
+    drawTileText(resources.text_michaelAichlmayr, tileMap, firstFontTile, 0x0647);
     drawTileText(resources.text_copyright1983, tileMap, firstFontTile, 0x0789);
     drawTileText(resources.text_spectralAssociates, tileMap, firstFontTile, 0x08c6);
     drawTileText(resources.text_licensedTo, tileMap, firstFontTile, 0x0a0a);

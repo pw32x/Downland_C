@@ -248,7 +248,7 @@ dl_u8 ResourceLoaderBuffer_Init(const dl_u8* fileBuffer,
 	// get strings
 	resources->text_downland			= getBytes(fileBuffer, 0xda19);
 	resources->text_writtenBy			= getBytes(fileBuffer, 0xda27);
-	resources->text_michaelAichlmayer	= getBytes(fileBuffer, 0xda33);
+	resources->text_michaelAichlmayr	= getBytes(fileBuffer, 0xda33);
 	resources->text_copyright1983		= getBytes(fileBuffer, 0xda45);
 	resources->text_spectralAssociates	= getBytes(fileBuffer, 0xda54);
 	resources->text_licensedTo			= getBytes(fileBuffer, 0xda68);

@@ -406,7 +406,7 @@ static void drawTitleScreen(void)
 {
     static const dl_u8* const titleTexts[TITLE_TEXT_COUNT] =
     {
-        res_string_downland, res_string_writtenBy, res_string_michaelAichlmayer, res_string_copyright1983,
+        res_string_downland, res_string_writtenBy, res_string_michaelAichlmayr, res_string_copyright1983,
         res_string_spectralAssociates, res_string_licensedTo, res_string_tandyCorporation,
         res_string_allRightsReserved, res_string_onePlayer, res_string_twoPlayer, res_string_highScore,
         res_string_playerOne, res_string_playerTwo,

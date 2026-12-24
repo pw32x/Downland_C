@@ -109,7 +109,7 @@ static void drawCleanBackground(const Resources* resources, int screen, dl_u8* b
     {
         drawText(resources->text_downland, resources->characterFont, background, 0x03c9);
         drawText(resources->text_writtenBy, resources->characterFont, background, 0x050a);
-        drawText(resources->text_michaelAichlmayer, resources->characterFont, background, 0x0647);
+        drawText(resources->text_michaelAichlmayr, resources->characterFont, background, 0x0647);
         drawText(resources->text_copyright1983, resources->characterFont, background, 0x0789);
         drawText(resources->text_spectralAssociates, resources->characterFont, background, 0x08c6);
         drawText(resources->text_licensedTo, resources->characterFont, background, 0x0a0a);

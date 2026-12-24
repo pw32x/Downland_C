@@ -465,7 +465,7 @@ void custom_titleScreen_draw(dl_u8 roomNumber, GameData* gameData, const Resourc
 	// title screen text
 	drawText(resources->text_downland, resources->characterFont, framebuffer, 0x03c9); // 0x07c9 original coco mem location
 	drawText(resources->text_writtenBy + 8, resources->characterFont, framebuffer, 0x050a - 5); // 0x090A original coco mem location
-	drawText(resources->text_michaelAichlmayer, resources->characterFont, framebuffer, 0x647 + 1 - (0x28 * 8)); // 0x0A47 original coco mem location
+	drawText(resources->text_michaelAichlmayr, resources->characterFont, framebuffer, 0x647 + 1 - (0x28 * 8)); // 0x0A47 original coco mem location
 	drawText(resources->text_copyright1983, resources->characterFont, framebuffer, 0x789 - (0x20 * 8)); // 0x0B89 original coco mem location
 	drawText(resources->text_spectralAssociates, resources->characterFont, framebuffer, 0x8c6 - (0x20 * 8)); // 0x0CC6 original coco mem location
 	drawText(resources->text_licensedTo, resources->characterFont, framebuffer, 0xa0a - (0x20 * 8)); // 0x0E0A original coco mem location

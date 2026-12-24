@@ -1,8 +1,8 @@
 #ifndef CHECKSUM_UTILS_INCLUDE_H
 #define CHECKSUM_UTILS_INCLUDE_H
 
-#include "../game/base_types.h"
-#include "../game/resource_types.h"
+#include "base_types.h"
+#include "resource_types.h"
 
 BOOL checksumCheck(const dl_u8* fileBuffer, dl_u32 fileBufferSize);
 

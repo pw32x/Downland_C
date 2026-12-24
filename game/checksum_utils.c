@@ -1,6 +1,6 @@
 #include "checksum_utils.h"
 
-#include "../game/base_defines.h"
+#include "base_defines.h"
 
 #define DOWNLAND_V11_CHECKSUM 0x84883253
 

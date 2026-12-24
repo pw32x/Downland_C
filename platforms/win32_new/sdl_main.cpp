@@ -413,13 +413,6 @@ void Update_Controls(JoystickState* joystickState)
 #endif
 }
 
-// Function to convert an 8-bit value to a binary string
-void uint8_to_binary_str(uint8_t value, char *str) {
-    for (int i = 7; i >= 0; i--) {
-        str[7 - i] = (value & (1 << i)) ? '1' : '0';
-    }
-    str[8] = '\0'; // Null-terminate the string
-}
 
 
 
@@ -521,14 +514,6 @@ SDL_AppResult SDL_AppIterate(void *appstate)
     /*
     SDL_RenderDebugTextFormat(renderer, 10.0f, 50.0f, "fallcounter: %x", gameData.ballData.fallStateCounter);
     */
-
-    char binary_str[9];
-    uint8_to_binary_str(leftPixelData, binary_str);
-
-    char binary_str2[9];
-    uint8_to_binary_str(rightPixelData, binary_str2);
-
-    //SDL_RenderDebugTextFormat(renderer, 10.0f, 20.0f, "%s%s", binary_str, binary_str2);
 
     SDL_SetRenderDrawColor(renderer, 255, 255, 255, SDL_ALPHA_OPAQUE);
     SDL_SetRenderScale(renderer, 1.0f, 1.0f);

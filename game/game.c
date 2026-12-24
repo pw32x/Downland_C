@@ -37,7 +37,7 @@ void Game_Init(struct GameData* gameData, const Resources* resources)
 	gameData->playerData[PLAYER_TWO].playerNumber = PLAYER_TWO;
 	gameData->playerData[PLAYER_TWO].playerMask = PLAYERTWO_BITMASK;
 
-#ifdef START_AT_TITLESCREEN
+#if START_AT_TITLESCREEN
 	// init title screen
 	Game_TransitionToRoom(gameData, TITLESCREEN_ROOM_INDEX, resources);
 #else

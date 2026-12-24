@@ -9,9 +9,6 @@
 
 extern dl_u8 pixelMasks[4];
 
-// Set or clear a pixel in the 1-bit framebuffer
-void setPixel(dl_u8* framebuffer, dl_s16 x, dl_s16 y, dl_u8 value);
-
 void drawText(const dl_u8* text, const dl_u8* characterFont, dl_u8* framebuffer, dl_u16 framebufferPosition);
 
 void drawSprite_16PixelsWide(const dl_u8* spriteData, dl_u8 x, dl_u8 y, dl_u8 numLines, dl_u8* framebuffer);

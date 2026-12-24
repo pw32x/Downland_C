@@ -1,4 +1,3 @@
-
 @echo off
 
 rem Kill NABU Internet Adapter

@@ -16,7 +16,7 @@ if not exist "%TI99_TOOLS%\tms9900-gcc\bin\tms9900-gcc.exe" (
 
 where make >nul 2>&1
 if errorlevel 1 (
-    echo make was not found on the PATH. Install GNU make with mkdir and rm and put its folder on the PATH. See readme.MD
+    echo make was not found on the PATH. Install MSYS2 and put its usr\bin folder on the PATH. See readme.MD
     exit /b 1
 )
 

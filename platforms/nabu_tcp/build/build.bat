@@ -20,7 +20,7 @@ set "PATH=%NABU_COMPILER%\bin;%PATH%"
 
 where make >nul 2>&1
 if errorlevel 1 (
-    echo make was not found on the PATH. Install GNU make with sh, find, rm and mkdir and put its folder on the PATH. See readme.MD
+    echo make was not found on the PATH. Install MSYS2 and put its usr\bin folder on the PATH. See readme.MD
     popd
     exit /b 1
 )

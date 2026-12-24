@@ -1,3 +1,4 @@
+@echo off
 call build\activate-env.bat || exit /b 1
 make.exe %* -f build\makefile
 set "RESULT=%ERRORLEVEL%"

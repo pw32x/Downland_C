@@ -1,3 +1,4 @@
+@echo off
 pushd "%~dp0.."
 
 @SET COMPILER_DIR=%SRL_SDK_ROOT%/../Compiler

@@ -1,3 +1,4 @@
+@echo off
 if not defined GDK_WIN (
     echo GDK_WIN is not set. Set it to your SGDK folder. See readme.MD
     exit /b 1

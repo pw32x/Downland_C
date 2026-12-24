@@ -36,7 +36,7 @@ void drawSprite_16PixelsWide(const dl_u8* spriteData,
                              dl_u8 numLines,
                              dl_u8* framebuffer)
 {
-    framebuffer += (x / 4) + (y * FRAMEBUFFER_PITCH);
+    framebuffer += GET_FRAMEBUFFER_LOCATION(x, y);
 
     // for each character
     while (numLines--)
@@ -61,7 +61,7 @@ void drawSprite_24PixelsWide(const dl_u8* spriteData,
                              dl_u8 numLines,
                              dl_u8* framebuffer)
 {
-    framebuffer += (x / 4) + (y * FRAMEBUFFER_PITCH);
+    framebuffer += GET_FRAMEBUFFER_LOCATION(x, y);
 
     // for each character
     while (numLines--)
@@ -91,7 +91,7 @@ void drawSprite_32PixelsWide(const dl_u8* spriteData,
                              dl_u8 numLines,
                              dl_u8* framebuffer)
 {
-    framebuffer += (x / 4) + (y * FRAMEBUFFER_PITCH);
+    framebuffer += GET_FRAMEBUFFER_LOCATION(x, y);
 
     // for each character
     while (numLines--)
@@ -126,7 +126,7 @@ void drawSprite_24PixelsWide_noblend(const dl_u8* spriteData,
 									 dl_u8 numLines,
 									 dl_u8* framebuffer)
 {
-    framebuffer += (x / 4) + (y * FRAMEBUFFER_PITCH);
+    framebuffer += GET_FRAMEBUFFER_LOCATION(x, y);
 
     // for each character
     while (numLines--)
@@ -167,7 +167,7 @@ void drawSprite_24PixelsWide_static(const dl_u8* spriteData,
 									dl_u8 numLines,
 									dl_u8* framebuffer)
 {
-    framebuffer += (x / 4) + (y * FRAMEBUFFER_PITCH);
+    framebuffer += GET_FRAMEBUFFER_LOCATION(x, y);
 
     // for each character
     while (numLines--)
@@ -199,7 +199,7 @@ void eraseSprite_16PixelsWide(const dl_u8* spriteData,
 							  dl_u8* framebuffer, 
 							  dl_u8* cleanBackground)
 {
-	dl_u16 offset = (x / 4) + (y * FRAMEBUFFER_PITCH);
+	dl_u16 offset = GET_FRAMEBUFFER_LOCATION(x, y);
 	int loop;
 
 	framebuffer += offset;
@@ -209,16 +209,14 @@ void eraseSprite_16PixelsWide(const dl_u8* spriteData,
 	{
 		// remove the bits of the sprite from the frame buffer 
 		// and restore with the clean background
-		*framebuffer &= ~(*spriteData);
-		*framebuffer |= *cleanBackground;
+		*framebuffer = (*framebuffer & ~*spriteData) | *cleanBackground;
 		spriteData++;
 		framebuffer++;
 		cleanBackground++;
 
 		// remove the bits of the sprite from the frame buffer 
 		// and restore with the clean background
-		*framebuffer &= ~(*spriteData);
-		*framebuffer |= *cleanBackground;
+		*framebuffer = (*framebuffer & ~*spriteData) | *cleanBackground;
 		spriteData++;
 
 		framebuffer += (FRAMEBUFFER_PITCH - 1); // move to the next row
@@ -233,7 +231,7 @@ void eraseSprite_16PixelsWide_simple(dl_u8 x,
 									 dl_u8* framebuffer, 
 									 dl_u8* cleanBackground)
 {
-	dl_u16 offset = (x / 4) + (y * FRAMEBUFFER_PITCH);
+	dl_u16 offset = GET_FRAMEBUFFER_LOCATION(x, y);
 	int loop;
 
 	framebuffer += offset;
@@ -263,7 +261,7 @@ void eraseSprite_24PixelsWide(const dl_u8* spriteData,
 							  dl_u8* framebuffer, 
 							  dl_u8* cleanBackground)
 {
-	dl_u16 offset = (x / 4) + (y * FRAMEBUFFER_PITCH);
+	dl_u16 offset = GET_FRAMEBUFFER_LOCATION(x, y);
 	int loop;
 
 	framebuffer += offset;
@@ -273,22 +271,19 @@ void eraseSprite_24PixelsWide(const dl_u8* spriteData,
 	{
 		// remove the bits of the sprite from the frame buffer 
 		// and restore with the clean background
-		*framebuffer &= ~(*spriteData);
-		*framebuffer |= *cleanBackground;
+		*framebuffer = (*framebuffer & ~*spriteData) | *cleanBackground;
 		spriteData++;
 		framebuffer++;
 		cleanBackground++;
 
 		// second byte
-		*framebuffer &= ~(*spriteData);
-		*framebuffer |= *cleanBackground;
+		*framebuffer = (*framebuffer & ~*spriteData) | *cleanBackground;
 		spriteData++;
 		framebuffer++;
 		cleanBackground++;
 
 		// third byte
-		*framebuffer &= ~(*spriteData);
-		*framebuffer |= *cleanBackground;
+		*framebuffer = (*framebuffer & ~*spriteData) | *cleanBackground;
 		spriteData++;
 
 		framebuffer += (FRAMEBUFFER_PITCH - 2); // move to the next row
@@ -302,7 +297,7 @@ void eraseSprite_24PixelsWide_simple(dl_u8 x,
 									 dl_u8* framebuffer, 
 									 dl_u8* cleanBackground)
 {
-	dl_u16 offset = (x / 4) + (y * FRAMEBUFFER_PITCH);
+	dl_u16 offset = GET_FRAMEBUFFER_LOCATION(x, y);
 	int loop;
 
 	framebuffer += offset;
@@ -350,16 +345,14 @@ void eraseSprite(dl_u8* framebuffer,
 	{
 		// remove the bits of the sprite from the frame buffer 
 		// and restore with the clean background
-		*framebuffer &= ~(*spriteData);
-		*framebuffer |= *cleanBackground;
+		*framebuffer = (*framebuffer & ~*spriteData) | *cleanBackground;
 		spriteData++;
 		framebuffer++;
 		cleanBackground++;
 
 		// remove the bits of the sprite from the frame buffer 
 		// and restore with the clean background
-		*framebuffer &= ~(*spriteData);
-		*framebuffer |= *cleanBackground;
+		*framebuffer = (*framebuffer & ~*spriteData) | *cleanBackground;
 		spriteData++;
 
 		framebuffer += (FRAMEBUFFER_PITCH - 1); // move to the next row

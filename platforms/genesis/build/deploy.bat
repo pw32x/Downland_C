@@ -1,1 +1,1 @@
-mega-usb.exe ..\out\Downland.bin
+mega-usb.exe "%~dp0..\out\Downland.bin"

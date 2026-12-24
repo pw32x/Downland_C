@@ -1,4 +1,4 @@
-pushd ..
+pushd "%~dp0.."
 make -f build/Makefile 
 set "RESULT=%ERRORLEVEL%"
 popd

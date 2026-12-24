@@ -1,1 +1,1 @@
-"%SATURN_EMULATOR_PATH%" ..\out\Downland.cue
+"%SATURN_EMULATOR_PATH%" "%~dp0..\out\Downland.cue"

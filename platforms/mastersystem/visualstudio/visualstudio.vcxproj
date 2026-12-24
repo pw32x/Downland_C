@@ -92,14 +92,14 @@
     <NMakePreprocessorDefinitions>WIN32;_DEBUG;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
     <NMakeBuildCommandLine>..\build\build.bat</NMakeBuildCommandLine>
     <NMakeReBuildCommandLine>..\build\rebuild.bat</NMakeReBuildCommandLine>
-    <NMakeCleanCommandLine>..\build\clean_vs.bat</NMakeCleanCommandLine>
+    <NMakeCleanCommandLine>..\build\clean.bat</NMakeCleanCommandLine>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug_Deploy|Win32'">
     <NMakeOutput>..\out\untitled_project.sms</NMakeOutput>
     <NMakePreprocessorDefinitions>WIN32;_DEBUG;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
-    <NMakeBuildCommandLine>..\build\build_vs.bat</NMakeBuildCommandLine>
-    <NMakeReBuildCommandLine>..\build\rebuild_vs.bat</NMakeReBuildCommandLine>
-    <NMakeCleanCommandLine>..\build\clean_vs.bat</NMakeCleanCommandLine>
+    <NMakeBuildCommandLine>..\build\build.bat &amp;&amp; ..\build\deploy.bat</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>..\build\rebuild.bat &amp;&amp; ..\build\deploy.bat</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>..\build\clean.bat</NMakeCleanCommandLine>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <NMakeOutput>visualstudio.exe</NMakeOutput>

@@ -1,1 +1,1 @@
-"%GBA_EMULATOR_PATH%" ..\out\downland.gba
+"%GBA_EMULATOR_PATH%" "%~dp0..\out\downland.gba"

@@ -42,9 +42,9 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <NMakeOutput>..\out\Downland.32x</NMakeOutput>
     <NMakePreprocessorDefinitions>MARS;_DEBUG;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
-    <NMakeBuildCommandLine>build.bat</NMakeBuildCommandLine>
-    <NMakeReBuildCommandLine>rebuild.bat</NMakeReBuildCommandLine>
-    <NMakeCleanCommandLine>clean.bat</NMakeCleanCommandLine>
+    <NMakeBuildCommandLine>..\build\build.bat</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>..\build\rebuild.bat</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>..\build\clean.bat</NMakeCleanCommandLine>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <NMakeOutput>

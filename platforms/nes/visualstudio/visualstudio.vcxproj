@@ -67,7 +67,7 @@
     <NMakeBuildCommandLine>..\build\build.bat</NMakeBuildCommandLine>
     <NMakeOutput>..\out\downland.nes</NMakeOutput>
     <NMakeCleanCommandLine>..\build\clean.bat</NMakeCleanCommandLine>
-    <NMakeReBuildCommandLine>..\build\rebuilt.bat</NMakeReBuildCommandLine>
+    <NMakeReBuildCommandLine>..\build\rebuild.bat</NMakeReBuildCommandLine>
     <NMakePreprocessorDefinitions>_DEBUG;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
@@ -81,14 +81,14 @@
     <NMakeBuildCommandLine>..\build\build.bat</NMakeBuildCommandLine>
     <NMakeOutput>..\out\downland.nes</NMakeOutput>
     <NMakeCleanCommandLine>..\build\clean.bat</NMakeCleanCommandLine>
-    <NMakeReBuildCommandLine>..\build\rebuilt.bat</NMakeReBuildCommandLine>
+    <NMakeReBuildCommandLine>..\build\rebuild.bat</NMakeReBuildCommandLine>
     <NMakePreprocessorDefinitions>WIN32;NDEBUG;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <NMakeBuildCommandLine>..\build\build.bat</NMakeBuildCommandLine>
     <NMakeOutput>..\out\downland.nes</NMakeOutput>
     <NMakeCleanCommandLine>..\build\clean.bat</NMakeCleanCommandLine>
-    <NMakeReBuildCommandLine>..\build\rebuilt.bat</NMakeReBuildCommandLine>
+    <NMakeReBuildCommandLine>..\build\rebuild.bat</NMakeReBuildCommandLine>
     <NMakePreprocessorDefinitions>NDEBUG;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
   </PropertyGroup>
   <ItemDefinitionGroup>

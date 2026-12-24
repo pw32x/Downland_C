@@ -1,1 +1,1 @@
-"%DREAMCAST_EMULATOR_PATH%" ..\out\downland.cdi
+"%DREAMCAST_EMULATOR_PATH%" "%~dp0..\out\downland.cdi"

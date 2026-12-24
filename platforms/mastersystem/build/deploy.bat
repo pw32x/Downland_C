@@ -1,1 +1,1 @@
-mega-usb.exe ..\out\downland.sms
+mega-usb.exe "%~dp0..\out\downland.sms"
